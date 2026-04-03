@@ -1,8 +1,12 @@
+import FAQ from "@/components/landing/home/FAQ";
+import Features from "@/components/landing/home/Features";
 import HeroSection from "@/components/landing/home/HeroSection";
+import HowItWorks from "@/components/landing/home/HowItWorks";
+import StatsAndTestimonials from "@/components/landing/home/StatsAndTestimonials";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Home - Next JS 16 Template",
+  title: "Home - NursePrep Pro ",
   description:
     "Welcome to our Next.js 16 template with TypeScript and Tailwind CSS",
 };
@@ -11,6 +15,10 @@ export default function Home() {
   return (
     <main>
       <HeroSection />
+      <HowItWorks />
+      <Features />
+      <StatsAndTestimonials />
+      <FAQ />
     </main>
   );
 }

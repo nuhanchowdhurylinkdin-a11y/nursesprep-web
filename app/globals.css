@@ -4,7 +4,7 @@
   /* Colors - White/Light Mode Only */
   --color-background: #ffffff;
   --color-foreground: #171717;
-  --color-primary: #0F49BD;
+  --color-primary: #0f49bd;
   --color-primary-foreground: #ffffff;
   --color-secondary: #64748b;
   --color-secondary-foreground: #ffffff;
@@ -19,7 +19,9 @@
 
   /* Fonts */
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-mono:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, "Liberation Mono", "Courier New", monospace;
 
   /* Radius */
   --radius-lg: var(--radius);
@@ -31,7 +33,7 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  --primary: #0F49BD;
+  --primary: #0f49bd;
   --primary-foreground: #ffffff;
   --secondary: #64748b;
   --secondary-foreground: #ffffff;
@@ -40,7 +42,7 @@
   --muted: #f1f5f9;
   --muted-foreground: #64748b;
   --card: #ffffff;
-  --card-foreground: #171717;
+  --card-foreground: #0f172a;
   --border: #e2e8f0;
   --input: #e2e8f0;
   --radius: 0.5rem;

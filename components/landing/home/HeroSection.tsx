@@ -4,43 +4,43 @@ import Image from "next/image";
 
 const HeroSection = () => {
   return (
-    <section className="pt-16 pb-20 bg-white">
-      <div className="max-w-7xl md:max-w-[80vw] mx-auto px-6 grid md:grid-cols-2 gap-12 items-center text-center md:text-left">
+    <section className="bg-zinc-50 pt-16 pb-20 ">
+      <div className="max-w-7xl lg:max-w-[80vw] mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center text-center lg:text-left">
         {/* Left Content */}
         <div
           className="space-y-8 
         "
         >
           <div>
-            <div className="inline-flex items-center gap-2 w-full tracking-wide   bg-[#0F49BD1A] px-4 py-1.5 rounded-full text-primary font-bold text-sm md:text-md">
+            <div className="inline-flex items-center gap-2 w-full md:w-fit lg:w-full tracking-wid  bg-[#0F49BD1A] px-4 py-1.5 rounded-full text-primary font-bold text-sm lg:text-md">
               <span className="text-primary">
                 <BadgeCheck className="w-6 h-6  fill-blue-600 text-white " />
               </span>
               Updated for 2024 NCLEX Standards
             </div>
 
-            <h1 className="text-4xl md:text-6xl mt-1 max-w-2xs md:max-w-full mx-auto font-bold text-center md:text-left tracking-normal text-foreground leading-tight ">
+            <h1 className="text-4xl xl:text-6xl mt-1 max-w-2xs md:max-w-lg  lg:max-w-full mx-auto font-bold text-center lg:text-left tracking-normal text-foreground leading-tight ">
               Pass Your LPN or RN Exam{" "}
               <span className="text-primary">
-                With <br className="hidden md:block" />
+                With <br className="hidden lg:block" />
                 Confidence
               </span>{" "}
             </h1>
           </div>
 
-          <p className=" md:text-xl text-muted-foreground max-w-lg">
+          <p className=" mx-auto lg:mx-0 lg:text-xl text-muted-foreground max-w-lg">
             Practice real NCLEX-style questions with adaptive learning
             technology designed to identify your weaknesses and turn them into
             strengths.
           </p>
 
           {/* Buttons */}
-          <div className="flex flex-wrap gap-4 flex-col md:flex-row items-center ">
+          <div className="flex flex-wrap gap-4 flex-col lg:flex-row items-center ">
             <Button
               variant="primary"
               size="lg"
               href="/signup"
-              className="w-full md:w-fit "
+              className="w-full lg:w-fit "
             >
               Start Free Trial
             </Button>
@@ -49,7 +49,7 @@ const HeroSection = () => {
               variant="outline"
               size="lg"
               href="/pricing"
-              className="w-full md:w-fit "
+              className="w-full lg:w-fit "
             >
               View Pricing
             </Button>
@@ -93,25 +93,25 @@ const HeroSection = () => {
 
         {/* Right Image + Progress */}
         <div className="relative">
-          <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-border">
+          <div className="bg-zinc-200 rounded-3xl shadow-xl min-h-20 overflow-hidden border border-border">
             <Image
               src="/images/home/banner.svg"
               alt="Nurse studying"
               width={600}
               height={500}
-              className="w-full object-cover"
+              className="w-full object-cover p-4"
               priority
             />
 
             {/* Practice Progress Overlay */}
-            <div className="absolute bottom-6 left-6 right-6 bg-white/95 backdrop-blur-md rounded-2xl p-5 shadow-lg border border-border">
+            <div className="absolute bottom-6 md:bottom-20 left-6 md:left-10 right-6 md:right-10 bg-white/95 backdrop-blur-md rounded-2xl p-5 shadow-lg border border-border">
               <div className="flex justify-between items-center mb-3">
                 <span className="font-medium text-sm">Practice Progress</span>
                 <span className="font-semibold text-primary">84%</span>
               </div>
               <div className="h-2.5 bg-muted rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-primary to-accent rounded-full transition-all duration-500"
+                  className="h-full bg-primary rounded-full transition-all duration-500"
                   style={{ width: "84%" }}
                 />
               </div>

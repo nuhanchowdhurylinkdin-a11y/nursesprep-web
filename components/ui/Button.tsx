@@ -66,7 +66,7 @@ function Button({
   disabled = false,
 }: ButtonProps) {
   // Determine the base styles
-  const baseStyles = `relative rounded-xl text-base font-bold flex items-center transition-all duration-300  py-7
+  const baseStyles = `relative rounded-xl text-base font-bold flex items-center transition-all duration-300 py-7
     ${
       disabled
         ? "cursor-not-allowed opacity-50"

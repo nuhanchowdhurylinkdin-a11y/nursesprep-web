@@ -1,11 +1,39 @@
+"use client";
+
 import Image from "next/image";
+import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+
+// Count Up Hook
+const useCountUp = (end: number, duration = 2) => {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    let start = 0;
+    const increment = end / (duration * 60);
+
+    const counter = setInterval(() => {
+      start += increment;
+      if (start >= end) {
+        setCount(end);
+        clearInterval(counter);
+      } else {
+        setCount(Math.floor(start));
+      }
+    }, 1000 / 60);
+
+    return () => clearInterval(counter);
+  }, [end, duration]);
+
+  return count;
+};
 
 const StatsAndTestimonials = () => {
   const stats = [
-    { value: "99.2%", label: "Pass Rate" },
-    { value: "150k+", label: "Students Helped" },
-    { value: "5,000+", label: "Questions" },
-    { value: "24/7", label: "Expert Support" },
+    { value: 99.2, label: "Pass Rate", suffix: "%" },
+    { value: 150, label: "Students Helped", suffix: "k+" },
+    { value: 5000, label: "Questions", suffix: "+" },
+    { value: 24, label: "Expert Support", suffix: "/7" },
   ];
 
   const testimonials = [
@@ -33,27 +61,45 @@ const StatsAndTestimonials = () => {
   ];
 
   return (
-    <section className="bg-primary text-white py-20">
-      <div className="max-w-7xl lg:max-w-[80vw] mx-auto px-6">
+    <section className="bg-primary text-white py-20 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-6">
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 mb-20">
-          {stats.map((stat, index) => (
-            <div key={index} className="text-center">
-              <div className="text-5xl md:text-6xl font-bold tracking-tighter mb-2">
-                {stat.value}
-              </div>
-              <div className="text-blue-200 text-lg font-medium">
-                {stat.label}
-              </div>
-            </div>
-          ))}
+          {stats.map((stat, index) => {
+            // eslint-disable-next-line react-hooks/rules-of-hooks
+            const count = useCountUp(stat.value);
+
+            return (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 40 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: index * 0.1 }}
+                viewport={{ once: true }}
+                className="text-center"
+              >
+                <div className="text-5xl md:text-6xl font-bold tracking-tighter mb-2">
+                  {stat.value === 99.2
+                    ? `${count.toFixed(1)}${stat.suffix}`
+                    : `${count}${stat.suffix}`}
+                </div>
+                <div className="text-blue-200 text-lg font-medium">
+                  {stat.label}
+                </div>
+              </motion.div>
+            );
+          })}
         </div>
 
         {/* Testimonials */}
         <div className="grid md:grid-cols-3 gap-6">
           {testimonials.map((testimonial, index) => (
-            <div
+            <motion.div
               key={index}
+              initial={{ opacity: 0, y: 60, scale: 0.95 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.6, delay: index * 0.15 }}
+              viewport={{ once: true }}
               className="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-8 hover:bg-white/15 transition-all duration-300"
             >
               <p className="text-lg leading-relaxed mb-8 text-blue-100">
@@ -77,7 +123,7 @@ const StatsAndTestimonials = () => {
                   </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

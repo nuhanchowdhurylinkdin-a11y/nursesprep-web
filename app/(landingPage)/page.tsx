@@ -3,6 +3,7 @@ import Features from "@/components/landing/home/Features";
 import HeroSection from "@/components/landing/home/HeroSection";
 import HowItWorks from "@/components/landing/home/HowItWorks";
 import StatsAndTestimonials from "@/components/landing/home/StatsAndTestimonials";
+import Footer from "@/components/layout/Footer";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -19,6 +20,7 @@ export default function Home() {
       <Features />
       <StatsAndTestimonials />
       <FAQ />
+      <Footer />
     </main>
   );
 }

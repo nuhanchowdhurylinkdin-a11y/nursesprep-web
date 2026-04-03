@@ -16,7 +16,6 @@ export default function LandingLayout({
     <>
       <Navbar />
       <main>{children}</main>
-      <Footer />
     </>
   );
 }

@@ -15,7 +15,7 @@ export default function LandingLayout({
   return (
     <>
       <Navbar />
-      <main className="pt-12">{children}</main>
+      <main className="md:pt-12">{children}</main>
       <Footer />
     </>
   );

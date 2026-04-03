@@ -5,11 +5,10 @@ import Link from "next/link";
 
 // Define the possible variants
 const variantStyles = {
-  primary: "bg-primary hover:bg-primary/90 text-primary-foreground",
+  primary: "bg-primary hover:bg-primary/90 text-primary-foreground  ",
   white: "bg-white hover:bg-white/90 text-foreground",
   secondary: "bg-secondary hover:bg-secondary/90 text-secondary-foreground",
-  outline:
-    "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+  outline: "border border-input bg-background hover:bg-white/90 ",
   ghost: "hover:bg-accent hover:text-accent-foreground",
   none: "",
   common: "bg-gray-200 hover:bg-gray-300 text-gray-800",
@@ -67,7 +66,7 @@ function Button({
   disabled = false,
 }: ButtonProps) {
   // Determine the base styles
-  const baseStyles = `relative rounded-md  text-base font-bold flex items-center transition-all duration-300 
+  const baseStyles = `relative rounded-xl text-base font-bold flex items-center transition-all duration-300  py-7
     ${
       disabled
         ? "cursor-not-allowed opacity-50"
@@ -112,8 +111,8 @@ function Button({
           disabled
             ? (e) => e.preventDefault()
             : onClick
-            ? (onClick as React.MouseEventHandler<HTMLAnchorElement>)
-            : undefined
+              ? (onClick as React.MouseEventHandler<HTMLAnchorElement>)
+              : undefined
         }
         className={baseStyles}
         style={{

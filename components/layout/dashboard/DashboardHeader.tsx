@@ -1,15 +1,18 @@
 "use client";
 
+import { useAppSelector } from "@/redux/store/hooks";
 import { Bell } from "lucide-react";
 import Image from "next/image";
 
 export default function DashboardHeader() {
+  const user = useAppSelector((state) => state.auth.user);
+
   return (
     <header className="sticky top-0 z-20 bg-white border-b border-slate-100 shrink-0">
       <div className="flex items-center justify-between px-4 py-3 md:px-6 lg:px-8">
         {/* Left: Welcome (offset for mobile hamburger) */}
         <div className="pl-10 lg:pl-0">
-          <p className="text-xs text-slate-400 font-medium">Welcome, Sarah</p>
+          <p className="text-xs text-slate-400 font-medium">Welcome, {user?.fullName || "Guest"}</p>
           <p className="text-sm  text-slate-500">RN Candidate</p>
         </div>
 

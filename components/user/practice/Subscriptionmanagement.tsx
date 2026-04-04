@@ -31,13 +31,13 @@ export default function SubscriptionManagement() {
             <Wallet size={22} className="text-blue-600" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-900">
+            <h2 className="text-md md:text-xl font-bold text-gray-900">
               Subscription Management
             </h2>
           </div>
         </div>
 
-        <div className="px-4 py-1.5 bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-full border border-emerald-200">
+        <div className="px-4 py-1.5 mx-auto md:mx-0 bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-full border border-emerald-200">
           ACTIVE
         </div>
       </div>
@@ -63,7 +63,7 @@ export default function SubscriptionManagement() {
             </div>
           </div>
 
-          <Button className="px-5 py-2.5! my-auto bg-primary hover:bg-blue-700 text-white text-sm font-medium rounded-2xl transition-all active:scale-[0.98]">
+          <Button className="px-5 py-2.5! w-full my-auto bg-primary hover:bg-blue-700 text-white text-sm font-medium rounded-2xl transition-all active:scale-[0.98]">
             Change Plan
           </Button>
         </div>
@@ -114,15 +114,14 @@ export default function SubscriptionManagement() {
       </div>
 
       {/* Cancel Subscription */}
-      <div className="pt-6 border-t border-gray-100">
+      <div className="pt-6  flex justify-center items-center flex-col">
         <button
           onClick={handleCancelSubscription}
-          className="flex items-center gap-2 text-red-600 hover:text-red-700 font-medium text-sm transition-colors group"
+          className="flex justify-center text-center items-center gap-2 text-red-600 hover:text-red-700 font-medium text-sm transition-colors group"
         >
-          <AlertCircle size={18} />
           <span>Cancel Subscription</span>
         </button>
-        <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
+        <p className="text-xs text-center text-muted-foreground mt-2 leading-relaxed">
           Your subscription will remain active until the end of the current
           billing period (Oct 12, 2024). No refunds will be issued for partial
           months.

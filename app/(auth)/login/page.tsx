@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -19,6 +19,10 @@ import Link from "next/link";
 import Image from "next/image";
 import Button from "@/components/ui/Button";
 import { useRouter } from "next/navigation";
+import { setCookie } from "@/utils/cookie";
+import { useLoginMutation } from "@/redux/features/api/auth/authApi";
+import { useAppDispatch } from "@/redux/store/hooks";
+import { setAuth } from "@/redux/features/slice/authSlice";
 
 const loginSchema = z.object({
   email: z
@@ -34,6 +38,8 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const [login, { isLoading: isLoginLoading }] = useLoginMutation();
+  const dispatch = useAppDispatch();
 
   const {
     register,
@@ -51,7 +57,22 @@ const LoginPage = () => {
     setIsLoading(true);
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const res = await login(data).unwrap();
+      const { access_token, refresh_token, ...user } = res.data;
+      
+      // Store tokens in cookies
+      setCookie("accessToken", access_token);
+      setCookie("refreshToken", refresh_token);
+      
+      // Store user in localStorage for persistence
+      localStorage.setItem("user", JSON.stringify(user));
+
+      dispatch(
+        setAuth({
+          accessToken: access_token,
+          user,
+        }),
+      );
 
       // Success case
       toast.success("Welcome back! Redirecting to dashboard...");

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
+import { ReduxProvider } from "@/redux/store/ReduxProvider";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -22,26 +23,28 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans antialiased`}>
-        {children}
-        <Toaster
-          position="top-center"
-          toastOptions={{
-            duration: 4000,
-            style: {
-              background: "#fff",
-              color: "#171717",
-              border: "1px solid #e2e8f0",
-              borderRadius: "12px",
-              padding: "16px 20px",
-            },
-            success: {
-              iconTheme: { primary: "#0F49BD", secondary: "#fff" },
-            },
-            error: {
-              iconTheme: { primary: "#ef4444", secondary: "#fff" },
-            },
-          }}
-        />
+        <ReduxProvider>
+          {children}
+          <Toaster
+            position="top-center"
+            toastOptions={{
+              duration: 4000,
+              style: {
+                background: "#fff",
+                color: "#171717",
+                border: "1px solid #e2e8f0",
+                borderRadius: "12px",
+                padding: "16px 20px",
+              },
+              success: {
+                iconTheme: { primary: "#0F49BD", secondary: "#fff" },
+              },
+              error: {
+                iconTheme: { primary: "#ef4444", secondary: "#fff" },
+              },
+            }}
+          />
+        </ReduxProvider>
       </body>
     </html>
   );

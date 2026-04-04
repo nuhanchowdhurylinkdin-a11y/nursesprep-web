@@ -38,7 +38,7 @@ export default function EditProfileForm() {
   };
 
   return (
-    <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-8">
+    <div className="bg-white  rounded-3xl border border-gray-100 shadow-sm p-8">
       {/* Header */}
       <div className="flex items-center gap-3 mb-8">
         <div className="w-10 h-10 rounded-2xl bg-blue-50 flex items-center justify-center">

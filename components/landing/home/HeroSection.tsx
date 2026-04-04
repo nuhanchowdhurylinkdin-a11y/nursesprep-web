@@ -12,7 +12,7 @@ const HeroSection = () => {
         "
         >
           <div>
-            <div className="inline-flex items-center gap-2 w-full md:w-fit lg:w-full tracking-wid  bg-[#0F49BD1A] px-4 py-1.5 rounded-full text-primary font-bold text-sm lg:text-md">
+            <div className="inline-flex items-center gap-2 w-full md:w-fit lg:w-full tracking-wid  bg-[#0F49BD1A] px-4 py-1.5 rounded-full text-primary font-bold text-sm  lg:text-md">
               <span className="text-primary">
                 <BadgeCheck className="w-6 h-6  fill-blue-600 text-white " />
               </span>
@@ -83,7 +83,7 @@ const HeroSection = () => {
                 />
               </div>
             </div>
-            <div className="text-sm text-muted-foreground">
+            <div className="text-sm  text-muted-foreground">
               Joined by{" "}
               <span className="font-semibold text-foreground">15,000+</span>{" "}
               nursing students this month
@@ -106,7 +106,7 @@ const HeroSection = () => {
             {/* Practice Progress Overlay */}
             <div className="absolute bottom-6 md:bottom-20 left-6 md:left-10 right-6 md:right-10 bg-white/95 backdrop-blur-md rounded-2xl p-5 shadow-lg border border-border">
               <div className="flex justify-between items-center mb-3">
-                <span className="font-medium text-sm">Practice Progress</span>
+                <span className="font-medium text-sm ">Practice Progress</span>
                 <span className="font-semibold text-primary">84%</span>
               </div>
               <div className="h-2.5 bg-muted rounded-full overflow-hidden">

@@ -1,74 +1,167 @@
-import React from "react";
-import { Home, Users, BarChart3, Settings, LogOut, User } from "lucide-react";
+"use client";
 
-export default function DashboardSidebar() {
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  LayoutDashboard,
+  History,
+  User,
+  LogOut,
+  Stethoscope,
+  Menu,
+  X,
+  BookOpenCheck,
+  Play,
+} from "lucide-react";
+import Image from "next/image";
+import Button from "@/components/ui/Button";
+import toast from "react-hot-toast";
+
+const navItems = [
+  { label: "Dashboard", href: "/user", icon: LayoutDashboard },
+  {
+    label: "Practice",
+    href: "/user/practice",
+    image: "/icons/dashboard/practice.svg",
+  },
+  {
+    label: "Library",
+    href: "/user/library",
+    icon: BookOpenCheck,
+  },
+  { label: "History", href: "/user/history", icon: History },
+  { label: "Profile", href: "/user/profile", icon: User },
+];
+
+const SidebarContent = ({
+  pathname,
+  setMobileOpen,
+}: {
+  pathname: string;
+  setMobileOpen: (v: boolean) => void;
+}) => {
   return (
-    <div className="h-full flex flex-col pt-16 md:pt-0">
-      <div className="p-4 border-b border-gray-200">
-        <h2 className="text-lg font-semibold text-gray-800">Dashboard Panel</h2>
-      </div>
-
-      <nav className="flex-1 p-4">
-        <ul className="space-y-2">
-          <li>
-            <a
-              href="/dashboard"
-              className="flex items-center p-2 text-gray-700 rounded-lg hover:bg-gray-100 group"
-            >
-              <Home className="w-5 h-5" />
-              <span className="ml-3">Dashboard</span>
-            </a>
-          </li>
-          <li>
-            <a
-              href="/Dashboard-dashboard/users"
-              className="flex items-center p-2 text-gray-700 rounded-lg hover:bg-gray-100 group"
-            >
-              <Users className="w-5 h-5" />
-              <span className="ml-3">Users</span>
-            </a>
-          </li>
-          <li>
-            <a
-              href="#"
-              className="flex items-center p-2 text-gray-700 rounded-lg hover:bg-gray-100 group"
-            >
-              <BarChart3 className="w-5 h-5" />
-              <span className="ml-3">Analytics</span>
-            </a>
-          </li>
-          <li>
-            <a
-              href="#"
-              className="flex items-center p-2 text-gray-700 rounded-lg hover:bg-gray-100 group"
-            >
-              <Settings className="w-5 h-5" />
-              <span className="ml-3">Settings</span>
-            </a>
-          </li>
-          <li>
-            <a
-              href="#"
-              className="flex items-center p-2 text-gray-700 rounded-lg hover:bg-gray-100 group"
-            >
-              <LogOut className="w-5 h-5" />
-              <span className="ml-3">Logout</span>
-            </a>
-          </li>
-        </ul>
-      </nav>
-
-      <div className="p-4 border-t border-gray-200 mt-auto">
-        <div className="flex items-center">
-          <div className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center mr-3">
-            <User className="w-5 h-5 text-gray-700" />
+    <div className="flex flex-col h-full">
+      {/* Logo */}
+      <div className="flex items-center gap-3 px-5 py-6 border-b border-slate-100">
+        <Link
+          href="/"
+          className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary text-white shrink-0"
+        >
+          <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
+            <Image src="/images/logo.svg" alt="Logo" width={28} height={28} />
           </div>
-          <div>
-            <p className="text-sm font-medium text-gray-800">Dashboard User</p>
-            <p className="text-xs text-gray-500">Dashboard@example.com</p>
-          </div>
+        </Link>
+
+        <div>
+          <p className="text-sm  font-bold text-slate-800 leading-tight">
+            NursePrep Pro
+          </p>
+          <p className="text-xs text-slate-400">RN Candidate</p>
         </div>
       </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        {navItems.map(({ label, href, icon: Icon, image }) => {
+          const isActive = pathname === href;
+
+          return (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => setMobileOpen(false)}
+              className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm  font-medium transition-all duration-150 group
+                ${
+                  isActive
+                    ? "bg-[#0F49BD1A] text-primary font-bold shadow-sm"
+                    : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                }`}
+            >
+              {Icon ? (
+                <Icon
+                  className={`w-6 h-6 shrink-0 ${
+                    isActive
+                      ? "text-primary fill-primary"
+                      : "text-slate-400 group-hover:text-slate-600"
+                  }`}
+                />
+              ) : (
+                <Image
+                  src={image}
+                  alt={label}
+                  width={20}
+                  height={20}
+                  className={`shrink-0  ${
+                    isActive
+                      ? "opacity-100 text-primary fill-blue-500"
+                      : "opacity-60 group-hover:opacity-100"
+                  }`}
+                />
+              )}
+              {label}
+            </Link>
+          );
+        })}
+        <button
+          // href="/logout"
+          onClick={() => toast.success("log out Successfully")}
+          className="flex items-center gap-3 px-4 py-2.5 rounded-xl w-full cursor-pointer text-sm  font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-all"
+        >
+          <LogOut size={18} className="text-slate-400" />
+          Logout
+        </button>
+      </nav>
+
+      {/* Bottom */}
+      <div className="px-3 py-4 border-t border-slate-100 space-y-1">
+        <Button className="w-full flex items-center gap-3 px-4 py-2.5! rounded-xl text-sm  font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors">
+          <Play size={16} />
+          Resume Practice
+        </Button>
+      </div>
     </div>
+  );
+};
+
+export default function DashboardSidebar() {
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  return (
+    <>
+      {/* Mobile hamburger toggle */}
+      {mobileOpen || (
+        <button
+          className="fixed top-4 left-4 z-50 lg:hidden flex items-center justify-center w-9 h-9 rounded-lg bg-white  border border-slate-200 text-slate-600"
+          onClick={() => setMobileOpen((v) => !v)}
+          aria-label="Toggle sidebar"
+        >
+          {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+        </button>
+      )}
+
+      {/* Mobile overlay */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/30 lg:hidden"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+
+      {/* Mobile sidebar */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-100 shadow-xl transform transition-transform duration-300 lg:hidden
+          ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
+      >
+        <SidebarContent pathname={pathname} setMobileOpen={setMobileOpen} />
+      </aside>
+
+      {/* Desktop sidebar — always visible, fixed height */}
+      <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-white border-r border-slate-100 h-screen sticky top-0">
+        <SidebarContent pathname={pathname} setMobileOpen={setMobileOpen} />
+      </aside>
+    </>
   );
 }

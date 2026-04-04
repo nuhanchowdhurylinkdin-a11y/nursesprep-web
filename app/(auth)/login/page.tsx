@@ -18,6 +18,7 @@ import {
 import Link from "next/link";
 import Image from "next/image";
 import Button from "@/components/ui/Button";
+import { useRouter } from "next/navigation";
 
 const loginSchema = z.object({
   email: z
@@ -32,6 +33,7 @@ type LoginForm = z.infer<typeof loginSchema>;
 const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   const {
     register,
@@ -49,15 +51,14 @@ const LoginPage = () => {
     setIsLoading(true);
 
     try {
-      // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 1500));
 
       // Success case
       toast.success("Welcome back! Redirecting to dashboard...");
 
-      // In real app: redirect to /dashboard
+      setIsLoading(false);
       setTimeout(() => {
-        window.location.href = "/dashboard";
+        router.push("/user");
       }, 1200);
 
       reset();
@@ -70,17 +71,19 @@ const LoginPage = () => {
 
   const handleGoogleLogin = () => {
     toast.loading("Connecting to Google...", { id: "google" });
+    setIsLoading(false);
     setTimeout(() => {
       toast.success("Logged in with Google successfully!", { id: "google" });
-      setTimeout(() => (window.location.href = "/dashboard"), 800);
+      setTimeout(() => router.push("/user"), 800);
     }, 1200);
   };
 
   const handleAppleLogin = () => {
     toast.loading("Connecting to Apple...", { id: "apple" });
+    setIsLoading(false);
     setTimeout(() => {
       toast.success("Logged in with Apple successfully!", { id: "apple" });
-      setTimeout(() => (window.location.href = "/dashboard"), 800);
+      setTimeout(() => router.push("/user"), 800);
     }, 1200);
   };
 
@@ -146,7 +149,7 @@ const LoginPage = () => {
           </div>
         </div>
 
-        <div className="text-blue-200 text-sm flex items-center gap-2 mt-auto pt-12">
+        <div className="text-blue-200 text-sm  flex items-center gap-2 mt-auto pt-12">
           <ShieldCheck className="w-8 h-8 fill-gray-500 rounded-full p-0.5 text-primary border-none " />{" "}
           <span>Trusted by 50,000+ nursing students worldwide</span>
         </div>
@@ -197,7 +200,7 @@ const LoginPage = () => {
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-gray-200"></div>
             </div>
-            <div className="relative flex justify-center text-sm">
+            <div className="relative flex justify-center text-sm ">
               <span className="bg-white px-4 text-primary">Or email login</span>
             </div>
           </div>
@@ -219,7 +222,7 @@ const LoginPage = () => {
             </div>
             <Link
               href="/forgot-password"
-              className="absolute right-0 text-sm text-primary hover:underline flex justify-end my-0"
+              className="absolute right-0 text-sm  text-primary hover:underline flex justify-end my-0"
             >
               Forgot password?
             </Link>

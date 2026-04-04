@@ -15,7 +15,7 @@ const Footer = () => {
               NursePrep Pro
             </span>
           </div>
-          <p className="text-muted-foreground text-sm max-w-xs">
+          <p className="text-muted-foreground text-sm  max-w-xs">
             The ultimate NCLEX preparation platform built by educators and
             professional nurses to ensure your success.
           </p>
@@ -24,7 +24,7 @@ const Footer = () => {
         {/* Study */}
         <div className="mx-auto ">
           <h4 className="font-semibold text-foreground mb-5">Study</h4>
-          <ul className="space-y-3 text-sm text-muted-foreground">
+          <ul className="space-y-3 text-sm  text-muted-foreground">
             <li>
               <Link
                 href="/rn-prep"
@@ -63,7 +63,7 @@ const Footer = () => {
         {/* Resources */}
         <div className="mx-auto ">
           <h4 className="font-semibold text-foreground mb-5">Resources</h4>
-          <ul className="space-y-3 text-sm text-muted-foreground">
+          <ul className="space-y-3 text-sm  text-muted-foreground">
             <li>
               <Link
                 href="/cheat-sheets"
@@ -102,7 +102,7 @@ const Footer = () => {
         {/* Support */}
         <div className="mx-auto ">
           <h4 className="font-semibold text-foreground mb-5">Support</h4>
-          <ul className="space-y-3 text-sm text-muted-foreground">
+          <ul className="space-y-3 text-sm  text-muted-foreground">
             <li>
               <Link
                 href="/help-center"
@@ -141,7 +141,7 @@ const Footer = () => {
         {/* Legal */}
         <div className="mx-auto ">
           <h4 className="font-semibold text-foreground mb-5">Legal</h4>
-          <ul className="space-y-3 text-sm text-muted-foreground">
+          <ul className="space-y-3 text-sm  text-muted-foreground">
             <li>
               <Link
                 href="/privacy-policy"
@@ -171,7 +171,7 @@ const Footer = () => {
       </div>
 
       {/* Bottom Bar */}
-      <div className="mt-16 pt-8 w-full flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-muted-foreground">
+      <div className="mt-16 pt-8 w-full flex flex-col md:flex-row items-center justify-between gap-6 text-sm  text-muted-foreground">
         <div>© 2024 NursePrep Pro. All rights reserved.</div>
 
         <div className="flex items-center gap-6">

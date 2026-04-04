@@ -118,7 +118,7 @@ const StatsAndTestimonials = () => {
                 </div>
                 <div>
                   <div className="font-semibold">{testimonial.name}</div>
-                  <div className="text-blue-200 text-sm">
+                  <div className="text-blue-200 text-sm ">
                     {testimonial.role}
                   </div>
                 </div>

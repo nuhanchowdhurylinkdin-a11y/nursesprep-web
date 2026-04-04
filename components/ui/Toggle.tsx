@@ -53,7 +53,7 @@ const Toggle = ({
               key={option.value}
               onClick={() => onChange(option.value)}
               className={cn(
-                "relative z-10 px-6 py-2 w-full justify-center rounded-md text-sm font-medium transition-all flex items-center gap-2 duration-300 cursor-pointer",
+                "relative z-10 px-6 py-2 w-full justify-center rounded-md text-sm  font-medium transition-all flex items-center gap-2 duration-300 cursor-pointer",
                 isActive
                   ? "text-white"
                   : "text-muted-foreground hover:text-foreground",

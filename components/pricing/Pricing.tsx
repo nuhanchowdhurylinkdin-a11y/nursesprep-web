@@ -75,7 +75,7 @@ const Pricing = () => {
           <div className="inline-flex bg-white rounded-full p-1 shadow-sm border border-border">
             <button
               onClick={() => setBillingCycle("monthly")}
-              className={`px-6 py-2 rounded-full text-sm font-medium transition-all cursor-pointer ${
+              className={`px-6 py-2 rounded-full text-sm  font-medium transition-all cursor-pointer ${
                 billingCycle === "monthly"
                   ? "bg-primary text-white shadow"
                   : "text-muted-foreground hover:text-foreground"
@@ -85,7 +85,7 @@ const Pricing = () => {
             </button>
             <button
               onClick={() => setBillingCycle("annual")}
-              className={`px-6 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2 cursor-pointer ${
+              className={`px-6 py-2 rounded-full text-sm  font-medium transition-all flex items-center gap-2 cursor-pointer ${
                 billingCycle === "annual"
                   ? "bg-primary text-white shadow"
                   : "text-muted-foreground hover:text-foreground"

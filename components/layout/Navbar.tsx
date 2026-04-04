@@ -14,7 +14,7 @@ const Navbar = () => {
 
   const menuLinks = [
     { href: "/", label: "Home" },
-    { href: "/dashboard", label: "Dashboard" },
+    { href: "/user", label: "Dashboard" },
     { href: "/practice", label: "Practice" },
     { href: "/library", label: "Library" },
     { href: "/pricing", label: "Pricing" },
@@ -37,7 +37,7 @@ const Navbar = () => {
         {/* Desktop Menu */}
         <div className="hidden xl:flex items-center gap-6 flex-1 justify-end min-w-0">
           {/* Links */}
-          <div className="flex items-center gap-8 text-sm font-medium text-foreground flex-wrap pr-6">
+          <div className="flex items-center gap-8 text-sm  font-medium text-foreground flex-wrap pr-6">
             {menuLinks.map((link) => (
               <Link
                 key={link.href}
@@ -71,7 +71,7 @@ const Navbar = () => {
 
             <Link
               href="/signup"
-              className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 rounded-xl text-sm xl:text-base font-bold flex items-center transition-all duration-300 py-3 whitespace-nowrap"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 rounded-xl text-sm  xl:text-base font-bold flex items-center transition-all duration-300 py-3 whitespace-nowrap"
             >
               Get Started
             </Link>

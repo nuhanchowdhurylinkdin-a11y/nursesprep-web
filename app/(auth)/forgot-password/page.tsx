@@ -17,7 +17,7 @@ import Link from "next/link";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Image from "next/image";
-import BottomFooter from "@/components/pricing/BottomFooter";
+import { useRouter } from "next/navigation";
 
 const forgotSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -29,6 +29,7 @@ const VerifyOTP = ({ email }: { email: string; onBack: () => void }) => {
   const [otp, setOtp] = useState<string[]>(Array(6).fill(""));
   const [isLoading, setIsLoading] = useState(false);
   const inputRefs = React.useRef<(HTMLInputElement | null)[]>([]);
+  const router = useRouter();
 
   const handleOtpChange = (index: number, value: string) => {
     if (!/^\d?$/.test(value)) return;
@@ -54,7 +55,7 @@ const VerifyOTP = ({ email }: { email: string; onBack: () => void }) => {
     try {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       toast.success("Account verified successfully!");
-      setTimeout(() => (window.location.href = "/dashboard"), 1000);
+      setTimeout(() => router.push("/user"), 1000);
     } catch (err) {
       toast.error("Invalid code. Please try again.");
     } finally {
@@ -150,7 +151,7 @@ const VerifyOTP = ({ email }: { email: string; onBack: () => void }) => {
         {isLoading ? "Verifying..." : "Verify & Continue"}
       </Button>
 
-      <div className="text-center text-sm">
+      <div className="text-center text-sm ">
         Didn&apos;t receive the email?{" "}
         <button
           onClick={resendCode}
@@ -163,7 +164,7 @@ const VerifyOTP = ({ email }: { email: string; onBack: () => void }) => {
         </p>
       </div>
 
-      <div className="w-full flex flex-wrap gap-2 items-center  mt-2 text-sm justify-between">
+      <div className="w-full flex flex-wrap gap-2 items-center  mt-2 text-sm  justify-between">
         <div className="flex gap-2 items-center justify-between space-y-1">
           <div className="flex items-center gap-1">
             <CircleQuestionMark className="w-5 h-5 text-primary" />
@@ -299,7 +300,7 @@ const ForgotPasswordPage = () => {
        flex justify-center "
       >
         {step == "forgot" ? (
-          <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+          <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-sm  text-muted-foreground">
             {/* Center: Copyright */}
             <div className="text-center md:text-left">
               © 2024 NursePrep Pro. All rights reserved.
@@ -310,7 +311,7 @@ const ForgotPasswordPage = () => {
             </div>
           </div>
         ) : (
-          <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+          <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-sm  text-muted-foreground">
             <div className="flex justify-center gap-6 items-end md:text-left  min-w-lg ">
               <Link href="/privacy">Privacy Policy</Link>
               <Link href="/terms-and-service">Terms of Service</Link>

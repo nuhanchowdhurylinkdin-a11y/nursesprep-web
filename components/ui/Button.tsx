@@ -16,7 +16,7 @@ const variantStyles = {
 
 // Define the possible sizes
 const sizeStyles = {
-  sm: "h-9 px-3 text-sm",
+  sm: "h-9 px-3 text-sm ",
   md: "h-10 p-6",
   lg: "h-11 px-10 text-lg",
   icon: "h-10 w-10",
@@ -66,7 +66,7 @@ function Button({
   disabled = false,
 }: ButtonProps) {
   // Determine the base styles
-  const baseStyles = `relative rounded-xl text-base font-bold flex items-center transition-all duration-300 py-7
+  const baseStyles = `relative rounded-xl text-base font-bold flex items-center transition-all duration-300 py-6
     ${
       disabled
         ? "cursor-not-allowed opacity-50"

@@ -12,6 +12,7 @@ import Toggle from "@/components/ui/Toggle";
 
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
+import { useRouter } from "next/navigation";
 
 const signupSchema = z.object({
   fullName: z.string().min(3, "Full name must be at least 3 characters"),
@@ -26,6 +27,7 @@ const SignupPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [programType, setProgramType] = useState("lpn");
+  const router = useRouter();
 
   const {
     register,
@@ -50,7 +52,7 @@ const SignupPage = () => {
 
       // Redirect to verify page after successful signup
       setTimeout(() => {
-        window.location.href = `/verify?email=${data.email}`;
+        router.push(`/verify?email=${data.email}`);
       }, 1200);
     } catch (error) {
       toast.error("Something went wrong. Please try again.");
@@ -61,9 +63,13 @@ const SignupPage = () => {
 
   const handleGoogleSignup = () => {
     toast.loading("Connecting with Google...", { id: "google" });
+
     setTimeout(() => {
       toast.success("Signed up with Google successfully!", { id: "google" });
-      setTimeout(() => (window.location.href = "/dashboard"), 800);
+
+      setTimeout(() => {
+        router.push("/user");
+      }, 800);
     }, 1200);
   };
 
@@ -71,7 +77,9 @@ const SignupPage = () => {
     toast.loading("Connecting with Apple...", { id: "apple" });
     setTimeout(() => {
       toast.success("Signed up with Apple successfully!", { id: "apple" });
-      setTimeout(() => (window.location.href = "/dashboard"), 800);
+      setTimeout(() => {
+        router.push("/user");
+      }, 800);
     }, 1200);
   };
 
@@ -133,7 +141,7 @@ const SignupPage = () => {
           </div>
         </div>
 
-        <div className="text-blue-200 text-sm mt-auto pt-12">
+        <div className="text-blue-200 text-sm  mt-auto pt-12">
           Trusted by 50,000+ nursing students worldwide
         </div>
       </div>
@@ -154,7 +162,7 @@ const SignupPage = () => {
           <div className="grid grid-cols-2 gap-4 mb-4">
             <button
               onClick={handleGoogleSignup}
-              className="flex items-center justify-center gap-3 border border-gray-300 hover:border-gray-400 py-3 rounded-2xl font-medium transition-all active:scale-[0.985]"
+              className="flex items-center cursor-pointer justify-center gap-3 border border-gray-300 hover:border-gray-400 py-3 rounded-2xl font-medium transition-all active:scale-[0.985]"
             >
               <Image
                 src="/icons/socials/google.svg"
@@ -167,7 +175,7 @@ const SignupPage = () => {
             </button>
             <button
               onClick={handleAppleSignup}
-              className="flex items-center justify-center gap-3 border border-gray-300 hover:border-gray-400 py-3.5 rounded-2xl font-medium transition-all active:scale-[0.985]"
+              className="flex items-center cursor-pointer justify-center gap-3 border border-gray-300 hover:border-gray-400 py-3.5 rounded-2xl font-medium transition-all active:scale-[0.985]"
             >
               <Image
                 src="/icons/socials/apple.svg"
@@ -184,7 +192,7 @@ const SignupPage = () => {
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-gray-200"></div>
             </div>
-            <div className="relative flex justify-center text-sm">
+            <div className="relative flex justify-center text-sm ">
               <span className="bg-white px-4 text-muted-foreground">
                 OR EMAIL SIGN UP
               </span>
@@ -228,7 +236,7 @@ const SignupPage = () => {
             />
 
             <div>
-              <label className="block text-sm font-medium mb-3">
+              <label className="block text-sm  font-medium mb-3">
                 I am studying for:
               </label>
               <Toggle

@@ -1,4 +1,3 @@
-import React from "react";
 import { Clock12, Lightbulb, FileChartColumnIncreasing } from "lucide-react";
 import Image from "next/image";
 

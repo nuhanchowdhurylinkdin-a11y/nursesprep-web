@@ -49,7 +49,7 @@ const FeatureComparison = () => {
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight mb-3">
             Compare Features
           </h2>
-          <p className="text-sm sm:text-base md:text-lg text-muted-foreground">
+          <p className="text-sm  sm:text-base md:text-lg text-muted-foreground">
             A deep dive into why Pro is the choice for serious candidates.
           </p>
         </div>
@@ -123,7 +123,7 @@ const FeatureComparison = () => {
           <h3 className="text-xl sm:text-2xl font-semibold mb-2">
             Have more questions?
           </h3>
-          <p className="text-sm sm:text-base text-muted-foreground mb-6">
+          <p className="text-sm  sm:text-base text-muted-foreground mb-6">
             Our support team is online 24/7 to help you choose the right path.
           </p>
 

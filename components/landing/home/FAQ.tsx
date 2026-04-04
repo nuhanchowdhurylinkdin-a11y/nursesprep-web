@@ -1,6 +1,6 @@
 "use client";
 
-import  { useState } from "react";
+import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 
@@ -86,7 +86,7 @@ const FAQ = () => {
           <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-4">
             Ready to become a licensed nurse?
           </h2>
-          <p className="text-gray-400 text-sm lg:text-xl max-w-2xl mx-auto mb-10">
+          <p className="text-gray-400 text-sm  lg:text-xl max-w-2xl mx-auto mb-10">
             Join thousands of students who have mastered the NCLEX with
             NursePrep Pro. Start your journey today.
           </p>
@@ -98,7 +98,7 @@ const FAQ = () => {
             >
               Start Free Trial Now
             </Link>
-            <p className="text-gray-400 text-sm">
+            <p className="text-gray-400 text-sm ">
               No credit card required • Instant access
             </p>
           </div>

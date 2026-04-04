@@ -3,7 +3,6 @@
 import { cn } from "@/lib/utils";
 import React from "react";
 
-
 type InputProps = React.InputHTMLAttributes<HTMLInputElement> & {
   label?: string;
   error?: string;
@@ -26,7 +25,7 @@ const Input = ({
   return (
     <div>
       {label && (
-        <label className="block text-sm font-medium text-gray-700 mb-1.5">
+        <label className="block text-sm  font-medium text-gray-700 mb-1.5">
           {label}
         </label>
       )}
@@ -63,7 +62,7 @@ const Input = ({
       </div>
 
       {/* Error */}
-      {error && <p className="text-red-500 text-sm mt-1.5">{error}</p>}
+      {error && <p className="text-red-500 text-sm  mt-1.5">{error}</p>}
     </div>
   );
 };

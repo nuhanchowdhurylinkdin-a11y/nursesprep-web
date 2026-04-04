@@ -1,4 +1,4 @@
-export interface AuthResponse {
+export interface LoginResponse {
   success: boolean;
   message: string;
   data: {
@@ -10,12 +10,30 @@ export interface AuthResponse {
   };
 }
 
+export interface SignUpRequest {
+  fullName: string;
+  email: string;
+  password: string;
+  reTypePassword: string;
+  license_type: string;
+  platform: string;
+}
+
 export interface SignupResponse {
   success: boolean;
   message: string;
   data: {
     email: string;
   };
+}
+
+export interface VerifyOtpRequest {
+  email: string;
+  otp: string;
+}
+
+export interface ResendOtpRequest {
+  email: string;
 }
 
 export interface VerifyOtpResponse {

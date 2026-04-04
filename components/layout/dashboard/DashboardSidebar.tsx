@@ -8,7 +8,6 @@ import {
   History,
   User,
   LogOut,
-  Stethoscope,
   Menu,
   X,
   BookOpenCheck,
@@ -47,6 +46,15 @@ const SidebarContent = ({
 }) => {
   const dispatch = useAppDispatch();
   const router = useRouter();
+
+  const handleLogout = () => {
+     dispatch(clearAuth());
+     deleteCookie("accessToken");
+     deleteCookie("refreshToken");
+     localStorage.removeItem("user");
+     toast.success("Logged out successfully");
+     router.push("/login");
+  };
 
   return (
     <div className="flex flex-col h-full">
@@ -113,12 +121,7 @@ const SidebarContent = ({
         })}
         <button
           onClick={() => {
-            dispatch(clearAuth());
-            deleteCookie("accessToken");
-            deleteCookie("refreshToken");
-            localStorage.removeItem("user");
-            toast.success("Logged out successfully");
-            router.push("/login");
+           handleLogout()
           }}
           className="flex items-center gap-3 px-4 py-2.5 rounded-xl w-full cursor-pointer text-sm  font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-all"
         >

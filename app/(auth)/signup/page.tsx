@@ -33,15 +33,11 @@ const SignupPage = () => {
   const {
     register,
     handleSubmit,
-    watch,
-    setValue,
     formState: { errors },
   } = useForm<SignupForm>({
     resolver: zodResolver(signupSchema),
     defaultValues: { track: "RN" },
   });
-
-  const selectedTrack = watch("track");
 
   const [signup] = useSignupMutation();
 
@@ -52,7 +48,9 @@ const SignupPage = () => {
         fullName: data.fullName,
         email: data.email,
         password: data.password,
-        track: data.track,
+        reTypePassword: data.password,
+        license_type: data.track,
+        platform: "web",
       }).unwrap();
       
       toast.success(

@@ -32,7 +32,7 @@ const loginSchema = z.object({
   password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
-type LoginForm = z.infer<typeof loginSchema>;
+export type LoginForm = z.infer<typeof loginSchema>;
 
 const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -49,7 +49,7 @@ const LoginPage = () => {
   } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: "nurse@prep-pro.com",
+      email: "",
     },
   });
 
@@ -58,6 +58,7 @@ const LoginPage = () => {
 
     try {
       const res = await login(data).unwrap();
+      console.log("login form ", data)
       const { access_token, refresh_token, ...user } = res.data;
       
       // Store tokens in cookies

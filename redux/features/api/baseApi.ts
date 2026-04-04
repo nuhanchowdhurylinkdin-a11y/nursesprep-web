@@ -5,8 +5,8 @@ import { updateToken, clearAuth } from "@/redux/features/slice/authSlice";
 import { getCookie, setCookie, deleteCookie } from "@/utils/cookie";
 
 const rawBaseQuery = fetchBaseQuery({
-  baseUrl: "http://187.124.228.57:3000",
-
+  baseUrl: process.env.NEXT_PUBLIC_BASE_URL,
+ 
   prepareHeaders: (headers, { getState }) => {
     // Priority: Redux state > Cookie
     const token = (getState() as RootState).auth.accessToken || getCookie("accessToken");

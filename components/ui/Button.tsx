@@ -9,7 +9,7 @@ const variantStyles = {
   white: "bg-white hover:bg-white/90 text-foreground",
   secondary: "bg-secondary hover:bg-secondary/90 text-secondary-foreground",
   outline: "border border-input bg-background hover:bg-white/90 ",
-  ghost: "hover:bg-accent hover:text-accent-foreground",
+  ghost: "hover:bg-primary hover:text-white ",
   none: "",
   common: "bg-gray-200 hover:bg-gray-300 text-gray-800",
 };

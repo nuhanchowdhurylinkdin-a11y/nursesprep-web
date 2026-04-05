@@ -1,0 +1,51 @@
+export interface LibrarySavedTopics {
+  total_bookmarked: number;
+}
+
+export interface LibraryCategory {
+  id: string;
+  name: string;
+  total_materials: number;
+}
+
+export interface LibraryTopic {
+  id: string;
+  name: string;
+}
+
+export interface LibraryStudyGuideCategory {
+  id: string;
+  name: string;
+}
+
+export interface LibraryStudyGuide {
+  id: string;
+  title: string;
+  description: string;
+  item_type: string;
+  badge_label: string;
+  category: LibraryStudyGuideCategory;
+  topic: LibraryTopic;
+  file_name: string;
+  file_url: string;
+  page_count: number;
+  estimated_read_minutes: number;
+  is_saved: boolean;
+  has_viewed: boolean;
+  user_state: string;
+  progress_percentage: number | null;
+  thumbnail_url: string | null;
+  updated_at: string;
+}
+
+export interface LibraryHomeData {
+  saved_topics: LibrarySavedTopics;
+  medical_categories: LibraryCategory[];
+  study_guides: LibraryStudyGuide[];
+}
+
+export interface LibraryHomeResponse {
+  success: boolean;
+  message: string;
+  data: LibraryHomeData;
+}

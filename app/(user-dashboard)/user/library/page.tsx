@@ -1,17 +1,21 @@
+"use client";
+
 import Link from "next/link";
 import {
-    ArrowRight,
     Baby,
     BookMarked,
     BookOpen,
     Brain,
     Download,
+    FileText,
     HeartPulse,
     Search,
-    FileText,
     Syringe,
     UserRound,
 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { useGetUserLibraryHomeQuery } from "@/redux/features/api/library/libraryApi";
+import type { LibraryCategory, LibraryStudyGuide } from "@/types/library";
 
 const studyGuides = [
     {
@@ -88,7 +92,94 @@ const categories = [
     },
 ];
 
+const studyGuideStyles = [
+    { iconTone: "bg-red-50 text-red-500", icon: FileText },
+    { iconTone: "bg-blue-50 text-blue-600", icon: BookOpen },
+    { iconTone: "bg-orange-50 text-orange-500", icon: FileText },
+    { iconTone: "bg-emerald-50 text-emerald-600", icon: BookOpen },
+];
+
+function getCategoryCard(category: LibraryCategory, index: number) {
+    const fallbackStyle = categories[index % categories.length];
+
+    return {
+        title: category.name,
+        count: `${category.total_materials} Topics`,
+        icon: fallbackStyle.icon,
+        accent: fallbackStyle.accent,
+        iconWrap: fallbackStyle.iconWrap,
+        highlighted: index === 2,
+    };
+}
+
+function getStudyGuideCard(guide: LibraryStudyGuide, index: number) {
+    const fallbackStyle = studyGuideStyles[index % studyGuideStyles.length];
+
+    return {
+        id: guide.id,
+        title: guide.title,
+        subtitle: `${guide.description || "Quick reference"} • ${guide.page_count || 0} pages`,
+        icon: fallbackStyle.icon,
+        iconTone: fallbackStyle.iconTone,
+        iconBadge: guide.badge_label || guide.item_type || "Guide",
+        fileUrl: guide.file_url,
+    };
+}
+
 export default function LibraryPage() {
+    const [searchTerm, setSearchTerm] = useState("");
+    const { data, isLoading, isError, refetch } = useGetUserLibraryHomeQuery();
+
+    const savedBookmarkedCount = data?.data.saved_topics.total_bookmarked ?? 0;
+
+    const dynamicCategories = useMemo(() => {
+        const apiCategories = data?.data.medical_categories ?? [];
+        const mapped = apiCategories.map((category, index) =>
+            getCategoryCard(category, index),
+        );
+
+        if (mapped.length > 0) {
+            return mapped;
+        }
+
+        return categories;
+    }, [data?.data.medical_categories]);
+
+    const dynamicStudyGuides = useMemo(() => {
+        const apiGuides = data?.data.study_guides ?? [];
+        const mapped = apiGuides.map((guide, index) => getStudyGuideCard(guide, index));
+
+        if (mapped.length > 0) {
+            return mapped;
+        }
+
+        return studyGuides;
+    }, [data?.data.study_guides]);
+
+    const filteredCategories = useMemo(() => {
+        if (!searchTerm.trim()) {
+            return dynamicCategories;
+        }
+
+        const term = searchTerm.toLowerCase();
+        return dynamicCategories.filter((category) =>
+            category.title.toLowerCase().includes(term),
+        );
+    }, [dynamicCategories, searchTerm]);
+
+    const filteredStudyGuides = useMemo(() => {
+        if (!searchTerm.trim()) {
+            return dynamicStudyGuides;
+        }
+
+        const term = searchTerm.toLowerCase();
+        return dynamicStudyGuides.filter(
+            (guide) =>
+                guide.title.toLowerCase().includes(term) ||
+                guide.subtitle.toLowerCase().includes(term),
+        );
+    }, [dynamicStudyGuides, searchTerm]);
+
     return (
         <div className="space-y-7 pb-6">
             <section className="relative overflow-hidden rounded-[28px] md:p-5">
@@ -101,6 +192,8 @@ export default function LibraryPage() {
                         <input
                             id="library-search"
                             type="search"
+                            value={searchTerm}
+                            onChange={(event) => setSearchTerm(event.target.value)}
                             placeholder="Search pharmacology, symptoms, topics..."
                             className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400 md:text-base"
                         />
@@ -119,12 +212,14 @@ export default function LibraryPage() {
                             <h2 className="text-lg font-semibold leading-tight md:text-xl">
                                 {savedTopics.title}
                             </h2>
-                            <p className="text-sm text-blue-100/90">{savedTopics.subtitle}</p>
+                            <p className="text-sm text-blue-100/90">
+                                {savedBookmarkedCount} items bookmarked for review
+                            </p>
                         </div>
                     </div>
 
                     <Link
-                        href="#saved-topics"
+                        href="#study-guides"
                         className="inline-flex items-center justify-center rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-[#233f92] shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-blue-50"
                     >
                         View All
@@ -149,7 +244,7 @@ export default function LibraryPage() {
                 </div>
 
                 <div id="categories" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                    {categories.map((category) => {
+                    {filteredCategories.map((category) => {
                         const Icon = category.icon;
 
                         return (
@@ -171,9 +266,26 @@ export default function LibraryPage() {
                         );
                     })}
                 </div>
+
+                {isLoading && (
+                    <p className="text-sm text-slate-500">Loading library categories...</p>
+                )}
+
+                {isError && (
+                    <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+                        Could not load categories. Please try again.
+                        <button
+                            type="button"
+                            onClick={() => refetch()}
+                            className="ml-2 font-semibold underline"
+                        >
+                            Retry
+                        </button>
+                    </div>
+                )}
             </section>
 
-            <section className="space-y-4 rounded-[24px] bg-white px-0 py-1">
+            <section id="study-guides" className="space-y-4 rounded-[24px] bg-white px-0 py-1">
                 <div className="flex items-center justify-between gap-4">
                     <h2 className="text-[22px] font-semibold tracking-tight text-slate-800">
                         Study Guides
@@ -187,13 +299,13 @@ export default function LibraryPage() {
                     </Link>
                 </div>
 
-                <div id="study-guides" className="grid gap-4 xl:grid-cols-3">
-                    {studyGuides.map((guide) => {
+                <div className="grid gap-4 xl:grid-cols-3">
+                    {filteredStudyGuides.map((guide) => {
                         const Icon = guide.icon;
 
                         return (
                             <article
-                                key={guide.title}
+                                key={guide.id ?? guide.title}
                                 className="flex items-center gap-4 rounded-[18px] border border-slate-200 bg-white px-4 py-4 shadow-[0_1px_0_rgba(15,23,42,0.02),0_8px_22px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_30px_rgba(37,99,235,0.08)]"
                             >
                                 <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${guide.iconTone}`}>
@@ -214,13 +326,15 @@ export default function LibraryPage() {
                                     </p>
                                 </div>
 
-                                <button
-                                    type="button"
+                                <a
+                                    href={guide.fileUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
                                     aria-label={`Download ${guide.title}`}
                                     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-50 text-slate-400 transition-colors hover:bg-blue-50 hover:text-blue-600"
                                 >
                                     <Download className="h-4 w-4" />
-                                </button>
+                                </a>
                             </article>
                         );
                     })}

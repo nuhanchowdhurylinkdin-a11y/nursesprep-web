@@ -49,3 +49,47 @@ export interface LibraryHomeResponse {
   message: string;
   data: LibraryHomeData;
 }
+
+export interface LibraryMaterialCategory {
+  id: string;
+  name: string;
+}
+
+export interface LibraryMaterialTopic {
+  id: string;
+  name: string;
+}
+
+export interface LibraryMaterial {
+  id: string;
+  title: string;
+  description: string;
+  item_type: string;
+  badge_label: string;
+  category: LibraryMaterialCategory;
+  topic: LibraryMaterialTopic;
+  file_name: string;
+  file_url: string;
+  page_count: number;
+  estimated_read_minutes: number;
+  is_saved: boolean;
+  has_viewed: boolean;
+  user_state: string;
+  progress_percentage: number | null;
+  thumbnail_url: string | null;
+  updated_at: string;
+}
+
+export interface LibraryCategoryMaterialsResponse {
+  success: boolean;
+  message: string;
+  data: LibraryMaterial[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    last_page: number;
+    has_next_page: boolean;
+    has_prev_page: boolean;
+  };
+}

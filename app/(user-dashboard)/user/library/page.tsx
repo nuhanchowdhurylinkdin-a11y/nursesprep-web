@@ -19,25 +19,31 @@ import type { LibraryCategory, LibraryStudyGuide } from "@/types/library";
 
 const studyGuides = [
     {
+        id: "fallback-guide-1",
         title: "NCLEX-RN Cheat Sheet",
         subtitle: "High-yield concepts • 12 pages",
         icon: FileText,
         iconTone: "bg-red-50 text-red-500",
         iconBadge: "RN",
+        fileUrl: "#",
     },
     {
+        id: "fallback-guide-2",
         title: "Pharm Mnemonics",
         subtitle: "Memorization aid • 45 pages",
         icon: BookOpen,
         iconTone: "bg-blue-50 text-blue-600",
         iconBadge: "PDF",
+        fileUrl: "#",
     },
     {
+        id: "fallback-guide-3",
         title: "Lab Values Reference",
         subtitle: "Quick reference • 2 pages",
         icon: FileText,
         iconTone: "bg-orange-50 text-orange-500",
         iconBadge: "PDF",
+        fileUrl: "#",
     },
 ];
 
@@ -48,6 +54,7 @@ const savedTopics = {
 
 const categories = [
     {
+        id: "pharmacology",
         title: "Pharmacology",
         count: "124 Topics",
         icon: Syringe,
@@ -55,6 +62,7 @@ const categories = [
         iconWrap: "bg-blue-100 text-blue-600",
     },
     {
+        id: "pediatrics",
         title: "Pediatrics",
         count: "86 Topics",
         icon: Baby,
@@ -62,6 +70,7 @@ const categories = [
         iconWrap: "bg-indigo-100 text-indigo-600",
     },
     {
+        id: "medical-surgical",
         title: "Medical-Surgical",
         count: "210 Topics",
         icon: HeartPulse,
@@ -70,6 +79,7 @@ const categories = [
         highlighted: true,
     },
     {
+        id: "maternity",
         title: "Maternity",
         count: "54 Topics",
         icon: UserRound,
@@ -77,6 +87,7 @@ const categories = [
         iconWrap: "bg-pink-100 text-pink-600",
     },
     {
+        id: "mental-health",
         title: "Mental Health",
         count: "42 Topics",
         icon: Brain,
@@ -84,6 +95,7 @@ const categories = [
         iconWrap: "bg-emerald-100 text-emerald-600",
     },
     {
+        id: "fundamentals",
         title: "Fundamentals",
         count: "115 Topics",
         icon: BookOpen,
@@ -103,6 +115,7 @@ function getCategoryCard(category: LibraryCategory, index: number) {
     const fallbackStyle = categories[index % categories.length];
 
     return {
+        id: category.id,
         title: category.name,
         count: `${category.total_materials} Topics`,
         icon: fallbackStyle.icon,
@@ -248,8 +261,9 @@ export default function LibraryPage() {
                         const Icon = category.icon;
 
                         return (
-                            <article
-                                key={category.title}
+                            <Link
+                                key={category.id}
+                                href={`/user/library/${category.id}`}
                                 className={`group rounded-[24px] border bg-white p-5 shadow-[0_1px_0_rgba(15,23,42,0.02),0_10px_24px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_34px_rgba(37,99,235,0.08)] ${category.highlighted ? "border-blue-400 ring-1 ring-blue-400" : "border-slate-200"}`}
                             >
                                 <div
@@ -262,7 +276,7 @@ export default function LibraryPage() {
                                     {category.title}
                                 </h3>
                                 <p className="mt-1 text-sm text-slate-500">{category.count}</p>
-                            </article>
+                            </Link>
                         );
                     })}
                 </div>

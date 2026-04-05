@@ -1,4 +1,4 @@
-import type { LibraryHomeResponse } from "@/types/library";
+import type { LibraryCategoryMaterialsResponse, LibraryHomeResponse } from "@/types/library";
 import { baseApi } from "../baseApi";
 
 export const libraryApi = baseApi.injectEndpoints({
@@ -9,7 +9,20 @@ export const libraryApi = baseApi.injectEndpoints({
         method: "GET",
       }),
     }),
+
+    getUserLibraryCategoryMaterials: builder.query<
+      LibraryCategoryMaterialsResponse,
+      string
+    >({
+      query: (categoryId) => ({
+        url: `/library/user/categories/${categoryId}/materials`,
+        method: "GET",
+      }),
+    }),
   }),
 });
 
-export const { useGetUserLibraryHomeQuery } = libraryApi;
+export const {
+  useGetUserLibraryHomeQuery,
+  useGetUserLibraryCategoryMaterialsQuery,
+} = libraryApi;

@@ -13,8 +13,12 @@ import {
   Clock3,
   Flag,
 } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useGetUserLibraryCategoryMaterialsQuery } from "@/redux/features/api/library/libraryApi";
+import {
+  useBookmarkMaterialMutation,
+  useRemoveBookmarkMaterialMutation,
+} from "@/redux/features/api/library/libraryApi";
 import { useAppSelector } from "@/redux/store/hooks";
 import { getCookie } from "@/utils/cookie";
 import type { LibraryMaterial } from "@/types/library";
@@ -79,7 +83,17 @@ function getBadgeTone(material: LibraryMaterial) {
   return "bg-slate-100 text-slate-600";
 }
 
-function TopicRow({ material, index }: { material: LibraryMaterial; index: number }) {
+function TopicRow({
+  material,
+  index,
+  savedMaterials,
+  onBookmarkChange,
+}: {
+  material: LibraryMaterial;
+  index: number;
+  savedMaterials: Record<string, boolean>;
+  onBookmarkChange: (materialId: string, isSaved: boolean) => void;
+}) {
   const Icon = getTopicIcon(material, index);
   const iconTone = getIconTone(material);
   const badgeTone = getBadgeTone(material);
@@ -88,21 +102,56 @@ function TopicRow({ material, index }: { material: LibraryMaterial; index: numbe
   const isCritical = `${material.badge_label} ${material.item_type}`
     .toLowerCase()
     .includes("critical");
+  const isSaved = savedMaterials[material.id] ?? material.is_saved;
+  const [bookmarkLoading, setBookmarkLoading] = useState(false);
+
+  const [bookmarkMaterial] = useBookmarkMaterialMutation();
+  const [removeBookmarkMaterial] = useRemoveBookmarkMaterialMutation();
+
+  const handleBookmarkToggle = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    setBookmarkLoading(true);
+    try {
+      if (isSaved) {
+        await removeBookmarkMaterial(material.id).unwrap();
+      } else {
+        await bookmarkMaterial(material.id).unwrap();
+      }
+      onBookmarkChange(material.id, !isSaved);
+    } catch (error) {
+      console.error("Bookmark operation failed:", error);
+    } finally {
+      setBookmarkLoading(false);
+    }
+  };
 
   return (
-    <Link
-      href={material.file_url}
-      target="_blank"
-      rel="noreferrer"
+    <div
       className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm transition-shadow hover:shadow-md md:px-5 md:py-5"
     >
-      <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${iconTone}`}>
+      <button
+        type="button"
+        onClick={handleBookmarkToggle}
+        disabled={bookmarkLoading}
+        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-colors ${
+          isSaved ? "bg-blue-100 text-blue-500" : iconTone
+        } ${
+          bookmarkLoading ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:opacity-80"
+        }`}
+      >
         <Bookmark
-          className={`h-5 w-5 ${material.is_saved ? "fill-current" : ""}`}
+          className={`h-5 w-5 ${isSaved ? "fill-current" : ""}`}
         />
-      </div>
+      </button>
 
-      <div className="min-w-0 flex-1">
+      <Link
+        href={material.file_url}
+        target="_blank"
+        rel="noreferrer"
+        className="min-w-0 flex-1 group"
+      >
         <h3 className="truncate text-base font-semibold text-slate-900 md:text-lg">
           {material.title}
         </h3>
@@ -124,7 +173,7 @@ function TopicRow({ material, index }: { material: LibraryMaterial; index: numbe
             </span>
           )}
         </div>
-      </div>
+      </Link>
 
       <div className="hidden min-w-[130px] flex-col items-end gap-1 sm:flex">
         {isCompleted ? (
@@ -146,7 +195,7 @@ function TopicRow({ material, index }: { material: LibraryMaterial; index: numbe
       </div>
 
       <ChevronRight className="h-5 w-5 shrink-0 text-slate-300" />
-    </Link>
+    </div>
   );
 }
 
@@ -160,10 +209,19 @@ export default function LibraryCategoryPage() {
   const cookieToken = getCookie("accessToken");
   const hasToken = Boolean(accessToken || cookieToken);
 
+  const [savedMaterials, setSavedMaterials] = useState<Record<string, boolean>>({});
+
   const { data, isLoading, isError, refetch } =
     useGetUserLibraryCategoryMaterialsQuery(categoryId, {
       skip: !categoryId || !hasToken,
     });
+
+  const handleBookmarkChange = (materialId: string, isSaved: boolean) => {
+    setSavedMaterials((prev) => ({
+      ...prev,
+      [materialId]: isSaved,
+    }));
+  };
 
   const categoryTitle = useMemo(() => {
     const apiCategoryName = data?.data?.[0]?.category?.name;
@@ -207,7 +265,13 @@ export default function LibraryCategoryPage() {
       <section className="rounded-[28px] border border-slate-200 bg-slate-50/70 p-3 shadow-[0_16px_40px_rgba(15,23,42,0.06)] md:p-4">
         <div className="space-y-3">
           {(data?.data ?? []).map((material, index) => (
-            <TopicRow key={material.id} material={material} index={index} />
+            <TopicRow
+              key={material.id}
+              material={material}
+              index={index}
+              savedMaterials={savedMaterials}
+              onBookmarkChange={handleBookmarkChange}
+            />
           ))}
         </div>
 

@@ -232,7 +232,7 @@ export default function LibraryPage() {
                     </div>
 
                     <Link
-                        href="#study-guides"
+                        href="/user/library/saved-materials"
                         className="inline-flex items-center justify-center rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-[#233f92] shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-blue-50"
                     >
                         View All

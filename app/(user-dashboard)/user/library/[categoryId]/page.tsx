@@ -6,6 +6,7 @@ import {
   BadgeCheck,
   BookMarked,
   BookOpen,
+  Bookmark,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -96,7 +97,9 @@ function TopicRow({ material, index }: { material: LibraryMaterial; index: numbe
       className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm transition-shadow hover:shadow-md md:px-5 md:py-5"
     >
       <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${iconTone}`}>
-        <Icon className="h-5 w-5" />
+        <Bookmark
+          className={`h-5 w-5 ${material.is_saved ? "fill-current" : ""}`}
+        />
       </div>
 
       <div className="min-w-0 flex-1">

@@ -10,6 +10,8 @@ import {
   useVerifyEmailChangeMutation 
 } from "@/redux/features/api/auth/authApi";
 import Image from "next/image";
+import ProfileOtpModal from "../profile/ProfileOtpModal";
+import ProfileEmailChangeModal from "../profile/ProfileEmailChangeModal";
 
 const LICENSE_OPTIONS = [
   { id: "c94a1cde-c0f1-4b0c-84fc-391ed37a590a", label: "Registered Nurse (RN)" },
@@ -186,7 +188,7 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
             <button
               type="button"
               onClick={() => setShowEmailModal(true)}
-              className="px-4 py-2 text-sm font-semibold text-primary hover:text-blue-700 transition-colors"
+              className="px-4 py-2 cursor-pointer text-sm font-semibold text-primary hover:text-blue-700 transition-colors"
             >
               Change
             </button>
@@ -216,7 +218,7 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
         {/* 2FA Toggle */}
         <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
            <div className="flex items-center gap-3">
-              <div className="p-2 bg-white rounded-xl shadow-sm">
+              <div className="p-2 bg-white rounded-xl shadow-sm cursor-pointer">
                 <Key size={18} className="text-slate-600" />
               </div>
               <div>
@@ -227,7 +229,7 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
            <button 
               type="button"
               onClick={() => setForm({ ...form, is_2fa_enabled: !form.is_2fa_enabled })}
-              className={`w-12 h-6 rounded-full transition-colors relative ${form.is_2fa_enabled ? 'bg-primary' : 'bg-slate-300'}`}
+              className={`w-12 h-6 cursor-pointer rounded-full transition-colors relative ${form.is_2fa_enabled ? 'bg-primary' : 'bg-slate-300'}`}
            >
               <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${form.is_2fa_enabled ? 'left-7' : 'left-1'}`} />
            </button>
@@ -239,7 +241,7 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
           disabled={isSaving}
           className={`w-full cursor-pointer flex items-center justify-center gap-3 py-4 rounded-2xl text-base font-semibold transition-all mt-4
             ${isSaved ? "bg-emerald-500 hover:bg-emerald-600 text-white" : "bg-primary hover:bg-blue-700 text-white"} 
-            disabled:opacity-70 disabled:cursor-not-allowed`}
+            disabled:opacity-70 cursor-pointer disabled:cursor-not-allowed`}
         >
           {isSaving ? <Loader2 className="animate-spin" size={20} /> : <Save size={20} />}
           {isSaving ? "Saving Changes..." : isSaved ? "Changes Saved Successfully!" : "Save Changes"}
@@ -248,86 +250,13 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
 
       {/* Email Change Request Modal */}
       {showEmailModal && (
-        <div className="fixed inset-0 z-[101] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowEmailModal(false)} />
-          <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden p-8 animate-in fade-in zoom-in duration-200">
-            <button onClick={() => setShowEmailModal(false)} className="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-100 text-gray-500"><X size={20} /></button>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Change Email Address</h3>
-            <p className="text-sm text-slate-500 mb-6">Enter your new email address and current password to proceed.</p>
-            
-            <form onSubmit={handleRequestEmailChange} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">New Email</label>
-                <input
-                  type="email"
-                  required
-                  value={newEmail}
-                  onChange={(e) => setNewEmail(e.target.value)}
-                  className="w-full px-5 py-3.5 text-gray-800 bg-white border border-gray-200 rounded-2xl focus:outline-none focus:border-primary"
-                  placeholder="new@example.com"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Current Password</label>
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-5 py-3.5 text-gray-800 bg-white border border-gray-200 rounded-2xl focus:outline-none focus:border-primary"
-                  placeholder="••••••••"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={isRequestingEmail}
-                className="w-full py-4 rounded-2xl bg-primary hover:bg-blue-700 text-white font-semibold transition-all disabled:opacity-70"
-              >
-                {isRequestingEmail ? <Loader2 className="animate-spin mx-auto" size={20} /> : "Send Verification Code"}
-              </button>
-            </form>
-          </div>
-        </div>
+        <ProfileEmailChangeModal password={password} setPassword={setPassword} setShowEmailModal={setShowEmailModal} newEmail={newEmail} handleRequestEmailChange={handleRequestEmailChange} setNewEmail={setNewEmail} isRequestingEmail={isRequestingEmail} />
       )}
 
       {/* OTP Verification Modal */}
       {showOtpModal && (
-        <div className="fixed inset-0 z-[102] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowOtpModal(false)} />
-          <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden p-8 animate-in fade-in zoom-in duration-200">
-            <button onClick={() => setShowOtpModal(false)} className="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-100 text-gray-500"><X size={20} /></button>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Verify Email Change</h3>
-            <p className="text-sm text-slate-500 mb-6">Enter the 6-digit code sent to <b>{newEmail}</b>.</p>
-            
-            <form onSubmit={handleVerifyEmail} className="space-y-6">
-              <div>
-                <input
-                  type="text"
-                  required
-                  maxLength={6}
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-                  className="w-full text-center text-3xl tracking-[1em] h-16 text-gray-900 bg-slate-50 border border-gray-200 rounded-2xl focus:outline-none focus:border-primary"
-                  placeholder="000000"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={isVerifyingEmail}
-                className="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-all disabled:opacity-70"
-              >
-                {isVerifyingEmail ? <Loader2 className="animate-spin mx-auto" size={20} /> : "Confirm Change"}
-              </button>
-              <button 
-                type="button"
-                onClick={() => { setShowOtpModal(false); setShowEmailModal(true); }}
-                className="w-full text-sm text-slate-400 hover:text-primary transition-colors"
-              >
-                Change email address
-              </button>
-            </form>
-          </div>
-        </div>
+        < ProfileOtpModal  setShowOtpModal={setShowOtpModal} newEmail={newEmail} handleVerifyEmail={handleVerifyEmail} otp={otp} setOtp={setOtp} isVerifyingEmail={isVerifyingEmail} setShowEmailModal={setShowEmailModal}  />
+ 
       )}
     </div>
   );

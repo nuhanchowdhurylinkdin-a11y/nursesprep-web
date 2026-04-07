@@ -69,7 +69,7 @@ const baseQueryWithReauth: BaseQueryFn<
 
     const refreshResult = await rawBaseQueryWithoutAuth(
       {
-        url: "/refresh",
+        url: "/auth/refresh",
         method: "POST",
         headers: {
           Authorization: `Bearer ${refreshToken}`,
@@ -106,9 +106,10 @@ const baseQueryWithReauth: BaseQueryFn<
         api,
         extraOptions
       );
-    } else {
-      handleLogout(api);
-    }
+    } 
+    // else {
+    //   handleLogout(api);
+    // }
   }
 
   return result;

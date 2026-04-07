@@ -123,3 +123,45 @@ export interface LibrarySavedMaterialsListResponse {
     has_prev_page: boolean;
   };
 }
+
+export interface LibraryMaterialDetailContent {
+  body: string;
+  sections: Array<{
+    title?: string;
+    body?: string;
+  }>;
+  clinical_pearls: string[];
+}
+
+export interface LibraryMaterialDetailActions {
+  bookmark_supported: boolean;
+  mark_as_complete_supported: boolean;
+  download_supported: boolean;
+}
+
+export interface LibraryMaterialDetailResource {
+  file_url: string;
+  file_name: string;
+  page_count: number;
+  estimated_read_minutes: number;
+}
+
+export interface LibraryMaterialDetail {
+  id: string;
+  title: string;
+  description: string;
+  category: LibraryMaterialCategory;
+  topic: LibraryMaterialTopic;
+  is_saved: boolean;
+  has_viewed: boolean;
+  reading_progress: number | null;
+  resource: LibraryMaterialDetailResource;
+  content: LibraryMaterialDetailContent;
+  actions: LibraryMaterialDetailActions;
+}
+
+export interface LibraryMaterialDetailResponse {
+  success: boolean;
+  message: string;
+  data: LibraryMaterialDetail;
+}

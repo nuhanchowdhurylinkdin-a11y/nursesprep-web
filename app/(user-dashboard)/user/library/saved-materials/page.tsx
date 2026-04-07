@@ -60,12 +60,11 @@ function SavedMaterialCard({ material, index }: { material: LibrarySavedMaterial
   const iconTone = getIconTone(index);
   const badgeTone = getBadgeTone(material.category.name);
   const updatedAt = formatDate(material.updated_at);
+  const materialHref = `/user/library/${material.category.id}/${material.id}`;
 
   return (
     <Link
-      href={material.file_url}
-      target="_blank"
-      rel="noreferrer"
+      href={materialHref}
       className="flex items-center gap-4 rounded-[18px] border border-slate-200 bg-white px-4 py-4 shadow-[0_1px_0_rgba(15,23,42,0.02),0_8px_22px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_30px_rgba(37,99,235,0.08)]"
     >
       <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${iconTone}`}>

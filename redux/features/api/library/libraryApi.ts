@@ -1,6 +1,7 @@
 import type {
   LibraryCategoryMaterialsResponse,
   LibraryHomeResponse,
+  LibraryMaterialDetailResponse,
   LibrarySavedMaterialsListResponse,
 } from "@/types/library";
 import { baseApi } from "../baseApi";
@@ -31,6 +32,13 @@ export const libraryApi = baseApi.injectEndpoints({
       }),
     }),
 
+    getUserLibraryMaterialById: builder.query<LibraryMaterialDetailResponse, string>({
+      query: (materialId) => ({
+        url: `/library/user/materials/${materialId}`,
+        method: "GET",
+      }),
+    }),
+
     bookmarkMaterial: builder.mutation<void, string>({
       query: (materialId) => ({
         url: `/library/user/materials/${materialId}/bookmark`,
@@ -51,6 +59,7 @@ export const {
   useGetUserLibraryHomeQuery,
   useGetUserLibraryCategoryMaterialsQuery,
   useGetUserLibrarySavedMaterialsQuery,
+  useGetUserLibraryMaterialByIdQuery,
   useBookmarkMaterialMutation,
   useRemoveBookmarkMaterialMutation,
 } = libraryApi;

@@ -103,6 +103,7 @@ function TopicRow({
     .toLowerCase()
     .includes("critical");
   const isSaved = savedMaterials[material.id] ?? material.is_saved;
+  const materialHref = `/user/library/${material.category.id}/${material.id}`;
   const [bookmarkLoading, setBookmarkLoading] = useState(false);
 
   const [bookmarkMaterial] = useBookmarkMaterialMutation();
@@ -147,9 +148,7 @@ function TopicRow({
       </button>
 
       <Link
-        href={material.file_url}
-        target="_blank"
-        rel="noreferrer"
+        href={materialHref}
         className="min-w-0 flex-1 group"
       >
         <h3 className="truncate text-base font-semibold text-slate-900 md:text-lg">
@@ -194,7 +193,9 @@ function TopicRow({
         )}
       </div>
 
-      <ChevronRight className="h-5 w-5 shrink-0 text-slate-300" />
+      <Link href={materialHref} className="shrink-0">
+        <ChevronRight className="h-5 w-5 text-slate-300" />
+      </Link>
     </div>
   );
 }

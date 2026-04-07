@@ -70,6 +70,7 @@ export interface LibraryMaterial {
   estimated_read_minutes: number;
   is_saved: boolean;
   has_viewed: boolean;
+  is_completed?: boolean;
   user_state: string;
   progress_percentage: number | null;
   thumbnail_url: string | null;

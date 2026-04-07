@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Clock3,
   Flag,
 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -61,28 +60,6 @@ function getIconTone(material: LibraryMaterial) {
   return "bg-slate-50 text-slate-400";
 }
 
-function getBadgeTone(material: LibraryMaterial) {
-  const label = `${material.badge_label} ${material.item_type}`.toLowerCase();
-
-  if (material.user_state === "completed") {
-    return "bg-emerald-100 text-emerald-700";
-  }
-
-  if (label.includes("high") || label.includes("guide")) {
-    return "bg-blue-100 text-blue-700";
-  }
-
-  if (label.includes("advanced")) {
-    return "bg-violet-100 text-violet-700";
-  }
-
-  if (label.includes("critical")) {
-    return "bg-rose-100 text-rose-700";
-  }
-
-  return "bg-slate-100 text-slate-600";
-}
-
 function TopicRow({
   material,
   index,
@@ -96,12 +73,17 @@ function TopicRow({
 }) {
   const Icon = getTopicIcon(material, index);
   const iconTone = getIconTone(material);
-  const badgeTone = getBadgeTone(material);
-  const mastery = material.progress_percentage ?? 0;
-  const isCompleted = material.user_state === "completed";
-  const isCritical = `${material.badge_label} ${material.item_type}`
-    .toLowerCase()
-    .includes("critical");
+  const isCompleted = material.is_completed || material.user_state === "completed";
+  const statusLabel = isCompleted
+    ? "Completed"
+    : material.has_viewed
+      ? "In Progress"
+      : "Unread";
+  const statusTone = isCompleted
+    ? "bg-emerald-100 text-emerald-700"
+    : material.has_viewed
+      ? "bg-blue-100 text-blue-700"
+      : "bg-slate-100 text-slate-600";
   const isSaved = savedMaterials[material.id] ?? material.is_saved;
   const materialHref = `/user/library/${material.category.id}/${material.id}`;
   const [bookmarkLoading, setBookmarkLoading] = useState(false);
@@ -156,41 +138,14 @@ function TopicRow({
         </h3>
 
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
-          <span className="inline-flex items-center gap-1.5">
-            <Clock3 className="h-3.5 w-3.5" />
-            {material.estimated_read_minutes} min read
+          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusTone}`}>
+            {statusLabel}
           </span>
-
-          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeTone}`}>
-            {material.badge_label}
-          </span>
-
-          {isCritical && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-500">
-              <span className="text-base leading-none">!</span>
-              Critical Focus
-            </span>
-          )}
         </div>
       </Link>
 
       <div className="hidden min-w-[130px] flex-col items-end gap-1 sm:flex">
-        {isCompleted ? (
-          <CheckCircle2 className="h-6 w-6 text-emerald-500" />
-        ) : (
-          <>
-            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-              <span>Mastery</span>
-              <span className="text-blue-500">{mastery}%</span>
-            </div>
-            <div className="h-1.5 w-[128px] rounded-full bg-slate-100">
-              <div
-                className="h-1.5 rounded-full bg-blue-500"
-                style={{ width: `${mastery}%` }}
-              />
-            </div>
-          </>
-        )}
+        {isCompleted && <CheckCircle2 className="h-6 w-6 text-emerald-500" />}
       </div>
 
       <Link href={materialHref} className="shrink-0">
@@ -242,7 +197,9 @@ export default function LibraryCategoryPage() {
     }
 
     if (activeTab === "In Progress") {
-      return materials.filter((material) => material.has_viewed);
+      return materials.filter(
+        (material) => material.has_viewed && !(material.is_completed || material.user_state === "completed"),
+      );
     }
 
     return materials;

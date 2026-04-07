@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { BookOpen, Info, CheckCircle } from "lucide-react";
 import toast from "react-hot-toast";
-import Link from "next/link";
 import Image from "next/image";
 
 const PATHS = [

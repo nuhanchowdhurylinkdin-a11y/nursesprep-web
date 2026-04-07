@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { Bookmark, CheckCircle2, ChevronLeft } from "lucide-react";
 import { Document, Page, pdfjs } from "react-pdf";
+import toast from "react-hot-toast";
 import {
   useCompleteMaterialMutation,
   useGetUserLibraryMaterialByIdQuery,
@@ -50,6 +51,7 @@ export default function LibraryMaterialDetailsPage() {
   const [totalPages, setTotalPages] = useState(0);
   const [pdfError, setPdfError] = useState<string | null>(null);
   const [isMarkedComplete, setIsMarkedComplete] = useState(false);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
   const [completeMaterial, { isLoading: isCompleting }] = useCompleteMaterialMutation();
 
@@ -98,7 +100,10 @@ export default function LibraryMaterialDetailsPage() {
     try {
       await completeMaterial(material.id).unwrap();
       setIsMarkedComplete(true);
+      setIsConfirmOpen(false);
+      toast.success("Material marked as complete.");
     } catch (error) {
+      toast.error("Could not mark this material as complete.");
       console.error("Could not mark material as complete:", error);
     }
   };
@@ -168,17 +173,47 @@ export default function LibraryMaterialDetailsPage() {
           )}
         </div>
 
-          <div className="mt-6 flex justify-center">
-            <button
-              type="button"
-              onClick={handleMarkComplete}
-              disabled={isMarkedComplete || isCompleting}
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isMarkedComplete ? "Completed" : isCompleting ? "Completing..." : "Mark as Complete"}
-              <CheckCircle2 className="h-4 w-4" />
-            </button>
+        <div className="mt-6 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setIsConfirmOpen(true)}
+            disabled={isMarkedComplete || isCompleting}
+            className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isMarkedComplete ? "Completed" : isCompleting ? "Completing..." : "Mark as Complete"}
+            <CheckCircle2 className="h-4 w-4" />
+          </button>
+        </div>
+
+        {isConfirmOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4">
+            <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
+              <h3 className="text-lg font-semibold text-slate-900">Mark This Material as Complete?</h3>
+              <p className="mt-2 text-sm text-slate-500">
+                This will update your progress for this material.
+              </p>
+
+              <div className="mt-5 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsConfirmOpen(false)}
+                  disabled={isCompleting}
+                  className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleMarkComplete}
+                  disabled={isCompleting}
+                  className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {isCompleting ? "Completing..." : "Confirm"}
+                </button>
+              </div>
+            </div>
           </div>
+        )}
         
       </div>
     </div>

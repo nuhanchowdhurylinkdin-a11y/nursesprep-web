@@ -1,12 +1,31 @@
 export function StatusBadge({ status }: { status: string }) {
+  const normalized = status?.toLowerCase();
+
   const map: Record<string, string> = {
-    Active: "bg-emerald-50 text-emerald-600 border-emerald-100",
-    Trialing: "bg-amber-50 text-amber-600 border-amber-100",
-    Inactive: "bg-slate-100 text-slate-500 border-slate-200",
+    active: "bg-emerald-50 text-emerald-600 border-emerald-100",
+    trialing: "bg-amber-50 text-amber-600 border-amber-100",
+    inactive: "bg-slate-100 text-slate-500 border-slate-200",
+    expired: "bg-rose-50 text-rose-600 border-rose-100",
+    blocked: "bg-red-50 text-red-600 border-red-200",
+    pending: "bg-blue-50 text-blue-600 border-blue-100",
   };
+
+  const labelMap: Record<string, string> = {
+    active: "Active",
+    trialing: "Trialing",
+    inactive: "Inactive",
+    expired: "Expired",
+    blocked: "Blocked",
+    pending: "Pending",
+  };
+
   return (
-    <span className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full border ${map[status] ?? "bg-slate-100 text-slate-500"}`}>
-      {status}
+    <span
+      className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full border ${
+        map[normalized] ?? "bg-slate-100 text-slate-500 border-slate-200"
+      }`}
+    >
+      {labelMap[normalized] ?? status}
     </span>
   );
 }

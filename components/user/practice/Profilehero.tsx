@@ -1,13 +1,22 @@
 import React from "react";
 import { Camera, GraduationCap, Star, Calendar } from "lucide-react";
 import Image from "next/image";
+import { User } from "@/types/user";
 
-export default function ProfileHero() {
+interface ProfileHeroProps {
+  user?: User;
+}
+
+export default function ProfileHero({ user }: ProfileHeroProps) {
+  const activeSubscription = user?.subscriptions?.find((s) => s.is_active);
+  const planName = activeSubscription?.plan?.name || "Free";
+  const memberSince = user?.created_at ? new Date(user.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "Jan 2024";
+
   const stats = [
     {
       icon: GraduationCap,
       label: "License",
-      value: "RN",
+      value: user?.license_type?.license_name || "N/A",
       iconBg: "bg-blue-50",
       iconColor: "text-blue-600",
       fill: "fill-primary ",
@@ -15,7 +24,7 @@ export default function ProfileHero() {
     {
       icon: Star,
       label: "Plan",
-      value: "Premium",
+      value: planName,
       iconBg: "bg-amber-50",
       iconColor: "text-amber-500",
       fill: "",
@@ -23,14 +32,15 @@ export default function ProfileHero() {
     {
       icon: Calendar,
       label: "Member Since",
-      value: "Jan 2024",
+      value: memberSince,
       iconBg: "bg-emerald-50",
       iconColor: "text-emerald-600",
       fill: "",
     },
   ];
+
   return (
-    <div className=" rounded-3xl   overflow-hidden">
+    <div className=" rounded-3xl   overflow-hidden text-center">
       {/* Top Background Gradient */}
       <div className="h-28 relative">
         {/* Avatar */}
@@ -38,7 +48,7 @@ export default function ProfileHero() {
           <div className="relative">
             <div className="w-28 xl:w-36 h-28 md:h-36 rounded-full overflow-hidden border-4 border-zinc-100 shadow-xl  flex items-center justify-center">
               <Image
-                src="/avatars/profile.svg"
+                src={user?.avatar_url || "/avatars/profile.svg"}
                 alt="Avatar"
                 width={220}
                 height={220}
@@ -56,9 +66,11 @@ export default function ProfileHero() {
       {/* Content Area */}
       <div className="pt-16 pb-8 px-6 text-center">
         {/* Name & Title */}
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">Jane Doe, RN</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-1">
+          {user?.fullName || "Loading..."} {user?.license_type?.license_name ? `, ${user.license_type.license_name}` : ""}
+        </h1>
         <p className="text-sm text-muted-foreground mb-8">
-          jane.doe@nurseprep.pro
+          {user?.email || "loading@example.com"}
         </p>
 
         {/* Stats Grid */}

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import toast from "react-hot-toast";
+import Button from "@/components/ui/Button";
 
 const LINKS = [
   {
@@ -96,13 +97,9 @@ export default function SupportResources() {
           Our support team is available Monday to Friday, 9:00 AM - 5:00 PM EST
         </p>
 
-        <button
-          onClick={handleChatSupport}
-          className="inline-flex items-center gap-2 bg-white hover:bg-gray-50 border border-gray-200 hover:border-blue-300 text-gray-700 hover:text-blue-600 font-semibold px-6 py-3 rounded-2xl transition-all shadow-sm active:scale-[0.985]"
-        >
-          <MessageCircle size={18} />
-          Chat with Support Now
-        </button>
+        <Button variant="white" className="mx-auto" onClick={handleChatSupport}>
+          Chat with Support 
+        </Button>
       </div>
     </div>
   );

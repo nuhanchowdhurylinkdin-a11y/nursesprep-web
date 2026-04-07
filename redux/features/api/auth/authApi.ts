@@ -1,0 +1,141 @@
+import {
+  ForgotPasswordRequest,
+  LoginResponse,
+  ResendOtpRequest,
+  ResetPasswordRequest,
+  SignupResponse,
+  SignUpRequest,
+  VerifyForgotOtpRequest,
+  VerifyOtpRequest,
+  VerifyOtpResponse,
+} from "@/types/auth";
+import { baseApi } from "../baseApi";
+import { LoginForm } from "@/app/(auth)/login/page";
+import { ApiResponse } from "@/types/response";
+import { User } from "@/types/user";
+
+export const authApi = baseApi.injectEndpoints({
+  endpoints: (builder) => ({
+    // get profile 
+    getProfile: builder.query<ApiResponse<User>, void>({
+      query: () => "/users/me",
+      providesTags: ["Profile"],
+    }),
+
+    // update profile with FormData
+    updateProfile: builder.mutation<ApiResponse<User>, FormData>({
+      query: (body) => ({
+        url: "/users/update-profile",
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["Profile"],
+    }),
+
+    // request email change
+    requestEmailChange: builder.mutation<ApiResponse<{ newEmail: string }>, { newEmail: string; password: string }>({
+      query: (body) => ({
+        url: "/auth/request-email-change",
+        method: "POST",
+        body,
+      }),
+    }),
+
+    // verify email change
+    verifyEmailChange: builder.mutation<ApiResponse<any>, { otp: string }>({
+      query: (body) => ({
+        url: "/auth/verify-email-change",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Profile"],
+    }),
+
+    // history
+    getExamsHistory: builder.query<ApiResponse<any>, void>({
+      query: () => "/reports",
+      providesTags: ["Reports"],
+    }),
+
+    // auth endpoints
+    signup: builder.mutation<SignupResponse, SignUpRequest>({
+      query: (body) => ({
+        url: "/auth/signup",
+        method: "POST",
+        body,
+      }),
+    }),
+
+    verifyOtp: builder.mutation<VerifyOtpResponse, VerifyOtpRequest>({
+      query: (body) => ({
+        url: "/auth/verify-otp",
+        method: "POST",
+        body,
+      }),
+    }),
+
+    resendOtp: builder.mutation<SignupResponse, ResendOtpRequest>({
+      query: (body) => ({
+        url: "/auth/send-otp",
+        method: "POST",
+        body,
+      }),
+    }),
+
+    forgotPassword: builder.mutation<SignupResponse, ForgotPasswordRequest>({
+      query: (body) => ({
+        url: "/auth/forgot-password",
+        method: "POST",
+        body,
+      }),
+    }),
+
+    verifyForgotOtp: builder.mutation<SignupResponse, VerifyForgotOtpRequest>({
+      query: (body) => ({
+        url: "/auth/verify-forgot-otp",
+        method: "POST",
+        body,
+      }),
+    }),
+
+    resetPassword: builder.mutation<SignupResponse, ResetPasswordRequest>({
+      query: (body) => ({
+        url: "/auth/reset-password",
+        method: "POST",
+        body,
+      }),
+    }),
+
+    login: builder.mutation<LoginResponse, LoginForm>({
+      query: (body) => ({
+        url: "/auth/login",
+        method: "POST",
+        body,
+      }),
+    }),
+
+    refresh: builder.mutation({
+      query: (body) => ({
+        url: "/auth/refresh",
+        method: "POST",
+        body,
+      }),
+    }),
+  }),
+});
+
+export const {
+  useSignupMutation,
+  useVerifyOtpMutation,
+  useResendOtpMutation,
+  useForgotPasswordMutation,
+  useVerifyForgotOtpMutation,
+  useResetPasswordMutation,
+  useLoginMutation,
+  useRefreshMutation,
+  useGetProfileQuery,
+  useUpdateProfileMutation,
+  useGetExamsHistoryQuery,
+  useRequestEmailChangeMutation,
+  useVerifyEmailChangeMutation,
+} = authApi;

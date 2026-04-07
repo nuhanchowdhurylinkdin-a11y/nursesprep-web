@@ -13,6 +13,7 @@ import Toggle from "@/components/ui/Toggle";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import { useRouter } from "next/navigation";
+import { useSignupMutation } from "@/redux/features/api/auth/authApi";
 
 const signupSchema = z.object({
   fullName: z.string().min(3, "Full name must be at least 3 characters"),
@@ -32,20 +33,26 @@ const SignupPage = () => {
   const {
     register,
     handleSubmit,
-    watch,
-    setValue,
     formState: { errors },
   } = useForm<SignupForm>({
     resolver: zodResolver(signupSchema),
     defaultValues: { track: "RN" },
   });
 
-  const selectedTrack = watch("track");
+  const [signup] = useSignupMutation();
 
   const onSubmit = async (data: SignupForm) => {
     setIsLoading(true);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1400));
+      await signup({
+        fullName: data.fullName,
+        email: data.email,
+        password: data.password,
+        reTypePassword: data.password,
+        license_type: data.track,
+        platform: "web",
+      }).unwrap();
+      
       toast.success(
         "Account created successfully! Redirecting to verification...",
       );
@@ -54,8 +61,8 @@ const SignupPage = () => {
       setTimeout(() => {
         router.push(`/verify?email=${data.email}`);
       }, 1200);
-    } catch (error) {
-      toast.error("Something went wrong. Please try again.");
+    } catch (error: any) {
+      toast.error(error?.data?.message || "Something went wrong. Please try again.");
     } finally {
       setIsLoading(false);
     }

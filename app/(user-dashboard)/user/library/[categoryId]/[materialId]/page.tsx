@@ -21,8 +21,8 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   import.meta.url,
 ).toString();
 
-function clampProgress(value: number | null) {
-  if (value === null) {
+function clampProgress(value: number | null | undefined) {
+  if (value === null || value === undefined) {
     return 0;
   }
 
@@ -47,7 +47,7 @@ export default function LibraryMaterialDetailsPage() {
   });
 
   const material = data?.data;
-  const progress = clampProgress(material?.reading_progress ?? null);
+  const progress = clampProgress(material?.reading_progress?.progress_percentage);
   const [totalPages, setTotalPages] = useState(0);
   const [pdfError, setPdfError] = useState<string | null>(null);
   const [isMarkedComplete, setIsMarkedComplete] = useState(false);
@@ -68,6 +68,10 @@ export default function LibraryMaterialDetailsPage() {
     : categoryId
       ? decodeURIComponent(categoryId).replace(/-/g, " ")
       : "Back to Library";
+
+  const isCompletedFromApi =
+    Boolean(material?.is_completed) || material?.reading_progress?.status === "completed";
+  const isCompleted = isCompletedFromApi || isMarkedComplete;
 
   if (isLoading) {
     return (
@@ -93,7 +97,7 @@ export default function LibraryMaterialDetailsPage() {
   }
 
   const handleMarkComplete = async () => {
-    if (isMarkedComplete || isCompleting) {
+    if (isCompleted || isCompleting) {
       return;
     }
 
@@ -176,11 +180,15 @@ export default function LibraryMaterialDetailsPage() {
         <div className="mt-6 flex justify-center">
           <button
             type="button"
-            onClick={() => setIsConfirmOpen(true)}
-            disabled={isMarkedComplete || isCompleting}
+            onClick={() => {
+              if (!isCompleted && !isCompleting) {
+                setIsConfirmOpen(true);
+              }
+            }}
+            disabled={isCompleted || isCompleting}
             className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isMarkedComplete ? "Completed" : isCompleting ? "Completing..." : "Mark as Complete"}
+            {isCompleted ? "Completed" : isCompleting ? "Completing..." : "Mark as Complete"}
             <CheckCircle2 className="h-4 w-4" />
           </button>
         </div>

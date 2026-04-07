@@ -154,7 +154,11 @@ export interface LibraryMaterialDetail {
   topic: LibraryMaterialTopic;
   is_saved: boolean;
   has_viewed: boolean;
-  reading_progress: number | null;
+  is_completed: boolean;
+  reading_progress: {
+    status: string;
+    progress_percentage: number;
+  } | null;
   resource: LibraryMaterialDetailResource;
   content: LibraryMaterialDetailContent;
   actions: LibraryMaterialDetailActions;

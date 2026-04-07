@@ -92,7 +92,7 @@ export default function SubscriptionManagement({ user }: SubscriptionManagementP
         <div className="space-y-1 mb-8">
           {/* Billing History */}
           <Link
-            href="/dashboard/billing"
+            href="/user/billings"
             className="group flex items-center justify-between px-6 py-5 bg-white border border-gray-100 hover:border-gray-200 rounded-2xl transition-all hover:shadow-sm"
           >
             <div className="flex items-center gap-4">

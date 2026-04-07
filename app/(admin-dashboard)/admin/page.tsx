@@ -1,7 +1,9 @@
+import AdminDashboard from "@/components/admin/adminDashboard";
+
 const AdminDashboardPage = () => {
   return (
     <div>
-      <h1>AdminDashboardPage</h1>
+     <AdminDashboard />
     </div>
   );
 };

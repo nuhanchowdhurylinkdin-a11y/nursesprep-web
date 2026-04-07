@@ -46,7 +46,7 @@ const ProfileEmailChangeModal = ({password , setPassword , setShowEmailModal , n
               <button
                 type="submit"
                 disabled={isRequestingEmail}
-                className="w-full py-4 rounded-2xl bg-primary hover:bg-blue-700 text-white font-semibold transition-all disabled:opacity-70"
+                className="w-full py-4 rounded-2xl bg-primary hover:bg-blue-700 cursor-pointer text-white font-semibold transition-all disabled:opacity-70"
               >
                 {isRequestingEmail ? <Loader2 className="animate-spin mx-auto" size={20} /> : "Send Verification Code"}
               </button>

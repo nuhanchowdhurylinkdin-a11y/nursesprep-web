@@ -114,22 +114,7 @@ export default function SubscriptionManagement({ user }: SubscriptionManagementP
               className="text-gray-400 group-hover:text-gray-600 transition-colors"
             />
           </Link>
-
-          {/* Payment Method */}
-          <div className="flex flex-wrap items-center justify-between px-6 py-5 bg-white border border-gray-100 hover:border-gray-200 rounded-2xl transition-all hover:shadow-sm">
-            <div className="flex  items-center gap-4">
-              <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center">
-                <CreditCard size={20} className="text-gray-500" />
-              </div>
-              <div>
-                <p className="font-medium text-gray-900">Visa •••• 4242</p>
-                <p className="text-xs text-muted-foreground">Expires 12/2026</p>
-              </div>
-            </div>
-            <button className="text-sm font-medium text-primary hover:text-blue-700 transition-colors mx-auto m-4 md:m-0">
-              Update Card
-            </button>
-          </div>
+        
         </div>
 
         {/* Cancel Subscription */}

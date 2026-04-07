@@ -121,8 +121,17 @@ export const authApi = baseApi.injectEndpoints({
         body,
       }),
     }),
+
+    changePassword: builder.mutation<ApiResponse<any>, any>({
+      query: (body) => ({
+        url: "/auth/change-password",
+        method: "POST",
+        body,
+      }),
+    }),
   }),
 });
+
 
 export const {
   useSignupMutation,
@@ -138,4 +147,6 @@ export const {
   useGetExamsHistoryQuery,
   useRequestEmailChangeMutation,
   useVerifyEmailChangeMutation,
+  useChangePasswordMutation,
 } = authApi;
+

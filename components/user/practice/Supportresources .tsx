@@ -83,24 +83,7 @@ export default function SupportResources() {
         ))}
       </div>
 
-      {/* Live Chat Support Card */}
-      <div className="bg-linear-to-br from-blue-50 to-indigo-50 border border-blue-100 rounded-3xl p-8 text-center">
-        <div className="mx-auto w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-5 shadow-sm">
-          <MessageCircle size={28} className="text-blue-600" />
-        </div>
-
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">
-          Need direct assistance?
-        </h3>
-
-        <p className="text-sm text-muted-foreground mb-6 max-w-65 mx-auto">
-          Our support team is available Monday to Friday, 9:00 AM - 5:00 PM EST
-        </p>
-
-        <Button variant="white" className="mx-auto" onClick={handleChatSupport}>
-          Chat with Support 
-        </Button>
-      </div>
+    
     </div>
   );
 }

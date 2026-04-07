@@ -92,6 +92,7 @@ function getStudyGuideCard(guide: LibraryStudyGuide, index: number) {
 
 export default function LibraryPage() {
     const [searchTerm, setSearchTerm] = useState("");
+    const [showAllStudyGuides, setShowAllStudyGuides] = useState(false);
     const { data, isLoading, isError, refetch } = useGetUserLibraryHomeQuery();
 
     const savedBookmarkedCount = data?.data.saved_topics.total_bookmarked ?? 0;
@@ -131,6 +132,14 @@ export default function LibraryPage() {
                 guide.subtitle.toLowerCase().includes(term),
         );
     }, [dynamicStudyGuides, searchTerm]);
+
+    const visibleStudyGuides = useMemo(() => {
+        if (showAllStudyGuides) {
+            return filteredStudyGuides;
+        }
+
+        return filteredStudyGuides.slice(0, 3);
+    }, [filteredStudyGuides, showAllStudyGuides]);
 
     return (
         <div className="space-y-7 pb-6">
@@ -248,16 +257,19 @@ export default function LibraryPage() {
                         Study Guides
                     </h2>
 
-                    <Link
-                        href="#study-guides"
-                        className="text-sm font-medium text-blue-600 transition-colors hover:text-blue-700"
-                    >
-                        View All
-                    </Link>
+                    {filteredStudyGuides.length > 3 && (
+                        <button
+                            type="button"
+                            onClick={() => setShowAllStudyGuides((prev) => !prev)}
+                            className="text-sm font-medium text-blue-600 transition-colors hover:text-blue-700"
+                        >
+                            {showAllStudyGuides ? "Show Less" : "View All"}
+                        </button>
+                    )}
                 </div>
 
                 <div className="grid gap-4 xl:grid-cols-3">
-                    {filteredStudyGuides.map((guide) => {
+                    {visibleStudyGuides.map((guide) => {
                         const Icon = guide.icon;
 
                         return (
@@ -274,9 +286,7 @@ export default function LibraryPage() {
                                         <h3 className="truncate text-sm font-semibold text-slate-800 md:text-[15px]">
                                             {guide.title}
                                         </h3>
-                                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                                            {guide.iconBadge}
-                                        </span>
+                                        
                                     </div>
                                     <p className="mt-0.5 text-xs text-slate-500 md:text-sm">
                                         {guide.subtitle}

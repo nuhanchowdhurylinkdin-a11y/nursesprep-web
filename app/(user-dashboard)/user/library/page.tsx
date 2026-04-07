@@ -17,87 +17,38 @@ import { useMemo, useState } from "react";
 import { useGetUserLibraryHomeQuery } from "@/redux/features/api/library/libraryApi";
 import type { LibraryCategory, LibraryStudyGuide } from "@/types/library";
 
-const studyGuides = [
-    {
-        id: "fallback-guide-1",
-        title: "NCLEX-RN Cheat Sheet",
-        subtitle: "High-yield concepts • 12 pages",
-        icon: FileText,
-        iconTone: "bg-red-50 text-red-500",
-        iconBadge: "RN",
-        fileUrl: "#",
-    },
-    {
-        id: "fallback-guide-2",
-        title: "Pharm Mnemonics",
-        subtitle: "Memorization aid • 45 pages",
-        icon: BookOpen,
-        iconTone: "bg-blue-50 text-blue-600",
-        iconBadge: "PDF",
-        fileUrl: "#",
-    },
-    {
-        id: "fallback-guide-3",
-        title: "Lab Values Reference",
-        subtitle: "Quick reference • 2 pages",
-        icon: FileText,
-        iconTone: "bg-orange-50 text-orange-500",
-        iconBadge: "PDF",
-        fileUrl: "#",
-    },
-];
-
 const savedTopics = {
     title: "Saved Topics",
     subtitle: "12 items bookmarked for review",
 };
 
-const categories = [
+const categoryStyles = [
     {
-        id: "pharmacology",
-        title: "Pharmacology",
-        count: "124 Topics",
         icon: Syringe,
         accent: "from-blue-50 to-blue-100",
         iconWrap: "bg-blue-100 text-blue-600",
     },
     {
-        id: "pediatrics",
-        title: "Pediatrics",
-        count: "86 Topics",
         icon: Baby,
         accent: "from-indigo-50 to-indigo-100",
         iconWrap: "bg-indigo-100 text-indigo-600",
     },
     {
-        id: "medical-surgical",
-        title: "Medical-Surgical",
-        count: "210 Topics",
         icon: HeartPulse,
         accent: "from-rose-50 to-rose-100",
         iconWrap: "bg-rose-100 text-rose-600",
-        highlighted: true,
     },
     {
-        id: "maternity",
-        title: "Maternity",
-        count: "54 Topics",
         icon: UserRound,
         accent: "from-pink-50 to-pink-100",
         iconWrap: "bg-pink-100 text-pink-600",
     },
     {
-        id: "mental-health",
-        title: "Mental Health",
-        count: "42 Topics",
         icon: Brain,
         accent: "from-emerald-50 to-emerald-100",
         iconWrap: "bg-emerald-100 text-emerald-600",
     },
     {
-        id: "fundamentals",
-        title: "Fundamentals",
-        count: "115 Topics",
         icon: BookOpen,
         accent: "from-orange-50 to-orange-100",
         iconWrap: "bg-orange-100 text-orange-600",
@@ -112,7 +63,7 @@ const studyGuideStyles = [
 ];
 
 function getCategoryCard(category: LibraryCategory, index: number) {
-    const fallbackStyle = categories[index % categories.length];
+    const fallbackStyle = categoryStyles[index % categoryStyles.length];
 
     return {
         id: category.id,
@@ -141,32 +92,21 @@ function getStudyGuideCard(guide: LibraryStudyGuide, index: number) {
 
 export default function LibraryPage() {
     const [searchTerm, setSearchTerm] = useState("");
+    const [showAllStudyGuides, setShowAllStudyGuides] = useState(false);
     const { data, isLoading, isError, refetch } = useGetUserLibraryHomeQuery();
 
     const savedBookmarkedCount = data?.data.saved_topics.total_bookmarked ?? 0;
 
     const dynamicCategories = useMemo(() => {
         const apiCategories = data?.data.medical_categories ?? [];
-        const mapped = apiCategories.map((category, index) =>
+        return apiCategories.map((category, index) =>
             getCategoryCard(category, index),
         );
-
-        if (mapped.length > 0) {
-            return mapped;
-        }
-
-        return categories;
     }, [data?.data.medical_categories]);
 
     const dynamicStudyGuides = useMemo(() => {
         const apiGuides = data?.data.study_guides ?? [];
-        const mapped = apiGuides.map((guide, index) => getStudyGuideCard(guide, index));
-
-        if (mapped.length > 0) {
-            return mapped;
-        }
-
-        return studyGuides;
+        return apiGuides.map((guide, index) => getStudyGuideCard(guide, index));
     }, [data?.data.study_guides]);
 
     const filteredCategories = useMemo(() => {
@@ -192,6 +132,14 @@ export default function LibraryPage() {
                 guide.subtitle.toLowerCase().includes(term),
         );
     }, [dynamicStudyGuides, searchTerm]);
+
+    const visibleStudyGuides = useMemo(() => {
+        if (showAllStudyGuides) {
+            return filteredStudyGuides;
+        }
+
+        return filteredStudyGuides.slice(0, 3);
+    }, [filteredStudyGuides, showAllStudyGuides]);
 
     return (
         <div className="space-y-7 pb-6">
@@ -232,7 +180,7 @@ export default function LibraryPage() {
                     </div>
 
                     <Link
-                        href="#study-guides"
+                        href="/user/library/saved-materials"
                         className="inline-flex items-center justify-center rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-[#233f92] shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-blue-50"
                     >
                         View All
@@ -281,6 +229,10 @@ export default function LibraryPage() {
                     })}
                 </div>
 
+                {!isLoading && filteredCategories.length === 0 && !isError && (
+                    <p className="text-sm text-slate-500">No categories found.</p>
+                )}
+
                 {isLoading && (
                     <p className="text-sm text-slate-500">Loading library categories...</p>
                 )}
@@ -305,16 +257,19 @@ export default function LibraryPage() {
                         Study Guides
                     </h2>
 
-                    <Link
-                        href="#study-guides"
-                        className="text-sm font-medium text-blue-600 transition-colors hover:text-blue-700"
-                    >
-                        View All
-                    </Link>
+                    {filteredStudyGuides.length > 3 && (
+                        <button
+                            type="button"
+                            onClick={() => setShowAllStudyGuides((prev) => !prev)}
+                            className="text-sm font-medium text-blue-600 transition-colors hover:text-blue-700"
+                        >
+                            {showAllStudyGuides ? "Show Less" : "View All"}
+                        </button>
+                    )}
                 </div>
 
                 <div className="grid gap-4 xl:grid-cols-3">
-                    {filteredStudyGuides.map((guide) => {
+                    {visibleStudyGuides.map((guide) => {
                         const Icon = guide.icon;
 
                         return (
@@ -331,9 +286,7 @@ export default function LibraryPage() {
                                         <h3 className="truncate text-sm font-semibold text-slate-800 md:text-[15px]">
                                             {guide.title}
                                         </h3>
-                                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                                            {guide.iconBadge}
-                                        </span>
+                                        
                                     </div>
                                     <p className="mt-0.5 text-xs text-slate-500 md:text-sm">
                                         {guide.subtitle}
@@ -353,6 +306,14 @@ export default function LibraryPage() {
                         );
                     })}
                 </div>
+
+                {isLoading && (
+                    <p className="text-sm text-slate-500">Loading study guides...</p>
+                )}
+
+                {!isLoading && filteredStudyGuides.length === 0 && !isError && (
+                    <p className="text-sm text-slate-500">No study guides found.</p>
+                )}
             </section>
         </div>
     );

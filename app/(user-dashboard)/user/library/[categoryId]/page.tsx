@@ -211,6 +211,7 @@ export default function LibraryCategoryPage() {
   const hasToken = Boolean(accessToken || cookieToken);
 
   const [savedMaterials, setSavedMaterials] = useState<Record<string, boolean>>({});
+  const [activeTab, setActiveTab] = useState<(typeof tabs)[number]>("All Topics");
 
   const { data, isLoading, isError, refetch } =
     useGetUserLibraryCategoryMaterialsQuery(categoryId, {
@@ -230,6 +231,22 @@ export default function LibraryCategoryPage() {
   }, [categoryId, data?.data]);
 
   const materialCount = data?.meta.total ?? 0;
+  const filteredMaterials = useMemo(() => {
+    const materials = data?.data ?? [];
+
+    if (activeTab === "Saved") {
+      return materials.filter((material) => {
+        const localSaved = savedMaterials[material.id];
+        return localSaved !== undefined ? localSaved : material.is_saved;
+      });
+    }
+
+    if (activeTab === "In Progress") {
+      return materials.filter((material) => material.has_viewed);
+    }
+
+    return materials;
+  }, [activeTab, data?.data, savedMaterials]);
 
   return (
     <div className="space-y-5 pb-6">
@@ -251,11 +268,16 @@ export default function LibraryCategoryPage() {
         </div>
 
         <div className="hidden rounded-2xl bg-slate-100 p-1 sm:flex">
-          {tabs.map((tab, index) => (
+          {tabs.map((tab) => (
             <button
               key={tab}
               type="button"
-              className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${index === 0 ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}
+              onClick={() => setActiveTab(tab)}
+              className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+                activeTab === tab
+                  ? "bg-white text-slate-900 shadow-sm"
+                  : "text-slate-500 hover:text-slate-800"
+              }`}
             >
               {tab}
             </button>
@@ -265,7 +287,7 @@ export default function LibraryCategoryPage() {
 
       <section className="rounded-[28px] border border-slate-200 bg-slate-50/70 p-3 shadow-[0_16px_40px_rgba(15,23,42,0.06)] md:p-4">
         <div className="space-y-3">
-          {(data?.data ?? []).map((material, index) => (
+          {filteredMaterials.map((material, index) => (
             <TopicRow
               key={material.id}
               material={material}
@@ -276,9 +298,9 @@ export default function LibraryCategoryPage() {
           ))}
         </div>
 
-        {!isLoading && (data?.data?.length ?? 0) === 0 && !isError && (
+        {!isLoading && filteredMaterials.length === 0 && !isError && (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center text-sm text-slate-500">
-            No materials found for this category.
+            No materials found for this tab.
           </div>
         )}
 

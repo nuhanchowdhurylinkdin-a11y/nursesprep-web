@@ -98,7 +98,7 @@ const SidebarContent = ({
                 <Icon
                   className={`w-6 h-6 shrink-0 ${
                     isActive
-                      ? "text-primary fill-primary"
+                      ? "text-primary "
                       : "text-slate-400 group-hover:text-slate-600"
                   }`}
                 />

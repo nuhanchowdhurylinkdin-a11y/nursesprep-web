@@ -11,9 +11,53 @@ import {
 } from "@/types/auth";
 import { baseApi } from "../baseApi";
 import { LoginForm } from "@/app/(auth)/login/page";
+import { ApiResponse } from "@/types/response";
+import { User } from "@/types/user";
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    // get profile 
+    getProfile: builder.query<ApiResponse<User>, void>({
+      query: () => "/users/me",
+      providesTags: ["Profile"],
+    }),
+
+    // update profile with FormData
+    updateProfile: builder.mutation<ApiResponse<User>, FormData>({
+      query: (body) => ({
+        url: "/users/update-profile",
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["Profile"],
+    }),
+
+    // request email change
+    requestEmailChange: builder.mutation<ApiResponse<{ newEmail: string }>, { newEmail: string; password: string }>({
+      query: (body) => ({
+        url: "/auth/request-email-change",
+        method: "POST",
+        body,
+      }),
+    }),
+
+    // verify email change
+    verifyEmailChange: builder.mutation<ApiResponse<any>, { otp: string }>({
+      query: (body) => ({
+        url: "/auth/verify-email-change",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Profile"],
+    }),
+
+    // history
+    getExamsHistory: builder.query<ApiResponse<any>, void>({
+      query: () => "/reports",
+      providesTags: ["Reports"],
+    }),
+
+    // auth endpoints
     signup: builder.mutation<SignupResponse, SignUpRequest>({
       query: (body) => ({
         url: "/auth/signup",
@@ -89,4 +133,9 @@ export const {
   useResetPasswordMutation,
   useLoginMutation,
   useRefreshMutation,
+  useGetProfileQuery,
+  useUpdateProfileMutation,
+  useGetExamsHistoryQuery,
+  useRequestEmailChangeMutation,
+  useVerifyEmailChangeMutation,
 } = authApi;

@@ -5,7 +5,6 @@ import { useParams } from "next/navigation";
 import {
   BadgeCheck,
   BookMarked,
-  BookOpen,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -33,7 +32,10 @@ function getTopicIcon(material: LibraryMaterial, index: number) {
     return CheckCircle2;
   }
 
-  if (material.progress_percentage !== null && material.progress_percentage > 0) {
+  if (
+    material.progress_percentage !== null &&
+    material.progress_percentage > 0
+  ) {
     return BookMarked;
   }
 
@@ -49,7 +51,10 @@ function getIconTone(material: LibraryMaterial) {
     return "bg-emerald-50 text-emerald-500";
   }
 
-  if (material.progress_percentage !== null && material.progress_percentage > 0) {
+  if (
+    material.progress_percentage !== null &&
+    material.progress_percentage > 0
+  ) {
     return "bg-blue-50 text-blue-500";
   }
 
@@ -78,7 +83,13 @@ function getBadgeTone(material: LibraryMaterial) {
   return "bg-slate-100 text-slate-600";
 }
 
-function TopicRow({ material, index }: { material: LibraryMaterial; index: number }) {
+function TopicRow({
+  material,
+  index,
+}: {
+  material: LibraryMaterial;
+  index: number;
+}) {
   const Icon = getTopicIcon(material, index);
   const iconTone = getIconTone(material);
   const badgeTone = getBadgeTone(material);
@@ -95,7 +106,9 @@ function TopicRow({ material, index }: { material: LibraryMaterial; index: numbe
       rel="noreferrer"
       className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm transition-shadow hover:shadow-md md:px-5 md:py-5"
     >
-      <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${iconTone}`}>
+      <div
+        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${iconTone}`}
+      >
         <Icon className="h-5 w-5" />
       </div>
 
@@ -110,7 +123,9 @@ function TopicRow({ material, index }: { material: LibraryMaterial; index: numbe
             {material.estimated_read_minutes} min read
           </span>
 
-          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeTone}`}>
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeTone}`}
+          >
             {material.badge_label}
           </span>
 

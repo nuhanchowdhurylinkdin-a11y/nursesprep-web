@@ -3,19 +3,21 @@
 import React, { useState } from "react";
 import { BookOpen, Info, CheckCircle } from "lucide-react";
 import toast from "react-hot-toast";
+import Link from "next/link";
+import Image from "next/image";
 
 const PATHS = [
   {
     id: "rn",
     label: "RN Candidate",
     sub: "Registered Nurse NCLEX-RN curriculum",
-    icon: "🩺",
+    
   },
   {
     id: "lpn",
     label: "LPN Candidate",
     sub: "Licensed Practical Nurse NCLEX-PN curriculum",
-    icon: "💊",
+    
   },
 ];
 
@@ -49,54 +51,53 @@ export default function LicensePath() {
         <div>
           <h2 className="text-xl font-semibold text-gray-900">License Path</h2>
           <p className="text-sm text-muted-foreground">
-            Choose your exam track
+            Changing your license path will update study materials, questions, and progress tracking.
           </p>
         </div>
       </div>
 
       {/* Warning Banner */}
-      <div className="flex gap-3 bg-amber-50 border border-amber-100 rounded-2xl p-4 mb-8">
-        <Info size={20} className="text-amber-600 mt-0.5 shrink-0" />
-        <div className="text-sm text-amber-700 leading-relaxed">
-          Changing your license path will reset your current progress metrics
-          and update all study materials, questions, and analytics to match the
-          new track.
+      <div className="flex gap-3 bg-[#EFF6FF] border border-[#EFF6FF] rounded-2xl p-4 mb-8">
+        <Info size={20} className="text-[#1E40AF] mt-0.5 shrink-0" />
+        <div className="text-sm text-[#1E40AF] leading-relaxed">
+          This change will reset your current progress metrics to align with the new exam focus.
         </div>
       </div>
 
       {/* Path Selection */}
       <div className="space-y-3 mb-8">
-        {PATHS.map(({ id, label, sub, icon }) => {
+        {PATHS.map(({ id, label, sub }) => {
           const isActive = selected === id;
 
           return (
             <button
               key={id}
               onClick={() => setSelected(id as "rn" | "lpn")}
-              className={`w-full flex items-center gap-4 px-6 py-5 rounded-2xl border transition-all text-left group
+              className={`w-full flex items-center gap-4 px-6 py-5 rounded-2xl border-2 cursor-pointer transition-all text-left group
                 ${
                   isActive
-                    ? "bg-primary border-primary shadow-sm"
+                    ? " border-primary shadow-sm bg-blue-50"
                     : "bg-white border-gray-200 hover:border-gray-300 hover:shadow-sm"
                 }`}
             >
               {/* Icon */}
               <div
-                className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl transition-all
-                  ${isActive ? "bg-white/20 text-white" : "bg-gray-100 text-gray-600 group-hover:bg-gray-200"}`}
-              >
-                {icon}
-              </div>
+          className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary text-white shrink-0"
+        >
+          <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
+            <Image src="/images/logo.svg" alt="Logo" width={28} height={28} />
+          </div>
+        </div>
 
               {/* Content */}
               <div className="flex-1 min-w-0">
                 <p
-                  className={`font-semibold text-base transition-colors ${isActive ? "text-white" : "text-gray-900"}`}
+                  className={`font-semibold text-base transition-colors text-gray-950 font-bold`}
                 >
                   {label}
                 </p>
                 <p
-                  className={`text-sm mt-1 transition-colors ${isActive ? "text-blue-100" : "text-muted-foreground"}`}
+                  className={`text-sm mt-1 transition-colors text-muted-foreground`}
                 >
                   {sub}
                 </p>
@@ -124,7 +125,7 @@ export default function LicensePath() {
       <button
         onClick={handleConfirm}
         disabled={isUpdating}
-        className={`w-full py-4 rounded-2xl text-base font-semibold flex items-center justify-center gap-3 transition-all
+        className={`w-full cursor-pointer py-4 rounded-2xl text-base font-semibold flex items-center justify-center gap-3 transition-all
           ${
             isUpdated
               ? "bg-emerald-500 hover:bg-emerald-600 text-white"
@@ -142,10 +143,6 @@ export default function LicensePath() {
           "Confirm & Update Curriculum"
         )}
       </button>
-
-      <p className="text-center text-xs text-muted-foreground mt-4">
-        This action cannot be undone immediately
-      </p>
     </div>
   );
 }

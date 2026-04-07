@@ -1,79 +1,113 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import {
+  createApi,
+  fetchBaseQuery,
+  BaseQueryFn,
+  FetchArgs,
+  FetchBaseQueryError,
+} from "@reduxjs/toolkit/query/react";
 import type { RootState } from "@/redux/store/store";
 import { updateToken, clearAuth } from "@/redux/features/slice/authSlice";
 import { getCookie, setCookie, deleteCookie } from "@/utils/cookie";
 
+type ApiResponse<T = unknown> = {
+  success: boolean;
+  message: string;
+  error_code?: number;
+  data: T;
+};
+
+
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: process.env.NEXT_PUBLIC_BASE_URL,
- 
   prepareHeaders: (headers, { getState }) => {
-    // Priority: Redux state > Cookie
-    const token = (getState() as RootState).auth.accessToken || getCookie("accessToken");
+    const token =
+      (getState() as RootState).auth.accessToken ||
+      getCookie("accessToken");
 
     if (token) {
       headers.set("Authorization", `Bearer ${token}`);
     }
 
-    headers.set("Content-Type", "application/json");
-
     return headers;
   },
 });
 
-const baseQueryWithReauth = async (args: any, api: any, extraOptions: any) => {
+const rawBaseQueryWithoutAuth = fetchBaseQuery({
+  baseUrl: process.env.NEXT_PUBLIC_BASE_URL,
+});
+
+
+const handleLogout = (api: any) => {
+  deleteCookie("refreshToken");
+  deleteCookie("accessToken");
+  api.dispatch(clearAuth());
+};
+
+const baseQueryWithReauth: BaseQueryFn<
+  string | FetchArgs,
+  unknown,
+  FetchBaseQueryError
+> = async (args, api, extraOptions) => {
   let result = await rawBaseQuery(args, api, extraOptions);
 
-  if (result.error && result.error.status === 401) {
+  const data = result.data as ApiResponse | undefined;
+
+  const isUnauthorized =
+    (result.error && Number(result.error.status) === 401) ||
+    (data?.success === false && data?.error_code === 401);
+
+  if (isUnauthorized) {
     console.log("Access token expired. Trying refresh...");
 
     const refreshToken = getCookie("refreshToken");
 
-    if (!refreshToken) {
-      api.dispatch(clearAuth());
-      deleteCookie("refreshToken");
-      deleteCookie("accessToken");
-      return result;
-    }
+    // if (!refreshToken) {
+    //   handleLogout(api);
+    //   return result;
+    // }
 
-    // Attempt to refresh
-    const refreshResult: any = await rawBaseQuery(
+
+    const refreshResult = await rawBaseQueryWithoutAuth(
       {
-        url: "/auth/refresh",
+        url: "/refresh",
         method: "POST",
-        body: {
-          refresh_token: refreshToken,
+        headers: {
+          Authorization: `Bearer ${refreshToken}`,
         },
       },
       api,
-      extraOptions,
+      extraOptions
     );
 
-    if (refreshResult.data && refreshResult.data.success) {
-      // Typically refresh endpoint returns access_token and refresh_token
-      const { access_token, refresh_token } = refreshResult.data.data;
+    const refreshData = refreshResult.data as ApiResponse<{
+      access_token: string;
+      refresh_token?: string;
+    }> | undefined;
 
-      if (access_token) {
-        setCookie("accessToken", access_token);
-        api.dispatch(updateToken(access_token));
-        
-        if (refresh_token) {
-          setCookie("refreshToken", refresh_token);
-        }
+    if (refreshData?.success && refreshData.data?.access_token) {
+      const { access_token, refresh_token } = refreshData.data;
 
-        // Retry the original request
-        result = await rawBaseQuery(args, api, extraOptions);
-      } else {
-        // No access token in refresh result? Bad.
-        deleteCookie("refreshToken");
-        deleteCookie("accessToken");
-        api.dispatch(clearAuth());
+      // Save new tokens
+      setCookie("accessToken", access_token);
+      api.dispatch(updateToken(access_token));
+
+      if (refresh_token) {
+        setCookie("refreshToken", refresh_token);
       }
+
+      result = await rawBaseQuery(
+        {
+          ...(typeof args === "string" ? { url: args } : args),
+          headers: {
+            ...(typeof args !== "string" ? args.headers : {}),
+            Authorization: `Bearer ${access_token}`,
+          },
+        },
+        api,
+        extraOptions
+      );
     } else {
-      // Refresh failed (invalid/expired refresh token)
-      deleteCookie("refreshToken");
-      deleteCookie("accessToken");
-      api.dispatch(clearAuth());
+      handleLogout(api);
     }
   }
 
@@ -83,5 +117,6 @@ const baseQueryWithReauth = async (args: any, api: any, extraOptions: any) => {
 export const baseApi = createApi({
   reducerPath: "baseApi",
   baseQuery: baseQueryWithReauth,
+  tagTypes: ["Profile", "Reports"],
   endpoints: () => ({}),
 });

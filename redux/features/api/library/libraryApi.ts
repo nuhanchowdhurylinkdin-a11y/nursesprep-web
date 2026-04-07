@@ -1,4 +1,7 @@
-import type { LibraryCategoryMaterialsResponse, LibraryHomeResponse } from "@/types/library";
+import type {
+  LibraryCategoryMaterialsResponse,
+  LibraryHomeResponse,
+} from "@/types/library";
 import { baseApi } from "../baseApi";
 
 export const libraryApi = baseApi.injectEndpoints({

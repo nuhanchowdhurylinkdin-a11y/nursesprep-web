@@ -62,3 +62,15 @@ export interface ChartDataResponse {
   message: string;
   data: ChartDataPoint[];
 }
+
+export interface RevenueOverTimePoint {
+  label: string;
+  revenue: number;
+}
+
+export interface RevenueOverTimeResponse {
+  success: boolean;
+  message: string;
+  data: RevenueOverTimePoint[];
+}
+

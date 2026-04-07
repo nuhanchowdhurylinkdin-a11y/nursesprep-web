@@ -7,7 +7,9 @@ import {
   RecentUsersResponse,
   OverallPassRateData,
   ChartDataResponse,
+  RevenueOverTimeResponse,
 } from "@/types/admin/AdminDashboardTypes";
+
 
 
 import { baseApi } from "../baseApi";
@@ -76,6 +78,13 @@ export const adminDashboardApi = baseApi.injectEndpoints({
         method: "GET",
       }),
     }),
+    // revenue over time
+    getRevenueOverTime: builder.query<RevenueOverTimeResponse, { range: string }>({
+      query: ({ range }) => ({
+        url: `/subscription/revenue-over-time?range=${range}`,
+        method: "GET",
+      }),
+    }),
 
   }),
 });
@@ -89,4 +98,6 @@ export const {
   useGetOverallPassRateQuery,
   useGetUserGrowthQuery,
   useGetExamUsageQuery,
-} = adminDashboardApi;
+  useGetRevenueOverTimeQuery,
+} = adminDashboardApi;
+

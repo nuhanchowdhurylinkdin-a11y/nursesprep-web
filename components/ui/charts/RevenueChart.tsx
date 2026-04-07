@@ -1,24 +1,49 @@
-import { REVENUE_DATA } from "@/lib/Admindata";
+import { RevenueOverTimePoint } from "@/types/admin/AdminDashboardTypes";
+import { Loader2 } from "lucide-react";
 
-export function RevenueChart() {
+interface RevenueChartProps {
+  data: RevenueOverTimePoint[];
+  isLoading: boolean;
+}
+
+export function RevenueChart({ data, isLoading }: RevenueChartProps) {
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-44">
+        <Loader2 className="animate-spin text-blue-600" size={32} />
+      </div>
+    );
+  }
+
+  if (!data || data.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-44 text-slate-400 text-sm">
+        No data available for this range.
+      </div>
+    );
+  }
+
   const W = 500;
   const H = 160;
-  const vals = REVENUE_DATA.map((d) => d.value);
+  const vals = data.map((d) => d.revenue);
   const max = Math.max(...vals);
-  const min = Math.min(...vals) - 10;
-  const range = max - min;
+  const min = Math.min(...vals);
+  const range = (max - min) || 1;
 
-  const pts = vals.map((v, i) => ({
-    x: (i / (vals.length - 1)) * W,
-    y: H - ((v - min) / range) * (H - 20) - 10,
+  const pts = data.map((d, i) => ({
+    x: data.length > 1 ? (i / (data.length - 1)) * W : W / 2,
+    y: data.length > 1 ? H - ((d.revenue - min) / range) * (H - 40) - 20 : H / 2,
   }));
 
   const linePts = pts.map((p) => `${p.x},${p.y}`).join(" ");
   const areaPts = [`0,${H}`, ...pts.map((p) => `${p.x},${p.y}`), `${W},${H}`].join(" ");
 
-  const xLabels = REVENUE_DATA
+  const xLabels = data
     .map((d, i) => ({ label: d.label, x: pts[i].x }))
-    .filter((d) => d.label !== "");
+    .filter((_, i) => {
+       if (data.length <= 8) return true;
+       return i % Math.ceil(data.length / 6) === 0 || i === data.length - 1;
+    });
 
   const yLines = [25, 50, 75, 100];
 
@@ -47,7 +72,7 @@ export function RevenueChart() {
 
   return (
     <text
-      key={label}
+      key={label + i}
       x={x}
       y={H + 30}
       textAnchor={anchor}
@@ -60,4 +85,4 @@ export function RevenueChart() {
 })}
     </svg>
   );
-}
+}

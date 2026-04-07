@@ -5,7 +5,10 @@ import { useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { Bookmark, CheckCircle2, ChevronLeft } from "lucide-react";
 import { Document, Page, pdfjs } from "react-pdf";
-import { useGetUserLibraryMaterialByIdQuery } from "@/redux/features/api/library/libraryApi";
+import {
+  useCompleteMaterialMutation,
+  useGetUserLibraryMaterialByIdQuery,
+} from "@/redux/features/api/library/libraryApi";
 import { useAppSelector } from "@/redux/store/hooks";
 import { getCookie } from "@/utils/cookie";
 
@@ -46,6 +49,9 @@ export default function LibraryMaterialDetailsPage() {
   const progress = clampProgress(material?.reading_progress ?? null);
   const [totalPages, setTotalPages] = useState(0);
   const [pdfError, setPdfError] = useState<string | null>(null);
+  const [isMarkedComplete, setIsMarkedComplete] = useState(false);
+
+  const [completeMaterial, { isLoading: isCompleting }] = useCompleteMaterialMutation();
 
   const previewSrc = useMemo(() => {
     if (!material?.resource.file_url) {
@@ -83,6 +89,19 @@ export default function LibraryMaterialDetailsPage() {
       </div>
     );
   }
+
+  const handleMarkComplete = async () => {
+    if (isMarkedComplete || isCompleting) {
+      return;
+    }
+
+    try {
+      await completeMaterial(material.id).unwrap();
+      setIsMarkedComplete(true);
+    } catch (error) {
+      console.error("Could not mark material as complete:", error);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-4xl space-y-4 pb-8">
@@ -149,31 +168,18 @@ export default function LibraryMaterialDetailsPage() {
           )}
         </div>
 
-        <h1 className="mt-5 text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
-          {material.title}
-        </h1>
-        <p className="mt-2 text-sm leading-6 text-slate-600 md:text-base">
-          {material.content.body || material.description || "No description available."}
-        </p>
-
-        <div className="mt-5 rounded-2xl bg-blue-50 px-4 py-3 text-sm leading-6 text-blue-900">
-          <div className="text-xs font-bold uppercase tracking-wide text-blue-600">Clinical Pearl</div>
-          <p className="mt-1">
-            {material.content.clinical_pearls[0] || "Review this material carefully and focus on high-yield points before marking complete."}
-          </p>
-        </div>
-
-        {material.actions.mark_as_complete_supported && (
-          <div className="mt-6 flex justify-end">
+          <div className="mt-6 flex justify-center">
             <button
               type="button"
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800"
+              onClick={handleMarkComplete}
+              disabled={isMarkedComplete || isCompleting}
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Mark as Complete
+              {isMarkedComplete ? "Completed" : isCompleting ? "Completing..." : "Mark as Complete"}
               <CheckCircle2 className="h-4 w-4" />
             </button>
           </div>
-        )}
+        
       </div>
     </div>
   );

@@ -39,6 +39,13 @@ export const libraryApi = baseApi.injectEndpoints({
       }),
     }),
 
+    completeMaterial: builder.mutation<void, string>({
+      query: (materialId) => ({
+        url: `/library/user/materials/${materialId}/complete`,
+        method: "PATCH",
+      }),
+    }),
+
     bookmarkMaterial: builder.mutation<void, string>({
       query: (materialId) => ({
         url: `/library/user/materials/${materialId}/bookmark`,
@@ -60,6 +67,7 @@ export const {
   useGetUserLibraryCategoryMaterialsQuery,
   useGetUserLibrarySavedMaterialsQuery,
   useGetUserLibraryMaterialByIdQuery,
+  useCompleteMaterialMutation,
   useBookmarkMaterialMutation,
   useRemoveBookmarkMaterialMutation,
 } = libraryApi;

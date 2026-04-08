@@ -40,27 +40,27 @@ export interface User {
   fullName: string;
   email: string;
 
-  role: string;
-  avatar_url: string | null;
-  is_2fa_enabled: boolean;
+  role?: string;
+  avatar_url?: string | null;
+  is_2fa_enabled?: boolean;
 
-  lastActive: string;
-  platform: string;
+  lastActive?: string;
+  platform?: string;
 
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
+  created_at?: string;
+  updated_at?: string;
+  deleted_at?: string | null;
 
-  isEmailVerified: boolean;
+  isEmailVerified?: boolean;
 
-  lastLoginAt: string;
-  lastLoginIp: string;
+  lastLoginAt?: string;
+  lastLoginIp?: string;
 
-  fcm_token: string | null;
+  fcm_token?: string | null;
 
-  practice_daily_goal: number;
+  practice_daily_goal?: number;
 
-  license_type: LicenseType;
+  license_type?: LicenseType;
 
-  subscriptions: Subscription[];
+  subscriptions?: Subscription[];
 }

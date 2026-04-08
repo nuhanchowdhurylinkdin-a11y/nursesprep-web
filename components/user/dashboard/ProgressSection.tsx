@@ -123,7 +123,7 @@ const ProgressSection = ({
                   key={t}
                   onClick={() => setChartTab(t)}
                   className={`text-sm md:text-md xl:text-lg px-2 py-0.5 rounded-lg font-medium transition-colors capitalize
-                      ${chartTab === t ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-500"}`}
+                      ${chartTab === t ? "bg-primary text-white" : "bg-slate-100 text-slate-500"}`}
                 >
                   {t === "week" ? "Week" : "Month"}
                 </button>
@@ -185,7 +185,7 @@ const ProgressSection = ({
             ))}
           </div>
         </div>
-        <button className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2.5 rounded-xl transition-colors">
+        <button className="w-full bg-primary hover:bg-blue-700 text-white text-xs font-semibold py-2.5 rounded-xl transition-colors">
           Save Daily Goal
         </button>
       </div>

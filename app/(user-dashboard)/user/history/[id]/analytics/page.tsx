@@ -148,7 +148,7 @@ export default function ExamAnalyticsPage({ params }: { params: { id: string } }
             <p className="text-[11px] text-slate-400">Daily performance metric and exam distribution</p>
           </div>
           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-blue-600">
-            <span className="w-3 h-3 rounded-full bg-blue-600 inline-block" />
+            <span className="w-3 h-3 rounded-full bg-primary inline-block" />
             Exam Performance
           </div>
         </div>
@@ -156,7 +156,7 @@ export default function ExamAnalyticsPage({ params }: { params: { id: string } }
       </div>
 
       {/* ── Diagnostic Report (Smart Recommendation) ── */}
-      <div className="relative bg-blue-600 rounded-2xl px-6 py-6 overflow-hidden shadow-md">
+      <div className="relative bg-primary rounded-2xl px-6 py-6 overflow-hidden shadow-md">
         <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-10 pointer-events-none">
           <svg width="100" height="100" viewBox="0 0 100 100" fill="none">
             <rect x="10" y="10" width="80" height="80" rx="16" stroke="white" strokeWidth="6" />

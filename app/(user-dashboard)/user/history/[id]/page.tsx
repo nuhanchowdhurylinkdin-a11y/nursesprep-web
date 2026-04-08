@@ -107,7 +107,7 @@ export default function ExamResultPage({ params }: { params: { id: string } }) {
       <div className="flex flex-col items-center gap-2 pb-4">
         <Link
           href={`/user/history/${examId}/analytics`}
-          className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-3.5 rounded-2xl transition-colors shadow-md"
+          className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-blue-700 text-white text-sm font-semibold py-3.5 rounded-2xl transition-colors shadow-md"
         >
           See Analytics
           <ChevronRight size={15} />

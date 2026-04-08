@@ -49,7 +49,7 @@ function ProfileSidebar({ user, onAvatarChange, isUpdating }: { user: any; onAva
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={isUpdating}
-            className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-blue-600 border-2 border-white flex items-center justify-center hover:bg-blue-700 transition-colors disabled:opacity-50"
+            className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-primary border-2 border-white flex items-center justify-center hover:bg-blue-700 transition-colors disabled:opacity-50"
           >
             {isUpdating ? <Loader2 size={10} className="text-white animate-spin" /> : <Camera size={12} className="text-white" />}
           </button>

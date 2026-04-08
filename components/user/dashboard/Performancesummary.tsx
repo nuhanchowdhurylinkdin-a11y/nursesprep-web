@@ -122,7 +122,7 @@ export default function PerformanceSummary() {
                 className="flex flex-col items-center gap-0.5 flex-1"
               >
                 <div
-                  className="w-full rounded-sm bg-blue-600"
+                  className="w-full rounded-sm bg-primary"
                   style={{ height: `${(h / 80) * 100}%` }}
                 />
                 <span className="text-[8px] text-gray-500">

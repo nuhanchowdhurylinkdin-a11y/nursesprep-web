@@ -22,7 +22,7 @@ export default function DashboardHeader() {
           <button className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors">
             <Bell size={18} />
             {/* Notification dot */}
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-blue-600 rounded-full border-2 border-white" />
+            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-primary rounded-full border-2 border-white" />
           </button>
 
           {/* Avatar */}

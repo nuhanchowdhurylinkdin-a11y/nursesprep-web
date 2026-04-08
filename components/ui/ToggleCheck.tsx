@@ -9,7 +9,7 @@ export function ToggleCheck({ label, description, defaultChecked }: {
       <button
         onClick={() => setChecked((v) => !v)}
         className={`mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 cursor-pointer transition-all
-          ${checked ? "bg-blue-600 border-blue-600" : "bg-white border-slate-300 hover:border-blue-400"}`}
+          ${checked ? "bg-primary border-blue-600" : "bg-white border-slate-300 hover:border-blue-400"}`}
         aria-checked={checked}
       >
         {checked && (

@@ -46,6 +46,47 @@ export interface LibraryHomeResponse {
   data: LibraryHomeData;
 }
 
+export interface LibrarySearchRecentSearch {
+  id: string;
+  query: string;
+  updated_at: string;
+}
+
+export interface LibrarySearchTrendingTopic {
+  topic_id: string;
+  title: string;
+  subtitle: string;
+}
+
+export interface LibrarySearchMaterial extends LibraryMaterial {
+  is_completed: boolean;
+  reading_progress: {
+    status: string;
+    progress_percentage: number | null;
+  } | null;
+}
+
+export interface LibrarySearchData {
+  query: string;
+  recent_searches: LibrarySearchRecentSearch[];
+  trending_topics: LibrarySearchTrendingTopic[];
+  materials: LibrarySearchMaterial[];
+}
+
+export interface LibrarySearchResponse {
+  success: boolean;
+  message: string;
+  data: LibrarySearchData;
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    last_page: number;
+    has_next_page: boolean;
+    has_prev_page: boolean;
+  };
+}
+
 export interface LibraryMaterialCategory {
   id: string;
   name: string;

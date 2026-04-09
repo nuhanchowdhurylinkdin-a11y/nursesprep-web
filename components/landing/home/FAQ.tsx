@@ -94,7 +94,7 @@ const FAQ = () => {
           <div className="flex flex-col items-center gap-4">
             <Link
               href="/signup"
-              className="bg-[#2563EB] hover:bg-blue-600 transition-colors text-white font-semibold text-lg px-10 py-4 rounded-2xl inline-flex items-center justify-center min-w-[280px]"
+              className="bg-[#2563EB] hover:bg-primary transition-colors text-white font-semibold text-lg px-10 py-4 rounded-2xl inline-flex items-center justify-center min-w-[280px]"
             >
               Start Free Trial Now
             </Link>

@@ -16,7 +16,7 @@ export function StatCard({ label, value, change, positive, iconBg, icon, isProgr
       {isProgress && progress !== undefined && (
         <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
           <div
-            className="h-full bg-blue-600 rounded-full"
+            className="h-full bg-primary rounded-full"
             style={{ width: `${progress}%` }}
           />
         </div>

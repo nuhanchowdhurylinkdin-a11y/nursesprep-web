@@ -45,7 +45,7 @@ export default function BillingPage() {
       <PaymentMethod />
 
       {/* Invoice table */}
-      <BillingHistory subscriptions={user.subscriptions} />
+      <BillingHistory subscriptions={user.subscriptions || []} />
 
       {/* Footer */}
       <BillingFooter />

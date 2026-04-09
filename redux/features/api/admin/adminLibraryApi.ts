@@ -5,14 +5,47 @@ const adminLibraryApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getAdminLibraryMaterials: builder.query<
       AdminLibraryResponse,
-      { page?: number; limit?: number; search?: string }
+      {
+        page?: number;
+        limit?: number;
+        search?: string;
+        license_type?: string;
+        category_id?: string;
+        topic_id?: string;
+        status?: "true" | "false";
+        sort_by?: string;
+        sort_order?: "ASC" | "DESC";
+      }
     >({
-      query: ({ page = 1, limit = 10, search = "" }) => {
+      query: ({
+        page = 1,
+        limit = 10,
+        search = "",
+        license_type,
+        category_id,
+        topic_id,
+        status,
+        sort_by = "upload_date",
+        sort_order = "DESC",
+      }) => {
         const params = new URLSearchParams();
-        params.append("page", page.toString());
-        params.append("limit", limit.toString());
-        if (search) {
-          params.append("search", search);
+        params.set("page", String(page));
+        params.set("limit", String(limit));
+        params.set("search", search);
+        params.set("sort_by", sort_by);
+        params.set("sort_order", sort_order);
+
+        if (license_type) {
+          params.set("license_type", license_type);
+        }
+        if (category_id) {
+          params.set("category_id", category_id);
+        }
+        if (topic_id) {
+          params.set("topic_id", topic_id);
+        }
+        if (status) {
+          params.set("status", status);
         }
 
         return {

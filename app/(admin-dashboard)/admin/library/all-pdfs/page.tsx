@@ -7,7 +7,8 @@ import {
 	Upload,
 	X,
 } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useGetCategoriesTopicsQuery } from "@/redux/features/api/admin/adminQuestionsApi";
 import { useGetAdminLibraryMaterialsQuery } from "@/redux/features/api/admin/adminLibraryApi";
 import type { AdminLibraryMaterial } from "@/types/admin/adminLibraryTypes";
 
@@ -26,26 +27,6 @@ interface FilterState {
 	status: string;
 }
 
-const licenseOptions = [
-	{ value: "all", label: "All Licenses" },
-	{ value: "RN", label: "RN" },
-	{ value: "LPN", label: "LPN" },
-];
-
-const categoryOptions = [
-	{ value: "all", label: "All Categories" },
-	{ value: "Health Promotion and Maintenance", label: "Health Promotion and Maintenance" },
-	{ value: "Pharmacology", label: "Pharmacology" },
-	{ value: "Critical Care", label: "Critical Care" },
-];
-
-const topicOptions = [
-	{ value: "all", label: "All Topics" },
-	{ value: "Nutrition", label: "Nutrition" },
-	{ value: "Cardiac", label: "Cardiac" },
-	{ value: "General", label: "General" },
-];
-
 const statusOptions = [
 	{ value: "all", label: "All Statuses" },
 	{ value: "active", label: "Active" },
@@ -63,14 +44,69 @@ export default function AllPDFsPage() {
 	});
 	const limit = 10;
 
-	const { data: materialsData, isLoading, isError } = useGetAdminLibraryMaterialsQuery({
-		page: currentPage,
-		limit,
-		search: searchTerm,
+	const { data: categoriesTopicsData } = useGetCategoriesTopicsQuery();
+
+	const selectedStatus: "true" | "false" | undefined =
+		filters.status === "active"
+			? "true"
+			: filters.status === "inactive"
+				? "false"
+				: undefined;
+
+	const queryParams = useMemo(
+		() => ({
+			page: currentPage,
+			limit,
+			search: searchTerm.trim(),
+			license_type: filters.license === "all" ? undefined : filters.license,
+			category_id: filters.category === "all" ? undefined : filters.category,
+			topic_id: filters.topic === "all" ? undefined : filters.topic,
+			status: selectedStatus,
+			sort_by: "upload_date",
+			sort_order: "DESC" as const,
+		}),
+		[currentPage, limit, searchTerm, filters.license, filters.category, filters.topic, selectedStatus],
+	);
+
+	const { data: materialsData, isLoading, isError } = useGetAdminLibraryMaterialsQuery(queryParams, {
+		refetchOnMountOrArgChange: true,
 	});
 
 	const materials = materialsData?.data ?? [];
 	const meta = materialsData?.meta;
+
+	const licenseOptions = useMemo(
+		() => [
+			{ value: "all", label: "All Licenses" },
+			...((categoriesTopicsData?.data.licenses ?? []).map((license) => ({
+				value: license.license_name,
+				label: license.license_name,
+			}))),
+		],
+		[categoriesTopicsData?.data.licenses],
+	);
+
+	const categoryOptions = useMemo(
+		() => [
+			{ value: "all", label: "All Categories" },
+			...((categoriesTopicsData?.data.categories ?? []).map((category) => ({
+				value: category.id,
+				label: category.category_name,
+			}))),
+		],
+		[categoriesTopicsData?.data.categories],
+	);
+
+	const topicOptions = useMemo(
+		() => [
+			{ value: "all", label: "All Topics" },
+			...((categoriesTopicsData?.data.topics ?? []).map((topic) => ({
+				value: topic.id,
+				label: topic.topic_name,
+			}))),
+		],
+		[categoriesTopicsData?.data.topics],
+	);
 
 	const hasActiveFilters = Object.values(filters).some((value) => value !== "all") || searchTerm;
 

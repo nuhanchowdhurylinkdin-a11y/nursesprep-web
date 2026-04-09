@@ -4,11 +4,12 @@ import {
 	BookOpen,
 	Eye,
 	FileText,
-	Filter,
 	GraduationCap,
 	Search,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useGetAdminLibraryMaterialsQuery } from "@/redux/features/api/admin/adminLibraryApi";
+import type { AdminLibraryMaterial } from "@/types/admin/adminLibraryTypes";
 
 const stats = [
 	{
@@ -53,29 +54,7 @@ const mostViewedTopics = [
 	{ title: "IV Therapy", views: "1,420 views", percent: 49 },
 ] as const;
 
-const materials = [
-	{
-		name: "Pharmacology Master Guide 2024",
-		category: "Pharmacology",
-		level: "RN",
-		uploadDate: "Oct 12, 2023",
-		views: "1,204",
-	},
-	{
-		name: "Essentials of Pediatric Nursing",
-		category: "Pediatrics",
-		level: "LPN",
-		uploadDate: "Nov 05, 2023",
-		views: "892",
-	},
-	{
-		name: "Fluid & Electrolyte Imbalance",
-		category: "Critical Care",
-		level: "RN",
-		uploadDate: "Dec 20, 2023",
-		views: "2,440",
-	},
-] as const;
+
 
 function getLevelTone(level: "RN" | "LPN") {
 	if (level === "RN") {
@@ -87,6 +66,18 @@ function getLevelTone(level: "RN" | "LPN") {
 
 export default function AdminLibraryPage() {
 	const [selectedCategory, setSelectedCategory] = useState("all");
+	const [currentPage, setCurrentPage] = useState(1);
+	const [searchTerm, setSearchTerm] = useState("");
+	const limit = 10;
+
+	const { data: materialsData, isLoading, isError } = useGetAdminLibraryMaterialsQuery({
+		page: currentPage,
+		limit,
+		search: searchTerm,
+	});
+
+	const materials = materialsData?.data ?? [];
+	const meta = materialsData?.meta;
 
 	const categoryOptions = useMemo(
 		() => [
@@ -106,6 +97,15 @@ export default function AdminLibraryPage() {
 
 		return categoryDistribution.filter((category) => category.label === selectedCategory);
 	}, [selectedCategory]);
+
+	const formatDate = (dateString: string) => {
+		const date = new Date(dateString);
+		return new Intl.DateTimeFormat("en-US", {
+			year: "numeric",
+			month: "short",
+			day: "2-digit",
+		}).format(date);
+	};
 
 	return (
 		<div className="space-y-5">
@@ -223,105 +223,140 @@ export default function AdminLibraryPage() {
 						<Search className="h-4 w-4 text-slate-400" />
 						<input
 							type="search"
+							value={searchTerm}
+							onChange={(event) => {
+								setSearchTerm(event.target.value);
+								setCurrentPage(1);
+							}}
 							placeholder="Search books, guides, materials..."
 							className="w-full border-none bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
 						/>
 					</label>
 
-					<button
+					{/* <button
 						type="button"
 						className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-semibold text-slate-700"
 					>
 						<Filter className="h-4 w-4" />
 						Filter
-					</button>
+					</button> */}
 				</div>
 
-				<div className="overflow-x-auto rounded-xl border border-slate-200">
-					<table className="min-w-full divide-y divide-slate-200">
-						<thead className="bg-slate-50">
-							<tr>
-								<th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-									Material Name
-								</th>
-								<th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-									Category
-								</th>
-								<th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-									Level
-								</th>
-								<th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-									Upload Date
-								</th>
-								<th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-									Views
-								</th>
-								<th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
-									Actions
-								</th>
-							</tr>
-						</thead>
-
-						<tbody className="divide-y divide-slate-200 bg-white">
-							{materials.map((item) => (
-								<tr key={item.name} className="hover:bg-slate-50/80">
-									<td className="px-4 py-4 text-sm font-semibold text-slate-800">
-										<div className="flex items-center gap-3">
-											<span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
-												<FileText className="h-4 w-4" />
-											</span>
-											{item.name}
-										</div>
-									</td>
-									<td className="px-4 py-4 text-sm text-slate-600">{item.category}</td>
-									<td className="px-4 py-4 text-sm">
-										<span
-											className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold ${getLevelTone(
-												item.level,
-											)}`}
-										>
-											{item.level}
-										</span>
-									</td>
-									<td className="px-4 py-4 text-sm text-slate-600">{item.uploadDate}</td>
-									<td className="px-4 py-4 text-sm font-semibold text-slate-700">{item.views}</td>
-									<td className="px-4 py-4 text-right text-xl leading-none text-slate-400">...</td>
-								</tr>
-							))}
-						</tbody>
-					</table>
-				</div>
-
-				<div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm">
-					<p className="text-slate-500">Showing 3 of 154 PDFs</p>
-
-					<div className="flex items-center gap-2">
-						<button
-							type="button"
-							className="rounded-md border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-400"
-						>
-							Previous
-						</button>
-						<button
-							type="button"
-							className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white"
-						>
-							1
-						</button>
-						<button
-							type="button"
-							className="rounded-md border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600"
-						>
-							2
-						</button>
-						<button
-							type="button"
-							className="rounded-md border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600"
-						>
-							Next
-						</button>
+				{isError && (
+					<div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+						Failed to load materials. Please try again.
 					</div>
-				</div>
+				)}
+
+				{isLoading && (
+					<div className="rounded-2xl border border-slate-200 bg-white px-4 py-8 text-center text-sm text-slate-500">
+						Loading materials...
+					</div>
+				)}
+
+				{!isLoading && (
+					<div className="overflow-x-auto rounded-xl border border-slate-200">
+						<table className="min-w-full divide-y divide-slate-200">
+							<thead className="bg-slate-50">
+								<tr>
+									<th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+										Material Name
+									</th>
+									<th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+										Category
+									</th>
+									<th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+										Level
+									</th>
+									<th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+										Upload Date
+									</th>
+									<th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+										Views
+									</th>
+									<th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+										Actions
+									</th>
+								</tr>
+							</thead>
+
+							<tbody className="divide-y divide-slate-200 bg-white">
+								{materials.map((item: AdminLibraryMaterial) => (
+									<tr key={item.id} className="hover:bg-slate-50/80">
+										<td className="px-4 py-4 text-sm font-semibold text-slate-800">
+											<div className="flex items-center gap-3">
+												<span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
+													<FileText className="h-4 w-4" />
+												</span>
+												<span className="line-clamp-2">{item.title}</span>
+											</div>
+										</td>
+										<td className="px-4 py-4 text-sm text-slate-600">{item.category.category_name}</td>
+										<td className="px-4 py-4 text-sm">
+											<span
+												className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold ${getLevelTone(
+													item.license_type,
+												)}`}
+											>
+												{item.license_type}
+											</span>
+										</td>
+										<td className="px-4 py-4 text-sm text-slate-600">{formatDate(item.created_at)}</td>
+										<td className="px-4 py-4 text-sm font-semibold text-slate-700">{item.total_views}</td>
+										<td className="px-4 py-4 text-right text-xl leading-none text-slate-400">...</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				)}
+
+				{!isLoading && (
+					<div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+						<p className="text-slate-500">
+							Showing {materials.length} of {meta?.total ?? 0} PDFs
+						</p>
+
+						<div className="flex items-center gap-2">
+							<button
+								type="button"
+								onClick={() => setCurrentPage(currentPage - 1)}
+								disabled={!meta?.has_prev_page}
+								className="rounded-md border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 disabled:text-slate-400 disabled:opacity-50"
+							>
+								Previous
+							</button>
+
+							{Array.from({ length: meta?.last_page ?? 1 }, (_, i) => {
+								const pageNum = i + 1;
+
+								return (
+									<button
+										key={pageNum}
+										type="button"
+										onClick={() => setCurrentPage(pageNum)}
+										className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
+											currentPage === pageNum
+												? "bg-blue-600 text-white"
+												: "border border-slate-200 text-slate-600"
+										}`}
+									>
+										{pageNum}
+									</button>
+								);
+							})}
+
+							<button
+								type="button"
+								onClick={() => setCurrentPage(currentPage + 1)}
+								disabled={!meta?.has_next_page}
+								className="rounded-md border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 disabled:text-slate-400 disabled:opacity-50"
+							>
+								Next
+							</button>
+						</div>
+					</div>
+				)}
 			</section>
 		</div>
 	);

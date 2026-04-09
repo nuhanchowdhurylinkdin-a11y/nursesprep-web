@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import {
 	BookOpen,
 	Eye,
@@ -117,13 +118,13 @@ export default function AdminLibraryPage() {
 					</p>
 				</div>
 
-				<button
-					type="button"
+				<Link
+					href="/admin/library/all-pdfs"
 					className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
 				>
 					<FileText className="h-4 w-4" />
 					See All PDF
-				</button>
+				</Link>
 			</section>
 
 			<section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

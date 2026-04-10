@@ -65,7 +65,7 @@ function QuestionRow({
         {/* Content */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1.5">
-            <span className="text-sm font-bold text-blue-600">ID: {question.question_id}</span>
+            <span className="text-sm font-bold text-primary">ID: {question.question_id}</span>
             <DiffBadge level={question.difficulty.level_name} />
             <span className="flex items-center gap-1 text-sm text-slate-400">
               <Clock size={10} />
@@ -224,7 +224,7 @@ export default function EditMockExamPage() {
   return (
     <div className="mx-auto flex flex-col gap-5 pb-8">
       <nav className="flex items-center gap-2 text-xs text-slate-400">
-        <Link href="/admin/exams" className="hover:text-blue-600 transition-colors">Mock Exams</Link>
+        <Link href="/admin/exams" className="hover:text-primary transition-colors">Mock Exams</Link>
         <ChevronRight size={11} />
         <span className="text-slate-600 font-medium">Edit Exam</span>
       </nav>
@@ -378,19 +378,19 @@ export default function EditMockExamPage() {
 
           <div className="flex items-center justify-between px-5 py-2.5 bg-slate-50 border-b border-slate-100">
             <div className="flex items-center gap-2">
-              <CheckSquare size={14} className="text-blue-600" />
+              <CheckSquare size={14} className="text-primary" />
               <span className="text-xs  font-bold text-slate-700 uppercase">
                 Available: {questions.length}
               </span>
               {selectedCount > 0 && (
-                <span className="text-sm font-bold text-blue-600">
+                <span className="text-sm font-bold text-primary">
                   · Selected: {selectedCount}
                 </span>
               )}
             </div>
             <button
               onClick={randomlySelect}
-              className="flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700"
+              className="flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-blue-700"
             >
               <Wand2 size={12} />
               Auto Select

@@ -18,7 +18,7 @@ export default function ProfileHero({ user }: ProfileHeroProps) {
       label: "License",
       value: user?.license_type?.license_name || "N/A",
       iconBg: "bg-blue-50",
-      iconColor: "text-blue-600",
+      iconColor: "text-primary",
       fill: "fill-primary ",
     },
     {

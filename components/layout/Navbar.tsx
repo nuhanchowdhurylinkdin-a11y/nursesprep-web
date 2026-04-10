@@ -15,8 +15,8 @@ const Navbar = () => {
   const menuLinks = [
     { href: "/", label: "Home" },
     { href: "/user", label: "Dashboard" },
-    { href: "/practice", label: "Practice" },
-    { href: "/library", label: "Library" },
+    { href: "/user/practice", label: "Practice" },
+    { href: "/user/library", label: "Library" },
     { href: "/pricing", label: "Pricing" },
     { href: "/user/profile", label: "Profile" },
   ];

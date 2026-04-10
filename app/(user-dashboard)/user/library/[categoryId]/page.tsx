@@ -217,7 +217,7 @@ export default function LibraryCategoryPage() {
         <div className="min-w-0">
           <Link
             href="/user/library"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-blue-500 transition-colors hover:text-blue-600"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-blue-500 transition-colors hover:text-primary"
           >
             <ChevronLeft className="h-4 w-4" />
             {categoryTitle}

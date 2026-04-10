@@ -368,7 +368,7 @@ function ExamDetailModal({
             <span
               className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full ${
                 exam.status === "completed"
-                  ? "bg-blue-50 text-blue-600"
+                  ? "bg-blue-50 text-primary"
                   : "bg-amber-50 text-amber-600"
               }`}
             >

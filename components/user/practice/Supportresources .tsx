@@ -44,7 +44,7 @@ export default function SupportResources() {
       {/* Header */}
       <div className="flex items-center gap-3 mb- 8">
         <div className="w-10 h-10 rounded-2xl bg-blue-50 flex items-center justify-center">
-          <HelpCircle size={24} className="text-blue-600" />
+          <HelpCircle size={24} className="text-primary" />
         </div>
         <div>
           <h2 className="text-xl font-semibold text-gray-900">

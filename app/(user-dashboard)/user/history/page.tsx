@@ -49,7 +49,7 @@ export default function ExamHistoryPage() {
         <div className="flex gap-3 shrink-0">
           <div className="bg-white border border-slate-100 rounded-2xl shadow-sm px-4 py-3 flex items-center gap-3 min-w-[130px]">
             <div className="w-8 h-8 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
-              <BarChart2 size={15} className="text-blue-600" />
+              <BarChart2 size={15} className="text-primary" />
             </div>
             <div>
               <p className="text-[10px] text-slate-400 font-medium">Avg. Score</p>
@@ -84,7 +84,7 @@ export default function ExamHistoryPage() {
             className="w-full pl-10 pr-4 py-3 text-sm text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50 transition-all"
           />
         </div>
-        <button className="flex items-center gap-2 px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:border-blue-300 hover:text-blue-600 transition-all shadow-sm">
+        <button className="flex items-center gap-2 px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:border-blue-300 hover:text-primary transition-all shadow-sm">
           <SlidersHorizontal size={15} />
           Filters
         </button>
@@ -95,7 +95,7 @@ export default function ExamHistoryPage() {
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-4">
             <h2 className="text-sm font-bold text-slate-800">Recent Exams</h2>
-            <button className="text-sm font-semibold text-blue-600 border-b border-blue-600 leading-none pb-0.5">History</button>
+            <button className="text-sm font-semibold text-primary border-b border-blue-600 leading-none pb-0.5">History</button>
           </div>
           <p className="text-[11px] text-slate-400">Showing last {apiHistoryData.length} results</p>
         </div>
@@ -120,4 +120,4 @@ export default function ExamHistoryPage() {
       <Pagination current={1} total={8} />
     </div>
   );
-}
+}

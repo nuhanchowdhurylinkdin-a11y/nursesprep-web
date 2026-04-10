@@ -4,7 +4,7 @@ export function PriorityBadge({ priority }: { priority: string }) {
   const map: Record<string, string> = {
     "High Priority": "bg-red-50 text-red-500 border-red-100",
     "Calculation Error": "bg-amber-50 text-amber-600 border-amber-100",
-    Review: "bg-blue-50 text-blue-600 border-blue-100",
+    Review: "bg-blue-50 text-primary border-blue-100",
   };
   const Icon = priority === "Calculation Error" ? Calculator : AlertTriangle;
   return (

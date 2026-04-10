@@ -14,8 +14,9 @@ import {
   useUploadQuestionsMutation 
 } from "@/redux/features/api/admin/adminQuestionsApi";
 import toast from "react-hot-toast";
+import { getSocket } from "@/utils/socket";
+import { UploadProgressModal } from "@/components/ui/modal/UploadProgressModal";
 
-// ─── Page ─────────────────────────────────────────────────────────────────────
 export default function QuestionLibraryPage() {
   const [search, setSearch] = useState("");
   const [licenseFilter, setLicenseFilter] = useState("All Licenses");
@@ -23,8 +24,20 @@ export default function QuestionLibraryPage() {
   const [diffFilter, setDiffFilter] = useState("All Difficulties");
   const [page, setPage] = useState(1);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  const [uploadState, setUploadState] = useState<{
+    isOpen: boolean;
+    progress: number;
+    status: "uploading" | "processing" | "completed" | "error";
+    fileName: string;
+  }>({
+    isOpen: false,
+    progress: 0,
+    status: "uploading",
+    fileName: "",
+  });
 
-  const { data: qData, isLoading, isError } = useGetQuestionsQuery({
+  const { data: qData, isLoading, isError , refetch } = useGetQuestionsQuery({
     page,
     limit: 10,
     license: licenseFilter === "All Licenses" ? undefined : licenseFilter,
@@ -46,21 +59,61 @@ export default function QuestionLibraryPage() {
       toast.error("Please upload only CSV files.");
       return;
     }
+     
 
     const formData = new FormData();
     formData.append("file", file);
 
     try {
-      await uploadQuestions(formData).unwrap();
-      toast.success("Questions uploaded successfully!");
+      const res = await uploadQuestions(formData).unwrap();
+      const userId = res?.data?.userId;
+      toast.success("Upload started. Processing...");
+
+      setUploadState({
+      isOpen: true,
+      progress: 0,
+      status: "uploading",
+      fileName: file.name,
+      }); 
+
+      setUploadState(prev => ({ ...prev, status: "processing", progress: 10 }));
+
+      const socket = getSocket();
+      const eventName = `upload_progress_${userId}`;
+      
+      const onProgress = (progressData: any) => {
+        console.log("Progress:", progressData);
+        
+        setUploadState(prev => ({
+          ...prev,
+          progress: progressData.progress,
+          status: progressData.progress === 100 ? "completed" : "processing"
+        }));
+
+        if (progressData.progress === 100) {
+          socket.off(eventName, onProgress);
+        }
+      };
+
+      socket.on(eventName, onProgress);
+
       if (fileInputRef.current) fileInputRef.current.value = "";
+      refetch();
     } catch (err: any) {
+      setUploadState(prev => ({ ...prev, status: "error" }));
       toast.error(err?.data?.message || "Failed to upload questions.");
     }
   };
 
   return (
     <div className="mx-auto flex flex-col gap-5 pb-6">
+      <UploadProgressModal 
+        isOpen={uploadState.isOpen} 
+        onClose={() => setUploadState(prev => ({ ...prev, isOpen: false }))}
+        progress={uploadState.progress}
+        status={uploadState.status}
+        fileName={uploadState.fileName}
+      />
       {/* ── Header ── */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
@@ -78,7 +131,7 @@ export default function QuestionLibraryPage() {
             <button 
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploading}
-              className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:border-blue-300 hover:text-blue-600 px-4 py-2.5 rounded-xl transition-all shadow-sm disabled:opacity-50"
+              className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:border-blue-300 hover:text-primary px-4 py-2.5 rounded-xl transition-all shadow-sm disabled:opacity-50"
             >
               {isUploading ? <Loader2 size={14} className="animate-spin" /> : <FileUp size={14} />}
               {isUploading ? "Uploading..." : "Upload Question Bank"}
@@ -154,7 +207,7 @@ export default function QuestionLibraryPage() {
                   {/* <AccuracyBar pct={75} /> Accuracy data not in API yet, fallback */}
                   <Link
                     href={`/admin/questions/${q.id}`}
-                    className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-blue-50 flex items-center justify-center text-slate-500 hover:text-blue-600 transition-all"
+                    className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-blue-50 flex items-center justify-center text-slate-500 hover:text-primary transition-all"
                   >
                     <Pencil size={13} />
                   </Link>
@@ -199,7 +252,7 @@ export default function QuestionLibraryPage() {
         <p className="text-[11px] text-slate-300">© 2024 NursePrep Pro Admin Panel. Medical SaaS Question Management System.</p>
         <div className="flex items-center gap-4">
           {["System Logs", "API Documentation", "Help Desk"].map((l) => (
-            <a key={l} href="#" className="text-[11px] text-slate-400 hover:text-blue-600 transition-colors">{l}</a>
+            <a key={l} href="#" className="text-[11px] text-slate-400 hover:text-primary transition-colors">{l}</a>
           ))}
         </div>
       </footer>

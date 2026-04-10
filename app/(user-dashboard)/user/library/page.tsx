@@ -26,7 +26,7 @@ const categoryStyles = [
     {
         icon: Syringe,
         accent: "from-blue-50 to-blue-100",
-        iconWrap: "bg-blue-100 text-blue-600",
+        iconWrap: "bg-blue-100 text-primary",
     },
     {
         icon: Baby,
@@ -57,7 +57,7 @@ const categoryStyles = [
 
 const studyGuideStyles = [
     { iconTone: "bg-red-50 text-red-500", icon: FileText },
-    { iconTone: "bg-blue-50 text-blue-600", icon: BookOpen },
+    { iconTone: "bg-blue-50 text-primary", icon: BookOpen },
     { iconTone: "bg-orange-50 text-orange-500", icon: FileText },
     { iconTone: "bg-emerald-50 text-emerald-600", icon: BookOpen },
 ];
@@ -198,7 +198,7 @@ export default function LibraryPage() {
 
                     <Link
                         href="#categories"
-                        className="text-sm font-medium text-blue-600 transition-colors hover:text-blue-700"
+                        className="text-sm font-medium text-primary transition-colors hover:text-blue-700"
                     >
                         See All
                     </Link>
@@ -261,7 +261,7 @@ export default function LibraryPage() {
                         <button
                             type="button"
                             onClick={() => setShowAllStudyGuides((prev) => !prev)}
-                            className="text-sm font-medium text-blue-600 transition-colors hover:text-blue-700"
+                            className="text-sm font-medium text-primary transition-colors hover:text-blue-700"
                         >
                             {showAllStudyGuides ? "Show Less" : "View All"}
                         </button>
@@ -298,7 +298,7 @@ export default function LibraryPage() {
                                     target="_blank"
                                     rel="noreferrer"
                                     aria-label={`Download ${guide.title}`}
-                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-50 text-slate-400 transition-colors hover:bg-blue-50 hover:text-blue-600"
+                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-50 text-slate-400 transition-colors hover:bg-blue-50 hover:text-primary"
                                 >
                                     <Download className="h-4 w-4" />
                                 </a>

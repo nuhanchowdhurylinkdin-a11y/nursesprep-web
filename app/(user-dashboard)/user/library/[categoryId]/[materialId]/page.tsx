@@ -118,7 +118,7 @@ export default function LibraryMaterialDetailsPage() {
         <div className="mb-5 flex items-center justify-between">
           <Link
             href={`/user/library/${material.category.id || categoryId}`}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition-colors hover:text-blue-600"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition-colors hover:text-primary"
           >
             <ChevronLeft className="h-4 w-4" />
             {backLabel}
@@ -136,7 +136,7 @@ export default function LibraryMaterialDetailsPage() {
           <div className="h-2 flex-1 rounded-full bg-slate-100">
             <div className="h-2 rounded-full bg-blue-600" style={{ width: `${progress}%` }} />
           </div>
-          <span className="text-xs font-semibold text-blue-600">{progress}%</span>
+          <span className="text-xs font-semibold text-primary">{progress}%</span>
         </div>
 
         <div className="overflow-hidden rounded-2xl border border-slate-100 bg-slate-50">

@@ -126,9 +126,9 @@ export default function QuestionPerformancePage() {
 
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 text-xs text-slate-400 flex-wrap">
-        <Link href="/admin" className="hover:text-blue-600 transition-colors">Home</Link>
+        <Link href="/admin" className="hover:text-primary transition-colors">Home</Link>
         <ChevronRight size={11} />
-        <Link href="/admin/analytics" className="hover:text-blue-600 transition-colors">Reports</Link>
+        <Link href="/admin/analytics" className="hover:text-primary transition-colors">Reports</Link>
         <ChevronRight size={11} />
         <span className="text-slate-600 font-medium">Question Metrics</span>
       </nav>
@@ -176,7 +176,7 @@ export default function QuestionPerformancePage() {
             <span className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-500">
               <span className="w-3 h-3 rounded-full bg-slate-300 inline-block" /> Regular
             </span>
-            <span className="flex items-center gap-1.5 text-[10px] font-semibold text-blue-600">
+            <span className="flex items-center gap-1.5 text-[10px] font-semibold text-primary">
               <span className="w-3 h-3 rounded-full bg-primary inline-block" /> High Volume
             </span>
           </div>
@@ -206,7 +206,7 @@ export default function QuestionPerformancePage() {
           <div className="divide-y divide-slate-50">
             {HARDEST.map((q) => (
               <div key={q.id} className="grid grid-cols-[1.5fr_1.5fr_1.5fr_1fr] gap-2 items-center px-5 py-2.5 hover:bg-slate-50/60 transition-colors">
-                <span className="text-[11px] font-bold text-blue-600">{q.id}</span>
+                <span className="text-[11px] font-bold text-primary">{q.id}</span>
                 <span className="text-[11px] text-slate-600 truncate">{q.topic}</span>
                 <AccuracyBar pct={q.accuracy} color="#ef4444" />
                 <span className="text-[11px] text-slate-500">{q.answered.toLocaleString()}</span>
@@ -214,7 +214,7 @@ export default function QuestionPerformancePage() {
             ))}
           </div>
           <div className="px-5 py-3 border-t border-slate-50">
-            <button className="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors">
+            <button className="text-xs font-semibold text-primary hover:text-blue-700 transition-colors">
               View All Hard Questions
             </button>
           </div>
@@ -239,7 +239,7 @@ export default function QuestionPerformancePage() {
           <div className="divide-y divide-slate-50">
             {EASIEST.map((q) => (
               <div key={q.id} className="grid grid-cols-[1.5fr_1.5fr_1.5fr_1fr] gap-2 items-center px-5 py-2.5 hover:bg-slate-50/60 transition-colors">
-                <span className="text-[11px] font-bold text-blue-600">{q.id}</span>
+                <span className="text-[11px] font-bold text-primary">{q.id}</span>
                 <span className="text-[11px] text-slate-600 truncate">{q.topic}</span>
                 <AccuracyBar pct={q.accuracy} color="#22c55e" />
                 <span className="text-[11px] text-slate-500">{q.answered.toLocaleString()}</span>
@@ -247,7 +247,7 @@ export default function QuestionPerformancePage() {
             ))}
           </div>
           <div className="px-5 py-3 border-t border-slate-50">
-            <button className="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors">
+            <button className="text-xs font-semibold text-primary hover:text-blue-700 transition-colors">
               View All Easy Questions
             </button>
           </div>

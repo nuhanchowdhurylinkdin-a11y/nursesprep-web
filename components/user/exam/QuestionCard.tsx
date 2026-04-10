@@ -18,7 +18,7 @@ export function QuestionCard({ q }: { q: IncorrectQuestion }) {
         </div>
         <button
           onClick={() => setShowRationale(!showRationale)}
-          className="flex items-center gap-1.5 text-[11px] font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-xl transition-all shrink-0"
+          className="flex items-center gap-1.5 text-[11px] font-semibold text-primary hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-xl transition-all shrink-0"
         >
           <Eye size={12} />
           Review Rationale
@@ -53,7 +53,7 @@ export function QuestionCard({ q }: { q: IncorrectQuestion }) {
         {/* Rationale (expandable) */}
         {showRationale && (
           <div className="mt-3 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3">
-            <p className="text-[10px] font-semibold text-blue-600 mb-1">Rationale</p>
+            <p className="text-[10px] font-semibold text-primary mb-1">Rationale</p>
             <p className="text-xs text-blue-700 leading-relaxed">
               The correct choice directly addresses the immediate clinical need. Option A involves provider notification which, while sometimes appropriate, is not the immediate first action. Option B delays intervention without addressing the client&apos;s need.
             </p>

@@ -156,7 +156,7 @@ const ProgressSection = ({
       </div>
       <div className="bg-white rounded-2xl border border-slate-100 px-5 py-4 shadow-sm">
         <div className="flex items-center gap-2 mb-4">
-          <Settings2 size={16} className="text-blue-600" />
+          <Settings2 size={16} className="text-primary" />
           <p className="text-sm md:text-md xl:text-lg  font-bold text-slate-800">
             Adjust Daily Goal
           </p>

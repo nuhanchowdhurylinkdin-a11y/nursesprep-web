@@ -24,7 +24,7 @@ export default function BillingStats({ user }: { user: User }) {
     {
       icon: Star,
       iconBg: "bg-blue-50",
-      iconColor: "text-blue-600",
+      iconColor: "text-primary",
       label: "Current Plan",
       value: plan?.name || "Free",
       sub: user.license_type?.license_name || "No License",
@@ -66,4 +66,4 @@ export default function BillingStats({ user }: { user: User }) {
     </div>
   );
 }
-
+

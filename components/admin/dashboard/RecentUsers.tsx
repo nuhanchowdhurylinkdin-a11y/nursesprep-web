@@ -13,7 +13,7 @@ const RecentUsers = () => {
       {/* Header */}
       <div className="flex items-center justify-between px-5 py-4 border-b border-slate-50">
         <h2 className="text-sm md:text-lg  font-bold text-slate-800">Recent Active Users</h2>
-        <Link href="/admin/users" className="text-xs md:text-lg font-semibold text-blue-600 hover:text-blue-700 transition-colors">
+        <Link href="/admin/users" className="text-xs md:text-lg font-semibold text-primary hover:text-blue-700 transition-colors">
           View All Users
         </Link>
       </div>
@@ -55,7 +55,7 @@ const RecentUsers = () => {
                       className="w-8 h-8 rounded-full object-cover"
                     />
                   ) : (
-                    <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-[11px] font-bold">
+                    <div className="w-8 h-8 rounded-full bg-blue-100 text-primary flex items-center justify-center text-[11px] font-bold">
                       {u.fullName?.charAt(0)}
                     </div>
                   )}

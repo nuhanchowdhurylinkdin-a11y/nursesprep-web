@@ -124,7 +124,7 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
       <div className="flex items-center justify-between mb-8">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-blue-50 flex items-center justify-center">
-            <UserIcon size={22} className="text-blue-600" />
+            <UserIcon size={22} className="text-primary" />
           </div>
           <div>
             <h2 className="text-xl font-semibold text-gray-900">Edit Profile</h2>

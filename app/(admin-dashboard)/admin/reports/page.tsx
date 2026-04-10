@@ -60,7 +60,7 @@ export default function StudentAnalyticsPage() {
       {/* ── Stat cards ── */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
-          { icon: Clock, iconBg: "bg-blue-50", iconColor: "text-blue-600", label: "Avg. Time to Pass", value: "45 Days", change: "-2%", positive: false, sub: "v.s. previous 6 month period" },
+          { icon: Clock, iconBg: "bg-blue-50", iconColor: "text-primary", label: "Avg. Time to Pass", value: "45 Days", change: "-2%", positive: false, sub: "v.s. previous 6 month period" },
           { icon: Award, iconBg: "bg-emerald-50", iconColor: "text-emerald-600", label: "Highest Scoring Topic", value: "92%", highlight: "Mental Health", sub: null, change: null },
           { icon: AlertCircle, iconBg: "bg-red-50", iconColor: "text-red-500", label: "Lowest Scoring Topic", value: "64%", highlight: "Pharmacology", highlightColor: "text-red-500", sub: null, change: null },
         ].map(({ icon: Icon, iconBg, iconColor, label, value, change, positive, sub, highlight, highlightColor }) => (
@@ -110,7 +110,7 @@ export default function StudentAnalyticsPage() {
           <div className="grid grid-cols-2 gap-4 mt-3 pt-3 border-t border-slate-50">
             <div>
               <p className="text-[10px] text-slate-400">RN Avg Score</p>
-              <p className="text-xl font-bold text-blue-600">88.4%</p>
+              <p className="text-xl font-bold text-primary">88.4%</p>
             </div>
             <div>
               <p className="text-[10px] text-slate-400">LPN Avg Score</p>
@@ -126,7 +126,7 @@ export default function StudentAnalyticsPage() {
               <h3 className="text-sm md:text-lg font-bold text-slate-800">Category Weakness Analysis</h3>
               <p className="text-xs md:text-sm text-slate-400">Identify categories with lowest student accuracy.</p>
             </div>
-            <button className="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors whitespace-nowrap">
+            <button className="text-xs font-semibold text-primary hover:text-blue-700 transition-colors whitespace-nowrap">
               View All Topics
             </button>
           </div>
@@ -135,7 +135,7 @@ export default function StudentAnalyticsPage() {
           </div>
           <div className="flex items-start gap-1.5 mt-4 bg-blue-50 rounded-xl px-3 py-2.5">
             <Info size={12} className="text-blue-400 mt-0.5 shrink-0" />
-            <p className="text-[10px] text-blue-600 leading-relaxed">
+            <p className="text-[10px] text-primary leading-relaxed">
               Admins are advised to prioritize content updates for categories below 70% accuracy.
             </p>
           </div>
@@ -159,7 +159,7 @@ export default function StudentAnalyticsPage() {
               {COHORTS.map((c) => (
                 <div key={c.name} className="grid grid-cols-[2.5fr_1fr_1fr_1.2fr_1.2fr_1.2fr] gap-3 items-center px-5 py-3.5 hover:bg-slate-50/60 transition-colors">
                   <span className="text-xs font-bold text-slate-800 truncate">{c.name}</span>
-                  <span className={`text-xs font-semibold ${c.type === "RN" ? "text-blue-600" : "text-slate-500"}`}>{c.type}</span>
+                  <span className={`text-xs font-semibold ${c.type === "RN" ? "text-primary" : "text-slate-500"}`}>{c.type}</span>
                   <span className="text-xs text-slate-600">{c.students}</span>
                   <span className="text-xs font-semibold text-slate-700">{c.avgScore}</span>
                   <span className={`text-xs font-bold ${parseInt(c.passRate) >= 90 ? "text-emerald-600" : "text-amber-600"}`}>{c.passRate}</span>

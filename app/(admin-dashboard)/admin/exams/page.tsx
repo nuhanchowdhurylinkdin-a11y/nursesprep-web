@@ -18,7 +18,7 @@ function ActionButtons({ status, id }: { status: ExamStatus; id: string }) {
   if (status === "Archived") {
     return (
       <div className="flex items-center gap-5">
-        <button className="w-6 h-6 rounded-lg cursor-pointer flex items-center justify-center text-primary fill-primary hover:text-blue-600 transition-all" title="Restore">
+        <button className="w-6 h-6 rounded-lg cursor-pointer flex items-center justify-center text-primary fill-primary hover:text-primary transition-all" title="Restore">
           <Image src={archiveImage} alt="Archive" width={20} height={20} />
         </button>
         <button className="w-6 h-6 rounded-lg cursor-pointer hover:bg-red-50 flex items-center justify-center text-primary fill-primary hover:text-red-500 transition-all" title="Delete">
@@ -31,7 +31,7 @@ function ActionButtons({ status, id }: { status: ExamStatus; id: string }) {
     <div className="flex items-center gap-5">
       <Link
         href={`/admin/exams/edit/${id}`}
-        className="w-6 h-6 rounded-lg cursor-pointer flex items-center justify-center text-primary fill-primary hover:text-blue-600 transition-all"
+        className="w-6 h-6 rounded-lg cursor-pointer flex items-center justify-center text-primary fill-primary hover:text-primary transition-all"
         title="Edit"
       >
         <Image src={editImage} alt="Edit" width={20} height={20} />
@@ -184,7 +184,7 @@ export default function MockExamsPage() {
         <p className="text-[11px] text-slate-300">© 2024 NursePrep Pro Admin Console. All rights reserved.</p>
         <div className="flex items-center gap-4">
           {["System Health", "Support Documentation", "Security Audit"].map((l) => (
-            <a key={l} href="#" className="text-[11px] text-slate-400 hover:text-blue-600 transition-colors">{l}</a>
+            <a key={l} href="#" className="text-[11px] text-slate-400 hover:text-primary transition-colors">{l}</a>
           ))}
         </div>
       </footer>

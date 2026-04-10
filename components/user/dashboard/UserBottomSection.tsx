@@ -55,7 +55,7 @@ const TOPICS = [
     color: "#2563eb",
     icon: BookOpen,
     iconBg: "bg-blue-50",
-    iconColor: "text-blue-600",
+    iconColor: "text-primary",
     status: "Strong",
     note: "You're nearly ready for advanced NCLEX dosage calc questions.",
     statusColor: "text-emerald-600",
@@ -88,7 +88,7 @@ const ACTIVITIES = [
   {
     icon: CheckCircle,
     iconBg: "bg-blue-50",
-    iconColor: "text-blue-600",
+    iconColor: "text-primary",
     title: "Completed Cardiac Quiz",
     sub: "Score: 87% · 15 questions",
     time: "2 min ago",
@@ -158,7 +158,7 @@ export default function UserBottomSection() {
           <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest">
             Topic Mastery
           </p>
-          <button className="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors">
+          <button className="text-xs font-semibold text-primary hover:text-blue-700 transition-colors">
             View Details
           </button>
         </div>

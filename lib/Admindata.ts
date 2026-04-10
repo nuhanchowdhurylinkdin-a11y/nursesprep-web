@@ -115,7 +115,7 @@ export const SYSTEM_ALERTS = [
     count: 5,
     severity: "WARNING",
     action: "Review",
-    actionColor: "text-blue-600",
+    actionColor: "text-primary",
     severityColor: "text-amber-600 bg-amber-50 border-amber-200",
   },
   {
@@ -124,7 +124,7 @@ export const SYSTEM_ALERTS = [
     count: 2,
     severity: "WARNING",
     action: "Edit",
-    actionColor: "text-blue-600",
+    actionColor: "text-primary",
     severityColor: "text-amber-600 bg-amber-50 border-amber-200",
   },
 ];

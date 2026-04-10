@@ -76,7 +76,7 @@ export default function AdminAnalyticsPage() {
                         setIsFilterOpen(false);
                       }}
                       className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-blue-50 transition-colors
-                        ${revenueRange === f.value ? 'text-blue-600 bg-blue-50/50' : 'text-slate-600 hover:text-blue-500'}
+                        ${revenueRange === f.value ? 'text-primary bg-blue-50/50' : 'text-slate-600 hover:text-blue-500'}
                       `}
                     >
                       {f.label}
@@ -96,7 +96,7 @@ export default function AdminAnalyticsPage() {
             <p className="text-sm text-slate-400 mb-2">Weekly acquisition rates</p>
             {isGrowthLoading ? (
               <div className="h-20 flex items-center justify-center">
-                <Loader2 className="animate-spin text-blue-600" size={20} />
+                <Loader2 className="animate-spin text-primary" size={20} />
               </div>
             ) : (
               <MiniSparkline data={userGrowthValues} color="#2563eb" />
@@ -107,7 +107,7 @@ export default function AdminAnalyticsPage() {
             <p className="text-sm text-slate-400 mb-2">Tests completed this month</p>
             {isUsageLoading ? (
               <div className="h-20 flex items-center justify-center">
-                <Loader2 className="animate-spin text-blue-600" size={20} />
+                <Loader2 className="animate-spin text-primary" size={20} />
               </div>
             ) : (
               <MiniSparkline data={examUsageValues} color="#2563eb" />
@@ -125,4 +125,4 @@ export default function AdminAnalyticsPage() {
       </p>
     </div>
   );
-}
+}

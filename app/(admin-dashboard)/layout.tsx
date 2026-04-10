@@ -3,6 +3,7 @@
 import AdminDashboardHeader from "@/components/layout/dashboard/AdminDashboarHeader";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import ProtectedRoute from "../auth/ProtectedRoute";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -14,7 +15,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const isBillingPage = pathname.startsWith("/admin/billing");
 
   return (
-    <div className="flex h-screen bg-slate-50 overflow-hidden">
+    <ProtectedRoute allowedUserType="super_admin">
+     <div className="flex h-screen bg-slate-50 overflow-hidden">
 
       {/* Main content area */}
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
@@ -27,5 +29,6 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </main>
       </div>
     </div>
+    </ProtectedRoute>
   );
 }

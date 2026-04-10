@@ -76,7 +76,7 @@ const LoginPage = () => {
 
       setIsLoading(false);
       setTimeout(() => {
-        router.push("/user");
+        router.push("/");
       }, 1200);
 
       reset();

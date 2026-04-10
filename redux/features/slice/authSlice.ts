@@ -33,7 +33,6 @@ const authSlice = createSlice({
     },
 
     clearAuth: (state) => {
-      
       state.accessToken = null;
       state.isAuthenticated = false;
     },

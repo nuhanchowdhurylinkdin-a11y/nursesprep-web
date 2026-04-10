@@ -64,14 +64,10 @@ const LoginPage = () => {
       // Store tokens in cookies
       setCookie("accessToken", access_token);
       setCookie("refreshToken", refresh_token);
-      
-      // Store user in localStorage for persistence
-      localStorage.setItem("user", JSON.stringify(user));
 
       dispatch(
         setAuth({
           accessToken: access_token,
-          user,
         }),
       );
 
@@ -80,7 +76,7 @@ const LoginPage = () => {
 
       setIsLoading(false);
       setTimeout(() => {
-        router.push("/user");
+        router.push("/");
       }, 1200);
 
       reset();

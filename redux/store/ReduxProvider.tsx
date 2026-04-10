@@ -9,14 +9,12 @@ import { setAuth } from "../features/slice/authSlice";
 export function ReduxProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const accessToken = getCookie("accessToken");
-    const userStr = localStorage.getItem("user");
 
-    if (accessToken && userStr) {
+    if (accessToken) {
       try {
-        const user = JSON.parse(userStr);
-        store.dispatch(setAuth({ accessToken, user }));
+        store.dispatch(setAuth({ accessToken }));
       } catch (error) {
-        console.error("Failed to parse user from localStorage", error);
+        console.error("Failed to parse token from cookies", error);
       }
     }
   }, []);

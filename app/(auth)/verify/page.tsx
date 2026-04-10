@@ -54,13 +54,10 @@ function VerifyOTPContent() {
         setCookie("accessToken", access_token);
         setCookie("refreshToken", refresh_token);
         
-        // Store user in localStorage for persistence
-        localStorage.setItem("user", JSON.stringify(user));
 
         dispatch(
           setAuth({
             accessToken: access_token,
-            user,
           }),
         );
 

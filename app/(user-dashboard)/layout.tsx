@@ -1,6 +1,7 @@
 import DashboardHeader from "@/components/layout/dashboard/DashboardHeader";
 import DashboardSidebar from "@/components/layout/dashboard/DashboardSidebar";
 import type { ReactNode } from "react";
+import ProtectedRoute from "../auth/ProtectedRoute";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -8,7 +9,8 @@ interface DashboardLayoutProps {
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
-    <div className="flex h-screen bg-slate-50 overflow-hidden">
+   <ProtectedRoute allowedUserType="user">
+      <div className="flex h-screen bg-slate-50 overflow-hidden">
       {/* Fixed Sidebar */}
       <DashboardSidebar />
 
@@ -23,5 +25,6 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </main>
       </div>
     </div>
+   </ProtectedRoute>
   );
 }

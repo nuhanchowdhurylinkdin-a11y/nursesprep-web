@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangle, Clock, CheckCircle2, Activity, History } from "lucide-react";
+import { AlertTriangle, History } from "lucide-react";
 import { SYSTEM_ALERTS, RECENT_ACTIVITY } from "@/lib/Admindata";
 
 // ─── Severity Badge ───────────────────────────────────────────────────────────
@@ -26,11 +26,11 @@ function ActivityItem({ item }: { item: typeof RECENT_ACTIVITY[0] }) {
         {item.icon}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-xs text-slate-700 leading-snug">
+        <p className="text-xs md:text-sm text-slate-700 leading-snug">
           <span className="font-semibold text-slate-800">{item.title}</span>{" "}
           <span className="font-semibold text-primary">{item.highlight}</span>
         </p>
-        <p className="text-xs text-slate-400 mt-0.5">{item.detail}</p>
+        <p className="text-xs md:text-sm text-slate-400 mt-0.5">{item.detail}</p>
       </div>
       <span className="text-xs text-slate-300 shrink-0 whitespace-nowrap pt-0.5">{item.time}</span>
     </div>
@@ -76,7 +76,7 @@ export default function SystemOverviewPage() {
                 {/* Table header */}
                 <div className="grid grid-cols-[2fr_1fr_1.2fr_0.2fr] gap-3 px-5 py-2.5 border-b border-slate-50">
                   {["Alert Type", "Count", "Severity", "Action"].map((h) => (
-                    <p key={h} className="text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-wider">{h}</p>
+                    <p key={h} className="text-xs md:text-xs font-bold text-slate-400 uppercase tracking-wider">{h}</p>
                   ))}
                 </div>
 
@@ -86,7 +86,7 @@ export default function SystemOverviewPage() {
                     <div key={alert.type} className="grid grid-cols-[2fr_1fr_1.2fr_0.3fr] gap-3 items-center px-5 py-4 hover:bg-slate-50/60 transition-colors">
                       <div className="min-w-0">
                         <p className="text-xs md:text-sm font-semibold text-slate-800 truncate">{alert.type}</p>
-                        <p className="text-[10px] md:text-xs text-slate-400 truncate">{alert.description}</p>
+                        <p className="text-xs md:text-xs text-slate-400 truncate">{alert.description}</p>
                       </div>
                       <span className={`text-sm font-bold ${alert.severity === "CRITICAL" ? " bg-red-50 w-fit p-2 rounded-full text-red-600 border-red-200 text-red-600" : " bg-amber-50 w-fit p-2 rounded-full text-amber-600 border-amber-200 text-amber-600"}`}>
                         {alert.count}
@@ -108,19 +108,19 @@ export default function SystemOverviewPage() {
             {/* Uptime */}
             <div className="bg-white border border-slate-100 rounded-2xl shadow-sm px-5 py-4">
               <div className="flex items-center gap-2 mb-2">
-                <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Uptime Status</p>
+                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Uptime Status</p>
               </div>
               <p className="text-2xl font-bold text-slate-800">99.98%</p>
-              <p className="text-[10px] text-emerald-500 font-semibold mt-0.5">+0.02%</p>
+              <p className="text-xs text-emerald-500 font-semibold mt-0.5">+0.02%</p>
             </div>
 
             {/* Pending Approvals */}
             <div className="bg-white border border-slate-100 rounded-2xl shadow-sm px-5 py-4">
               <div className="flex items-center gap-2 mb-2">
-                <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Pending Approvals</p>
+                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Pending Approvals</p>
               </div>
               <p className="text-2xl font-bold text-slate-800">12</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">items/subscriptions</p>
+              <p className="text-xs text-slate-400 mt-0.5">items/subscriptions</p>
             </div>
           </div>
         </div>
@@ -131,14 +131,14 @@ export default function SystemOverviewPage() {
             <div className="flex items-center justify-between px-5 py-4 border-b border-slate-50 ">
             <div className="flex items-center gap-2">
               <History size={20} className="fill-white text-primary" />
-              <h2 className="text-sm font-bold text-slate-800">Recent Activity</h2>
+              <h2 className="text-sm md:text-lg font-bold text-slate-800">Recent Activity</h2>
             </div>
             <Link href="#" className="text-xs md:text-sm font-bold text-primary hover:text-blue-700 transition-colors">
               View All Feed
             </Link>
           </div>
 
-          <div className="px-5 divide-y divide-slate-50 bg-white border border-slate-100 rounded-2xl shadow-sm overflow-hidden h-fit mt-7">
+          <div className="px-5 divide-y divide-slate-50 bg-white border border-slate-100 rounded-2xl shadow-sm overflow-hidden h-fit mt-4">
             {RECENT_ACTIVITY.map((item, i) => (
               <ActivityItem key={i} item={item} />
             ))}

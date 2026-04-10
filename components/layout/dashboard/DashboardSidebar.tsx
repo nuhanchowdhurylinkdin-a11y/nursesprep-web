@@ -18,7 +18,7 @@ import Button from "@/components/ui/Button";
 import toast from "react-hot-toast";
 import { useAppDispatch } from "@/redux/store/hooks";
 import { clearAuth } from "@/redux/features/slice/authSlice";
-import { deleteCookie } from "@/utils/cookie";
+import { deleteCookie, setCookie } from "@/utils/cookie";
 import { useRouter } from "next/navigation";
 
 const navItems = [
@@ -49,9 +49,10 @@ const SidebarContent = ({
 
   const handleLogout = () => {
      dispatch(clearAuth());
+     setCookie("accessToken", "");
+     setCookie("refreshToken", "");
      deleteCookie("accessToken");
      deleteCookie("refreshToken");
-     localStorage.removeItem("user");
      toast.success("Logged out successfully");
      router.push("/login");
   };

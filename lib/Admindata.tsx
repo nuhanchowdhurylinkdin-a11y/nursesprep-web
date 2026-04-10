@@ -1,5 +1,7 @@
 // ─── Analytics Page Data ──────────────────────────────────────────────────────
 
+import { Award, ClipboardCheck, UserPlus } from "lucide-react";
+
 export const ADMIN_STATS = [
   {
     label: "Total Users",
@@ -132,7 +134,7 @@ export const SYSTEM_ALERTS = [
 export const RECENT_ACTIVITY = [
   {
     type: "subscription",
-    icon: "💳",
+    icon: <Award  className="text-primary fill-white bg-[#0F49BD1A] p-2 rounded-full w-10 h-10" />,
     iconBg: "bg-blue-50",
     title: "New Premium Subscription:",
     highlight: "Jane Doe",
@@ -141,7 +143,7 @@ export const RECENT_ACTIVITY = [
   },
   {
     type: "user",
-    icon: "👤",
+    icon: <UserPlus className="text-[#16A34A] fill-[#16A34A] bg-[#DCFCE7] p-2 rounded-full w-10 h-10" />,
     iconBg: "bg-emerald-50",
     title: "User Registered:",
     highlight: "Sarah Smith",
@@ -150,7 +152,7 @@ export const RECENT_ACTIVITY = [
   },
   {
     type: "exam",
-    icon: "📋",
+    icon: <ClipboardCheck className="text-white fill-[#475569] bg-[#F1F5F9] p-2 rounded-full w-10 h-10" />,
     iconBg: "bg-indigo-50",
     title: "Exam Completed:",
     highlight: "Mock Test #12 by User #4502",

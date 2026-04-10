@@ -51,7 +51,6 @@ const SidebarContent = ({
      dispatch(clearAuth());
      deleteCookie("accessToken");
      deleteCookie("refreshToken");
-     localStorage.removeItem("user");
      toast.success("Logged out successfully");
      router.push("/login");
   };

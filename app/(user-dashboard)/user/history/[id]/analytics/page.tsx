@@ -106,7 +106,7 @@ export default function ExamAnalyticsPage({ params }: { params: { id: string } }
       <div className="flex items-center gap-3">
         <Link
           href={`/user/history/${params.id}`}
-          className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-blue-600 transition-colors"
+          className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-primary transition-colors"
         >
           <ArrowLeft size={14} />
           Back to Exam Result
@@ -132,7 +132,7 @@ export default function ExamAnalyticsPage({ params }: { params: { id: string } }
           <p className="text-[10px] text-slate-400 font-medium uppercase tracking-widest mb-1">Predictive Score</p>
           <div className="flex items-center gap-3 mb-1">
             <p className="text-4xl font-bold text-slate-800">Pass</p>
-            <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100">
+            <span className="text-[11px] font-semibold text-primary bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100">
               High Probability
             </span>
           </div>
@@ -147,7 +147,7 @@ export default function ExamAnalyticsPage({ params }: { params: { id: string } }
             <h2 className="text-sm font-bold text-slate-800">Accuracy Trend (%)</h2>
             <p className="text-[11px] text-slate-400">Daily performance metric and exam distribution</p>
           </div>
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-blue-600">
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-primary">
             <span className="w-3 h-3 rounded-full bg-primary inline-block" />
             Exam Performance
           </div>

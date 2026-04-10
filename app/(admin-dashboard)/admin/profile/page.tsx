@@ -87,7 +87,7 @@ function ProfileSidebar({ user, onAvatarChange, isUpdating }: { user: any; onAva
               className="flex items-center gap-2.5 px-2 py-2 rounded-xl hover:bg-slate-50 transition-colors group"
             >
               <Icon size={14} className={`${color} group-hover:text-blue-500 transition-colors`} />
-              <span className="text-xs font-medium text-slate-600 group-hover:text-blue-600 transition-colors">{label}</span>
+              <span className="text-xs font-medium text-slate-600 group-hover:text-primary transition-colors">{label}</span>
             </Link>
           ))}
           <button className="flex items-center gap-2.5 px-2 py-2 rounded-xl hover:bg-red-50 transition-colors group">
@@ -108,7 +108,7 @@ function SectionCard({ icon: Icon, title, children }: {
     <div className="bg-white border border-slate-100 rounded-2xl shadow-sm px-6 py-5">
       <div className="flex items-center gap-2 mb-5">
         <div className="w-8 h-8 rounded-xl bg-blue-50 flex items-center justify-center">
-          <Icon size={15} className="text-blue-600" />
+          <Icon size={15} className="text-primary" />
         </div>
         <h2 className="text-sm md:text-lg font-bold text-slate-800">{title}</h2>
       </div>
@@ -222,7 +222,7 @@ export default function AdminSettingsPage() {
   if (isProfileLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="animate-spin text-blue-600" size={40} />
+        <Loader2 className="animate-spin text-primary" size={40} />
       </div>
     );
   }
@@ -232,7 +232,7 @@ export default function AdminSettingsPage() {
 
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 text-xs text-slate-400">
-        <Link href="/admin" className="hover:text-blue-600 transition-colors">Dashboard</Link>
+        <Link href="/admin" className="hover:text-primary transition-colors">Dashboard</Link>
         <ChevronRight size={12} />
         <span className="text-slate-600 font-medium">Profile Settings</span>
       </nav>
@@ -267,7 +267,7 @@ export default function AdminSettingsPage() {
                     <button
                       type="button"
                       onClick={() => setShowEmailModal(true)}
-                      className="px-4 cursor-pointer py-2 text-xs font-bold text-blue-600 hover:bg-blue-50 rounded-2xl transition-colors"
+                      className="px-4 cursor-pointer py-2 text-xs font-bold text-primary hover:bg-blue-50 rounded-2xl transition-colors"
                     >
                       Change
                     </button>

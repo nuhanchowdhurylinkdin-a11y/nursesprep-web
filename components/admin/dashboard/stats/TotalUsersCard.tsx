@@ -14,7 +14,7 @@ const TotalUsersCard = () => {
           Total Users
         </p>
 
-        <div className="w-8 h-8 rounded-xl flex items-center justify-center text-base bg-blue-50 text-blue-600">
+        <div className="w-8 h-8 rounded-xl flex items-center justify-center text-base bg-blue-50 text-primary">
           <Users size={16} />
         </div>
       </div>

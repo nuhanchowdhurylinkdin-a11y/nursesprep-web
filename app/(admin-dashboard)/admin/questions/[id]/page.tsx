@@ -42,7 +42,7 @@ function AnswerOption({
       {/* Correct radio */}
       <button
         onClick={onMarkCorrect}
-        className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 hover:text-blue-600 transition-colors shrink-0"
+        className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 hover:text-primary transition-colors shrink-0"
       >
         <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0
           ${isCorrect ? "border-blue-600 bg-primary" : "border-slate-300"}`}>
@@ -72,8 +72,8 @@ function StudentPreview({
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-2.5 bg-white border-b border-blue-100">
         <div className="flex items-center gap-2">
-          <Monitor size={13} className="text-blue-600" />
-          <span className="text-[11px] font-bold text-blue-600 uppercase tracking-widest">Student Preview</span>
+          <Monitor size={13} className="text-primary" />
+          <span className="text-[11px] font-bold text-primary uppercase tracking-widest">Student Preview</span>
         </div>
         <span className="text-[10px] font-bold text-white bg-emerald-500 px-2 py-0.5 rounded-full">Live</span>
       </div>
@@ -199,7 +199,7 @@ export default function EditQuestionPage() {
     <div className="mx-auto flex flex-col gap-5 pb-8">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 text-xs text-slate-400">
-        <Link href="/admin/questions" className="hover:text-blue-600 transition-colors">Questions</Link>
+        <Link href="/admin/questions" className="hover:text-primary transition-colors">Questions</Link>
         <ChevronRight size={11} />
         <span className="text-slate-600 font-medium">Question #{qData?.question_id}</span>
       </nav>
@@ -234,7 +234,7 @@ export default function EditQuestionPage() {
           <div className="bg-white border border-slate-100 rounded-2xl shadow-sm px-5 py-5">
             <div className="flex items-center gap-2 mb-5">
               <div className="w-8 h-8 rounded-xl bg-blue-50 flex items-center justify-center">
-                <AlignLeft size={15} className="text-blue-600" />
+                <AlignLeft size={15} className="text-primary" />
               </div>
               <h2 className="text-sm  md:text-lg font-bold text-slate-800">Metadata &amp; Attributes</h2>
             </div>
@@ -312,7 +312,7 @@ export default function EditQuestionPage() {
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-xl bg-blue-50 flex items-center justify-center">
-                  <FileText size={20} className="text-blue-600" />
+                  <FileText size={20} className="text-primary" />
                 </div>
                 <h2 className="text-sm md:text-lg font-bold text-slate-800">Explanation</h2>
               </div>

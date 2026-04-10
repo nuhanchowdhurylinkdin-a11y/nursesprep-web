@@ -16,11 +16,11 @@ const navLinks = [
   { label: "Exams", href: "/admin/exams" },
   { label: "Library", href: "/admin/library" },
   { label: "Report", href: "/admin/reports" },
-  { label: "Subscriptions", href: "/admin/subscriptions" },
+  { label: "Subscriptions", href: "/admin/billing" },
   { label: "Settings", href: "/admin/settings" },
 ];
 
-export default function AdminDashboardHeader() {
+export default function AdminDashboardHeader( { isBillingPage }: {isBillingPage: boolean} ) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -43,7 +43,7 @@ export default function AdminDashboardHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-gray-200">
+    <header className={`sticky top-0 z-50 bg-white ${isBillingPage ? "" : "border-b border-gray-200"}`}>
       <div className="mx-auto px-4 md:px-6 py-4">
         <div className="flex items-center justify-between">
           
@@ -102,10 +102,10 @@ export default function AdminDashboardHeader() {
             </nav>
 
             {/* Notification Bell */}
-            <button className="relative p-2 hover:bg-gray-100 rounded-xl transition-colors">
+            <Link href="/admin/notifications" className="relative p-2 hover:bg-gray-100 rounded-xl transition-colors">
               <Bell size={22} className="text-gray-600" />
               <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></span>
-            </button>
+            </Link>
 
             {/* User Avatar Dropdown */}
             <div className="relative">

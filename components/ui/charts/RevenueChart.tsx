@@ -10,7 +10,7 @@ export function RevenueChart({ data, isLoading }: RevenueChartProps) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-44">
-        <Loader2 className="animate-spin text-blue-600" size={32} />
+        <Loader2 className="animate-spin text-primary" size={32} />
       </div>
     );
   }
@@ -85,4 +85,4 @@ export function RevenueChart({ data, isLoading }: RevenueChartProps) {
 })}
     </svg>
   );
-}
+}

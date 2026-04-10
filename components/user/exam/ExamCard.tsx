@@ -36,7 +36,7 @@ export function ExamCard({ exam }: { exam: ExamHistoryItem }) {
 
       {/* Score */}
       <div className="text-right shrink-0">
-        <p className={`text-xl font-bold ${passed ? "text-blue-600" : "text-amber-500"}`}>
+        <p className={`text-xl font-bold ${passed ? "text-primary" : "text-amber-500"}`}>
           {exam.score}%
         </p>
         <p className={`text-[11px] font-semibold ${passed ? "text-emerald-500" : "text-amber-500"}`}>

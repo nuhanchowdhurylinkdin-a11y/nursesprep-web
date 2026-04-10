@@ -24,7 +24,7 @@ function formatDate(dateValue: string) {
 
 function getIconTone(index: number) {
   const tones = [
-    "bg-blue-50 text-blue-600",
+    "bg-blue-50 text-primary",
     "bg-emerald-50 text-emerald-600",
     "bg-orange-50 text-orange-500",
     "bg-violet-50 text-violet-600",

@@ -44,7 +44,7 @@ export default function SubscriptionManagement({ user }: SubscriptionManagementP
         <div className="flex items-center flex-wrap justify-between mb-8">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-blue-50 flex items-center justify-center">
-              <Wallet size={22} className="text-blue-600" />
+              <Wallet size={22} className="text-primary" />
             </div>
             <div>
               <h2 className="text-md md:text-xl font-bold text-gray-900">

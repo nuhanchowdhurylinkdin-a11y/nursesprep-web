@@ -18,7 +18,7 @@ export default function ExamResultPage({ params }: { params: { id: string } }) {
       <div className="flex items-center gap-3">
         <Link
           href="/user/history"
-          className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-blue-600 transition-colors"
+          className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-primary transition-colors"
         >
           <ArrowLeft size={14} />
           Back to Exam History
@@ -33,7 +33,7 @@ export default function ExamResultPage({ params }: { params: { id: string } }) {
           <div>
             <p className="text-xs text-slate-400 font-medium mb-1">Full Mock Exam #14</p>
             <div className="flex items-baseline gap-3">
-              <span className="text-4xl font-bold text-blue-600">85%</span>
+              <span className="text-4xl font-bold text-primary">85%</span>
               <span className="text-sm font-semibold text-emerald-500 bg-emerald-50 px-2.5 py-1 rounded-full">Passed</span>
             </div>
             <p className="text-xs text-slate-400 mt-1">Oct 24, 2023 · 1h 20m · 100 questions</p>

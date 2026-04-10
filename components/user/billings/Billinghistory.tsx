@@ -19,7 +19,7 @@ export default function BillingHistory({ subscriptions }: { subscriptions: Subsc
           <Monitor size={16} className="text-slate-500" />
           <h2 className="text-sm font-bold text-slate-800">Billing History</h2>
         </div>
-        <button className="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors">
+        <button className="text-xs font-semibold text-primary hover:text-blue-700 transition-colors">
           Download All (CSV)
         </button>
       </div>
@@ -69,4 +69,4 @@ export default function BillingHistory({ subscriptions }: { subscriptions: Subsc
       </div>
     </section>
   );
-}
+}

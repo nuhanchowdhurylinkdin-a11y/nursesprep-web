@@ -8,6 +8,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useGetProfileQuery } from "@/redux/features/api/auth/authApi";
 import { useDispatch } from "react-redux";
 import { clearAuth } from "@/redux/features/slice/authSlice";
+import { deleteCookie } from "@/utils/cookie";
+
 
 const navLinks = [
   { label: "Dashboard", href: "/admin" },
@@ -32,8 +34,11 @@ export default function AdminDashboardHeader( { isBillingPage }: {isBillingPage:
 
   const handleLogout = () => {
     dispatch(clearAuth());
+    deleteCookie("accessToken");
+    deleteCookie("refreshToken");
     router.push("/login");
   };
+
 
   const isActiveLink = (href: string) => {
     if (href === "/admin") {

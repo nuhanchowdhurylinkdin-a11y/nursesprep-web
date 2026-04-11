@@ -15,6 +15,7 @@ import {
 	useUpdateAdminLibraryMaterialStatusMutation,
 } from "@/redux/features/api/admin/adminLibraryApi";
 import type { AdminLibraryMaterial } from "@/types/admin/adminLibraryTypes";
+import { StatusToggle } from "@/components/ui/StatusToggle";
 
 function getLevelTone(level: "RN" | "LPN") {
 	if (level === "RN") {
@@ -358,20 +359,11 @@ export default function AllPDFsPage() {
 										</td>
 										<td className="px-4 py-4 text-sm">
 											<div className="flex items-center gap-2">
-												<button
-													type="button"
-													onClick={() => handleToggleStatus(item)}
+												<StatusToggle
+													checked={Boolean(item.status)}
+													onChange={() => handleToggleStatus(item)}
 													disabled={updatingStatusId === item.id}
-													className={`relative h-8 w-14 flex-shrink-0 rounded-full border border-transparent transition-all duration-200 ${
-														item.status ? "bg-blue-600" : "bg-slate-300"
-													} shadow-[inset_0_1px_2px_rgba(15,23,42,0.12)] disabled:cursor-not-allowed disabled:opacity-60`}
-												>
-													<span
-														className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow-[0_2px_6px_rgba(15,23,42,0.22)] transition-transform duration-200 ${
-															item.status ? "translate-x-6" : "translate-x-1"
-														}`}
-													/>
-												</button>
+												/>
 												<span className="text-xs font-medium text-slate-500">
 													{item.status ? "Active" : "Inactive"}
 												</span>

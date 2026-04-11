@@ -3,6 +3,7 @@ export interface AdminLibraryCreatedBy {
   fullName: string;
   email: string;
   role: string;
+  license_type?: string | null;
   avatar_url: string;
   is_2fa_enabled: boolean;
   lastActive: string;
@@ -56,6 +57,39 @@ export interface AdminLibraryMaterial {
   created_at: string;
   updated_at: string;
   total_views: number;
+}
+
+export interface AdminLibraryVersion {
+  id: string;
+  version_no: number;
+  file_name: string;
+  file_url: string;
+  cloudinary_public_id: string;
+  file_size_bytes: string;
+  page_count: number;
+  is_active_version: boolean;
+  uploaded_by: AdminLibraryCreatedBy;
+  archived_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminLibraryEngagement {
+  total_downloads: number;
+  total_views: number;
+  top_interested_users: Array<{
+    id: string;
+    fullName: string;
+    avatar_url: string | null;
+    downloads?: number;
+    views?: number;
+    role?: string;
+  }>;
+}
+
+export interface AdminLibraryMaterialDetail extends AdminLibraryMaterial {
+  versions: AdminLibraryVersion[];
+  engagement: AdminLibraryEngagement;
 }
 
 export interface AdminLibraryMeta {

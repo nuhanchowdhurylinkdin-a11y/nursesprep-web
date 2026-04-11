@@ -1,6 +1,9 @@
 import { baseApi } from "../baseApi";
 import type { ApiResponse } from "@/types/response";
-import type { AdminLibraryResponse } from "@/types/admin/adminLibraryTypes";
+import type {
+  AdminLibraryMaterialDetail,
+  AdminLibraryResponse,
+} from "@/types/admin/adminLibraryTypes";
 
 const adminLibraryApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -56,6 +59,16 @@ const adminLibraryApi = baseApi.injectEndpoints({
       },
     }),
 
+    getAdminLibraryMaterialById: builder.query<
+      ApiResponse<AdminLibraryMaterialDetail>,
+      string
+    >({
+      query: (id) => ({
+        url: `/library/${id}`,
+        method: "GET",
+      }),
+    }),
+
     updateAdminLibraryMaterialStatus: builder.mutation<
       ApiResponse<unknown>,
       { id: string; is_active: boolean }
@@ -79,6 +92,7 @@ const adminLibraryApi = baseApi.injectEndpoints({
 
 export const {
   useGetAdminLibraryMaterialsQuery,
+  useGetAdminLibraryMaterialByIdQuery,
   useUpdateAdminLibraryMaterialStatusMutation,
   useUploadAdminLibraryMaterialMutation,
 } = adminLibraryApi;

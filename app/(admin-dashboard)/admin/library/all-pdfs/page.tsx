@@ -384,13 +384,13 @@ export default function AllPDFsPage() {
 											{item.total_views}
 										</td>
 										<td className="px-4 py-4 text-right">
-											<button
-												type="button"
+											<Link
+												href={`/admin/library/${item.id}`}
 												className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
 											>
 												<Edit className="h-3.5 w-3.5" />
 												Edit
-											</button>
+											</Link>
 										</td>
 									</tr>
 								))}

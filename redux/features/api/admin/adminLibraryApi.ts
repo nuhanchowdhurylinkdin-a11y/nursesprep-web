@@ -98,6 +98,16 @@ const adminLibraryApi = baseApi.injectEndpoints({
         body,
       }),
     }),
+
+    restoreAdminLibraryMaterialVersion: builder.mutation<
+      ApiResponse<unknown>,
+      { libraryId: string; versionId: string }
+    >({
+      query: ({ libraryId, versionId }) => ({
+        url: `/library/${libraryId}/versions/${versionId}/restore`,
+        method: "POST",
+      }),
+    }),
   }),
 });
 
@@ -107,4 +117,5 @@ export const {
   useUpdateAdminLibraryMaterialStatusMutation,
   useUploadAdminLibraryMaterialMutation,
   useReplaceAdminLibraryMaterialVersionMutation,
+  useRestoreAdminLibraryMaterialVersionMutation,
 } = adminLibraryApi;

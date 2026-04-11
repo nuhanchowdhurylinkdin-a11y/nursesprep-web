@@ -7,6 +7,7 @@ import { Ban, Download, Replace } from "lucide-react";
 import { Document, Page, pdfjs } from "react-pdf";
 import {
   useGetAdminLibraryMaterialByIdQuery,
+  useRestoreAdminLibraryMaterialVersionMutation,
   useUpdateAdminLibraryMaterialStatusMutation,
 } from "@/redux/features/api/admin/adminLibraryApi";
 
@@ -32,12 +33,14 @@ export default function AdminLibraryMaterialDetailPage() {
   const libraryId = params?.libraryId;
   const [totalPages, setTotalPages] = useState(0);
   const [pdfError, setPdfError] = useState<string | null>(null);
+  const [restoringVersionId, setRestoringVersionId] = useState<string | null>(null);
 
   const { data, isLoading, isError, refetch } = useGetAdminLibraryMaterialByIdQuery(libraryId || "", {
     skip: !libraryId,
     refetchOnMountOrArgChange: true,
   });
   const [updateMaterialStatus, { isLoading: isUpdatingStatus }] = useUpdateAdminLibraryMaterialStatusMutation();
+  const [restoreVersion] = useRestoreAdminLibraryMaterialVersionMutation();
 
   const material = data?.data;
   const previewSrc = useMemo(() => {
@@ -63,6 +66,22 @@ export default function AdminLibraryMaterialDetailPage() {
       refetch();
     } catch (error) {
       console.error("Could not update material status:", error);
+    }
+  };
+
+  const handleRestoreVersion = async (versionId: string) => {
+    if (!libraryId || !versionId || restoringVersionId) {
+      return;
+    }
+
+    try {
+      setRestoringVersionId(versionId);
+      await restoreVersion({ libraryId, versionId }).unwrap();
+      refetch();
+    } catch (error) {
+      console.error("Could not restore material version:", error);
+    } finally {
+      setRestoringVersionId(null);
     }
   };
 
@@ -253,9 +272,11 @@ export default function AdminLibraryMaterialDetailPage() {
                 {!version.is_active_version && (
                   <button
                     type="button"
+                    onClick={() => handleRestoreVersion(version.id)}
+                    disabled={Boolean(restoringVersionId)}
                     className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600"
                   >
-                    Restore
+                    {restoringVersionId === version.id ? "Restoring..." : "Restore"}
                   </button>
                 )}
               </div>

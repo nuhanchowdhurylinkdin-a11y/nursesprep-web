@@ -11,7 +11,7 @@ export function CheckToggle({
       onClick={onChange}
       role="switch"
       aria-checked={checked}
-      className={`relative w-10 h-6 rounded-full transition-colors shrink-0
+      className={`relative w-10 h-6 cursor-pointer rounded-full transition-colors shrink-0
         ${checked ? "bg-primary" : "bg-slate-200"}`}
     >
       <span

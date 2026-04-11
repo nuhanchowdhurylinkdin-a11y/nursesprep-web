@@ -9,7 +9,7 @@ interface DashboardLayoutProps {
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
-   <ProtectedRoute allowedUserType="user">
+   <ProtectedRoute allowedUserType="student">
       <div className="flex h-screen bg-slate-50 overflow-hidden">
       {/* Fixed Sidebar */}
       <DashboardSidebar />

@@ -1,72 +1,139 @@
 "use client";
 
-import { useState } from "react";
-import { RefreshCw, Globe, Server, Database, Webhook, Bold, Italic, Link2, Code, Eye } from "lucide-react";
+import { useState, useEffect } from "react";
+import { RefreshCw, Globe, Database, Webhook, ArrowRightLeft } from "lucide-react";
+import TextEditor from "@/components/editor/TextEditor";
 import SettingsLayout from "@/components/layout/SettingsLayout";
+import TabSwitcher from "@/components/ui/TabSwitcher";
+import { toast } from "react-hot-toast";
+import { 
+  useGetLegalContentQuery, 
+  useUpdateLegalContentMutation, 
+  useGetSystemHealthQuery 
+} from "@/redux/features/api/admin/adminLegalSettingsApi";
+import { LegalType } from "@/types/admin/adminLegalSettingsTypes";
 
-// ─── System health cards ──────────────────────────────────────────────────────
-const HEALTH_ITEMS = [
-  { icon: Globe, label: "Web Application", metric: "99.98%", metricSub: "Uptime", status: "Operational", statusColor: "text-emerald-600 bg-emerald-50 border-emerald-100", barColor: "bg-emerald-500", barW: "w-full" },
-  { icon: Server, label: "Core API Cluster", metric: "42ms", metricSub: "Latency", status: "Operational", statusColor: "text-emerald-600 bg-emerald-50 border-emerald-100", barColor: "bg-emerald-500", barW: "w-4/5" },
-  { icon: Database, label: "Main Database", metric: "12.4k", metricSub: "Req/s", status: "Connected", statusColor: "text-blue-600 bg-blue-50 border-blue-100", barColor: "bg-blue-500", barW: "w-3/4" },
-  { icon: Webhook, label: "Stripe Webhooks", metric: "Active", metricSub: "Live Sync", status: "Processing", statusColor: "text-amber-600 bg-amber-50 border-amber-100", barColor: "bg-amber-400", barW: "w-2/3" },
-];
+const TAB_TO_ID: Record<"Terms of Service" | "Privacy Policy", LegalType> = {
+  "Terms of Service": "terms-of-service",
+  "Privacy Policy": "privacy-policy",
+};
 
-// ─── Webhook console logs ─────────────────────────────────────────────────────
-const CONSOLE_LOGS = [
-  { time: "10:14:22", level: "INFO", levelColor: "text-blue-400", msg: "API Handshake Successful (cluster_01:region_us_east)" },
-  { time: "10:15:01", level: "INFO", levelColor: "text-blue-400", msg: "Database backup initiated - Daily Full Snapshot (ID: BK-20231024-X1)" },
-  { time: "10:15:45", level: "WARN", levelColor: "text-amber-400", msg: "Late response from Stripe API (Hook_ID: evt_J93js-92) - Retrying connection..." },
-  { time: "10:15:48", level: "SUCCE", levelColor: "text-emerald-400", msg: "Stripe Webhook received and processed successfully." },
-  { time: "10:18:12", level: "INFO", levelColor: "text-blue-400", msg: "User #88283 initiated 'NCLEX Mock Exam' (Node: Exam_Engine_B)" },
-  { time: "10:20:05", level: "INFO", levelColor: "text-blue-400", msg: "Platform state sync performed with Cloudflare Workers." },
-  { time: "10:22:30", level: "READY", levelColor: "text-emerald-300", msg: "System healthy. Monitoring 4 active endpoints." },
-  { time: "10:20:10", level: "USER", levelColor: "text-purple-400", msg: "Admin Dr. Susan Drew approved Legal Editor" },
-];
-
-const TERMS_OF_SERVICE = `# Terms of Service for NursePrep Pro
-
-## 1. Acceptance of Terms
-By accessing the NursePrep Pro Medical SaaS platform, you agree to be bound by these Terms of Service and all applicable laws and regulations.
-
-## 2. Professional Disclaimer
-The content provided on NursePrep Pro is for educational and study preparation purposes only. It does not constitute medical advice or certification to practice. Users must verify all clinical data with official medical textbooks and institutional protocols.
-
-## 3. Account Security
-You are responsible for maintaining the confidentiality of your account credentials. Any suspicious activity must be reported to support@nursepreppro.com immediately.
-
-## 4. Subscription and Payments
-Access to premium prep materials requires an active subscription. Payments are processed securely via Stripe. All fees are non-refundable once the study materials have been accessed.`;
-
-// ─── Page ─────────────────────────────────────────────────────────────────────
 export default function LegalPrivacyPage() {
   const [activeDoc, setActiveDoc] = useState<"Terms of Service" | "Privacy Policy">("Terms of Service");
-  const [content, setContent] = useState(TERMS_OF_SERVICE);
-  const [saved, setSaved] = useState(false);
+  const [content, setContent] = useState("");
+
+  const activeDocId = TAB_TO_ID[activeDoc];
+
+  // Queries
+  const { data: legalRes, isFetching: isFetchingLegal } = useGetLegalContentQuery(activeDocId);
+  const { data: healthRes, isFetching: isFetchingHealth, refetch: refetchHealth } = useGetSystemHealthQuery();
+  const [updateLegal, { isLoading: isUpdating }] = useUpdateLegalContentMutation();
+
+  const legalData = legalRes?.data;
+  const healthData = healthRes?.data;
+
+  // Sync content state
+  useEffect(() => {
+    if (legalData) {
+      setContent(legalData.content || "");
+    }
+  }, [legalData]);
+
+  const handleTabChange = (tab: "Terms of Service" | "Privacy Policy") => {
+    setActiveDoc(tab);
+    setContent(""); // clear briefly while fetching new tab
+  };
+
+  const handleSave = async () => {
+    try {
+      await updateLegal({ type: activeDocId, body: { content } }).unwrap();
+      toast.success(`${activeDoc} published successfully`);
+    } catch (err) {
+      toast.error(`Failed to publish ${activeDoc}`);
+    }
+  };
+
+  const handleRefreshHealth = async () => {
+    const res = await refetchHealth();
+    if (res.isSuccess) {
+      toast.success("System health updated");
+    } else {
+      toast.error("Failed to refresh system health");
+    }
+  };
+
+  // Build Health Items dynamically
+  const HEALTH_ITEMS = [
+    { 
+      icon: Globe, 
+      label: "Web Application", 
+      metric: healthData ? `${healthData.web_application.uptime}${healthData.web_application.uptime_unit === 'percent' ? '%' : ''}` : "...", 
+      metricSub: "Uptime", 
+      status: healthData?.web_application.status || "Checking", 
+      statusColor: healthData?.web_application.status === 'Operational' ? "text-emerald-600 bg-emerald-50 border-emerald-100" : "text-amber-600 bg-amber-50 border-amber-100", 
+      barColor: healthData?.web_application.status === 'Operational' ? "bg-emerald-500" : "bg-amber-400", 
+      barW: "w-full" 
+    },
+    { 
+      icon: Webhook, 
+      label: "Core API Cluster", 
+      metric: healthData ? `${healthData.core_api_cluster.latency}${healthData.core_api_cluster.latency_unit}` : "...", 
+      metricSub: "Latency", 
+      status: healthData?.core_api_cluster.status || "Checking", 
+      statusColor: healthData?.core_api_cluster.status === 'Operational' ? "text-emerald-600 bg-emerald-50 border-emerald-100" : "text-amber-600 bg-amber-50 border-amber-100", 
+      barColor: healthData?.core_api_cluster.status === 'Operational' ? "bg-emerald-500" : "bg-amber-400", 
+      barW: healthData?.core_api_cluster.latency && healthData.core_api_cluster.latency < 100 ? "w-4/5" : "w-1/2" 
+    },
+    { 
+      icon: Database, 
+      label: "Main Database", 
+      metric: healthData ? `${healthData.main_database.requests_per_sec}${healthData.main_database.requests_unit}` : "...", 
+      metricSub: "Req/s", 
+      status: healthData?.main_database.status || "Checking", 
+      statusColor: healthData?.main_database.status === 'Connected' ? "text-primary bg-blue-50 border-blue-100" : "text-amber-600 bg-amber-50 border-amber-100", 
+      barColor: healthData?.main_database.status === 'Connected' ? "bg-blue-500" : "bg-amber-400", 
+      barW: "w-3/4" 
+    },
+    { 
+      icon: ArrowRightLeft , 
+      label: "Stripe Webhooks", 
+      metric: healthData?.stripe_webhooks.sync_status || "...", 
+      metricSub: "Live Sync", 
+      status: healthData?.stripe_webhooks.processing_state || "Checking", 
+      statusColor: healthData?.stripe_webhooks.processing_state === 'Processing' ? "text-amber-600 bg-amber-50 border-amber-100" : "text-emerald-600 bg-emerald-50 border-emerald-100", 
+      barColor: healthData?.stripe_webhooks.processing_state === 'Processing' ? "bg-amber-400" : "bg-emerald-500", 
+      barW: "w-2/3" 
+    },
+  ];
 
   return (
     <SettingsLayout activeNav="Legal & Privacy">
       <div className="flex flex-col gap-5 w-full">
         {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-xs text-slate-400">
-          <span className="hover:text-blue-600 cursor-pointer transition-colors">Settings</span>
+          <span className="hover:text-primary cursor-pointer transition-colors">Settings</span>
           <span>›</span>
-          <span className="text-slate-600 font-semibold">Platform Status &amp; Legal</span>
+          <span className="text-slate-800 font-semibold text-sm">Platform Status &amp; Legal</span>
         </nav>
 
         {/* Header */}
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-2xl font-bold text-slate-800">Platform Status &amp; Legal</h1>
+            <h1 className="text-2xl md:text-3xl font-bold text-slate-800">Platform Status &amp; Legal</h1>
             <p className="text-sm text-slate-400 mt-0.5">Monitor real-time infrastructure health and manage legal compliance documents.</p>
           </div>
           <div className="flex items-center gap-3">
             <div className="text-right">
-              <p className="text-[10px] text-slate-400">Last sync:</p>
-              <p className="text-[11px] font-semibold text-slate-600">Oct 24, 2023 – 10:20:15 AM</p>
+              <p className="text-xs text-slate-400">Last sync:</p>
+              <p className="text-[11px] font-semibold text-slate-600">
+                 {isFetchingHealth ? "Syncing..." : "Just now"}
+              </p>
             </div>
-            <button className="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 px-3.5 py-2 rounded-xl hover:border-blue-300 transition-all shadow-sm">
-              <RefreshCw size={13} /> Refresh All
+            <button 
+              onClick={handleRefreshHealth}
+              disabled={isFetchingHealth}
+              className="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 px-3.5 py-2 rounded-xl hover:border-blue-300 transition-all shadow-sm disabled:opacity-50 cursor-pointer">
+              <RefreshCw size={13} className={isFetchingHealth ? "animate-spin" : ""} /> Refresh All
             </button>
           </div>
         </div>
@@ -74,21 +141,21 @@ export default function LegalPrivacyPage() {
         {/* Live System Health */}
         <section>
           <div className="flex items-center gap-2 mb-4">
-            <h2 className="text-sm font-bold text-slate-800">Live System Health</h2>
+            <h2 className="text-sm md:text-lg font-bold text-slate-800">Live System Health</h2>
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {HEALTH_ITEMS.map(({ icon: Icon, label, metric, metricSub, status, statusColor, barColor, barW }) => (
               <div key={label} className="bg-white border border-slate-100 rounded-2xl shadow-sm px-4 py-4">
                 <div className="flex items-center justify-between mb-2">
-                  <div className="w-8 h-8 rounded-xl bg-slate-50 flex items-center justify-center">
-                    <Icon size={16} className="text-slate-500" />
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+                    <Icon size={24} className="text-primary" />
                   </div>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusColor}`}>{status}</span>
+                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${statusColor}`}>{status}</span>
                 </div>
-                <p className="text-[10px] font-medium text-slate-400 mb-1">{label}</p>
+                <p className="text-xs font-medium text-slate-400 mb-1">{label}</p>
                 <p className="text-xl font-bold text-slate-800">{metric}</p>
-                <p className="text-[10px] text-slate-400 mb-2">{metricSub}</p>
+                <p className="text-xs text-slate-400 mb-2">{metricSub}</p>
                 <div className="w-full h-1 bg-slate-100 rounded-full overflow-hidden">
                   <div className={`h-full rounded-full ${barColor} ${barW}`} />
                 </div>
@@ -99,88 +166,61 @@ export default function LegalPrivacyPage() {
 
         {/* Legal Documents Editor */}
         <section>
-          <div className="bg-white border border-slate-100 rounded-2xl shadow-sm overflow-hidden">
-            {/* Editor toolbar */}
-            <div className="flex items-center justify-between px-5 py-3 border-b border-slate-100 flex-wrap gap-3">
-              <div className="flex items-center gap-3">
-                <h2 className="text-sm font-bold text-slate-800">Legal Documents Editor</h2>
-                {/* Tab switcher */}
-                <div className="flex items-center gap-0">
-                  {(["Terms of Service", "Privacy Policy"] as const).map((tab) => (
-                    <button
-                      key={tab}
-                      onClick={() => setActiveDoc(tab)}
-                      className={`px-3 py-1.5 text-xs font-semibold border-b-2 transition-all
-                        ${activeDoc === tab ? "border-blue-600 text-blue-600" : "border-transparent text-slate-500 hover:text-slate-700"}`}
-                    >
-                      {tab}
-                    </button>
-                  ))}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="relative bg-white border border-slate-100 rounded-2xl shadow-sm overflow-hidden flex flex-col min-h-[500px]">
+              {isFetchingLegal ? (
+                <div className="absolute inset-0 z-10 bg-white/50 backdrop-blur-sm flex items-center justify-center">
+                  <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                </div>
+              ) : null}
+              {/* Editor toolbar */}
+              <div className="flex items-center justify-between px-5 py-3 border-b border-slate-100 flex-wrap gap-3">
+                <div className="flex items-center gap-3">
+                  <h2 className="text-sm md:text-base font-bold text-slate-800">Editor</h2>
+                  {/* Tab switcher */}
+                  <TabSwitcher 
+                    tabs={["Terms of Service", "Privacy Policy"]} 
+                    activeTab={activeDoc} 
+                    onTabChange={handleTabChange} 
+                  />
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-[11px] text-slate-400">
+                    {legalData?.updated_at ? `Published: ${new Date(legalData.updated_at).toLocaleDateString()}` : "Draft ready"}
+                  </span>
+                  <button 
+                    onClick={() => setContent(legalData?.content || "")}
+                    className="text-xs cursor-pointer font-semibold text-slate-600 hover:text-slate-800 transition-colors">
+                    Revert
+                  </button>
+                  <button
+                    onClick={handleSave}
+                    disabled={isUpdating || isFetchingLegal}
+                    className={`text-xs font-semibold px-4 cursor-pointer py-1.5 rounded-xl transition-all shadow-sm disabled:opacity-50
+                      ${isUpdating ? "bg-emerald-600 text-white" : "bg-primary hover:bg-blue-700 text-white"}`}>
+                    {isUpdating ? "Publishing..." : "Publish Changes"}
+                  </button>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
-                <span className="text-[11px] text-slate-400">Draft saved 2 mins ago</span>
-                <button className="text-xs font-semibold text-slate-600 hover:text-slate-800 transition-colors">Cancel</button>
-                <button
-                  onClick={() => { setSaved(true); setTimeout(() => setSaved(false), 2500); }}
-                  className={`text-xs font-semibold px-4 py-1.5 rounded-xl transition-all shadow-sm
-                    ${saved ? "bg-emerald-600 text-white" : "bg-blue-600 hover:bg-blue-700 text-white"}`}>
-                  {saved ? "Published!" : "Publish Changes"}
-                </button>
+
+              {/* Document Editor */}
+              <div className="px-5 pb-5 flex-1">
+                <TextEditor 
+                  value={content} 
+                  onChange={setContent} 
+                  label={`${activeDoc} Document`} 
+                  rows={26} 
+                />
               </div>
             </div>
 
-            {/* Rich toolbar */}
-            <div className="flex items-center gap-2 px-5 py-2 border-b border-slate-50 bg-slate-50/50">
-              {[Bold, Italic, Link2, Code].map((Icon, i) => (
-                <button key={i} className="w-6 h-6 rounded flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-200 transition-all">
-                  <Icon size={12} />
-                </button>
-              ))}
-              <div className="w-px h-4 bg-slate-200 mx-1" />
-              <button className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-700 transition-colors">
-                <Eye size={12} /> Preview
-              </button>
-            </div>
-
-            {/* Document textarea */}
-            <textarea
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              rows={16}
-              className="w-full px-5 py-4 text-xs text-slate-700 leading-relaxed font-mono resize-none focus:outline-none"
-            />
-          </div>
-        </section>
-
-        {/* System Event Log Console */}
-        <section>
-          <div className="bg-slate-900 rounded-2xl shadow-lg overflow-hidden">
-            {/* Console header */}
-            <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800">
-              <div className="flex items-center gap-2">
-                <div className="flex gap-1.5">
-                  <div className="w-3 h-3 rounded-full bg-red-500" />
-                  <div className="w-3 h-3 rounded-full bg-amber-400" />
-                  <div className="w-3 h-3 rounded-full bg-emerald-500" />
-                </div>
-                <span className="text-[11px] font-bold text-slate-400 ml-2">Console :: System_Event_Logs</span>
+            {/* Preview Section */}
+            <div className="bg-white border border-slate-100 rounded-2xl shadow-sm overflow-hidden flex flex-col min-h-[500px]">
+              <div className="px-5 py-3 border-b border-slate-100">
+                <h2 className="text-sm md:text-base font-bold text-slate-800">Live Preview</h2>
               </div>
-              <div className="flex items-center gap-2">
-                <button className="text-slate-500 hover:text-slate-300 transition-colors"><RefreshCw size={12} /></button>
-                <button className="text-slate-500 hover:text-slate-300 transition-colors text-xs">⊡</button>
-              </div>
-            </div>
-
-            {/* Log entries */}
-            <div className="px-4 py-3 font-mono text-[11px] flex flex-col gap-1.5">
-              {CONSOLE_LOGS.map((log, i) => (
-                <div key={i} className="flex items-start gap-3 flex-wrap">
-                  <span className="text-slate-500 shrink-0">[{log.time}]</span>
-                  <span className={`font-bold shrink-0 ${log.levelColor}`}>{log.level}:</span>
-                  <span className="text-slate-300">{log.msg}</span>
-                </div>
-              ))}
+              <div className="px-5 py-4 overflow-y-auto h-[600px] text-sm text-slate-700 whitespace-pre-wrap leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-blue-600 [&_a]:underline" 
+                   dangerouslySetInnerHTML={{ __html: content }} />
             </div>
           </div>
         </section>

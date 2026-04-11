@@ -107,3 +107,29 @@ export interface AdminLibraryResponse {
   data: AdminLibraryMaterial[];
   meta: AdminLibraryMeta;
 }
+
+export interface AdminLibraryOverviewCards {
+  total_pdfs: number;
+  rn_materials: number;
+  lpn_materials: number;
+  total_views: number;
+  total_downloads: number;
+}
+
+export interface AdminLibraryOverviewCategory {
+  category_id: string;
+  category_name: string;
+  total: string | number;
+}
+
+export interface AdminLibraryOverviewTopic {
+  topic_id: string;
+  topic_name: string;
+  views: string | number;
+}
+
+export interface AdminLibraryOverviewData {
+  cards: AdminLibraryOverviewCards;
+  pdfs_per_category: AdminLibraryOverviewCategory[];
+  most_viewed_topics: AdminLibraryOverviewTopic[];
+}

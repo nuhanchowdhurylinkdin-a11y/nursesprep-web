@@ -9,51 +9,20 @@ import {
 	Search,
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useGetAdminLibraryMaterialsQuery } from "@/redux/features/api/admin/adminLibraryApi";
+import {
+	useGetAdminLibraryMaterialsQuery,
+	useGetAdminLibraryOverviewQuery,
+} from "@/redux/features/api/admin/adminLibraryApi";
 import type { AdminLibraryMaterial } from "@/types/admin/adminLibraryTypes";
-
-const stats = [
-	{
-		title: "Total PDFs",
-		value: "154",
-		subtitle: "+12 this month",
-		icon: FileText,
-	},
-	{
-		title: "LPN Materials",
-		value: "68",
-		subtitle: "44% of total library",
-		icon: GraduationCap,
-	},
-	{
-		title: "RN Materials",
-		value: "86",
-		subtitle: "56% of total library",
-		icon: BookOpen,
-	},
-	{
-		title: "Total Views",
-		value: "12.4k",
-		subtitle: "+8% from last week",
-		icon: Eye,
-	},
-] as const;
-
-const categoryDistribution = [
-	{ label: "Pharm", value: 48 },
-	{ label: "Pediatrics", value: 38 },
-	{ label: "Maternity", value: 72 },
-	{ label: "Surgical", value: 28 },
-	{ label: "Mental Health", value: 84 },
-	{ label: "Ethics", value: 58 },
-] as const;
-
-const mostViewedTopics = [
-	{ title: "Drug Calculation", views: "3,240 views", percent: 100 },
-	{ title: "Fluid & Electrolytes", views: "2,890 views", percent: 89 },
-	{ title: "Wound Care", views: "1,950", percent: 64 },
-	{ title: "IV Therapy", views: "1,420 views", percent: 49 },
-] as const;
+import {
+	Bar,
+	BarChart,
+	CartesianGrid,
+	ResponsiveContainer,
+	Tooltip,
+	XAxis,
+	YAxis,
+} from "recharts";
 
 
 
@@ -63,6 +32,15 @@ function getLevelTone(level: "RN" | "LPN") {
 	}
 
 	return "bg-indigo-100 text-indigo-700";
+}
+
+function getShortCategoryLabel(label: string) {
+	const words = label.trim().split(/\s+/);
+	if (words.length > 1) {
+		return words[0];
+	}
+
+	return label.length > 12 ? `${label.slice(0, 12)}...` : label;
 }
 
 export default function AdminLibraryPage() {
@@ -76,19 +54,83 @@ export default function AdminLibraryPage() {
 		limit,
 		search: searchTerm,
 	});
+	const { data: overviewData } = useGetAdminLibraryOverviewQuery();
 
 	const materials = materialsData?.data ?? [];
 	const meta = materialsData?.meta;
+	const overview = overviewData?.data;
+	const cards = overview?.cards;
+
+	const totalPdfs = cards?.total_pdfs ?? 0;
+	const rnMaterials = cards?.rn_materials ?? 0;
+	const lpnMaterials = cards?.lpn_materials ?? 0;
+	const totalViews = cards?.total_views ?? 0;
+
+	const formatCount = (value: number) => new Intl.NumberFormat("en-US").format(value);
+	const formatCompactCount = (value: number) =>
+		new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(value);
+
+	const stats = [
+		{
+			title: "Total PDFs",
+			value: formatCount(totalPdfs),
+			subtitle: `${formatCount(cards?.total_downloads ?? 0)} total downloads`,
+			icon: FileText,
+		},
+		{
+			title: "LPN Materials",
+			value: formatCount(lpnMaterials),
+			subtitle: totalPdfs ? `${Math.round((lpnMaterials / totalPdfs) * 100)}% of total library` : "0% of total library",
+			icon: GraduationCap,
+		},
+		{
+			title: "RN Materials",
+			value: formatCount(rnMaterials),
+			subtitle: totalPdfs ? `${Math.round((rnMaterials / totalPdfs) * 100)}% of total library` : "0% of total library",
+			icon: BookOpen,
+		},
+		{
+			title: "Total Views",
+			value: formatCompactCount(totalViews),
+			subtitle: `${formatCount(totalViews)} overall views`,
+			icon: Eye,
+		},
+	] as const;
+
+	const categoryDistribution = useMemo(() => {
+		const items = overview?.pdfs_per_category ?? [];
+		return items.map((item) => ({
+			id: item.category_id,
+			label: item.category_name,
+			shortLabel: getShortCategoryLabel(item.category_name),
+			total: Number(item.total) || 0,
+		}));
+	}, [overview?.pdfs_per_category]);
+
+	const mostViewedTopics = useMemo(() => {
+		const topics = overview?.most_viewed_topics ?? [];
+		const parsed = topics.map((item) => ({
+			title: item.topic_name,
+			viewCount: Number(item.views) || 0,
+		}));
+
+		const maxViews = Math.max(...parsed.map((item) => item.viewCount), 1);
+		return parsed.map((item) => ({
+			...item,
+			views: `${formatCount(item.viewCount)} views`,
+			percent: Math.max(6, Math.round((item.viewCount / maxViews) * 100)),
+		}));
+	}, [overview?.most_viewed_topics]);
 
 	const categoryOptions = useMemo(
 		() => [
 			{ value: "all", label: "All Categories" },
 			...categoryDistribution.map((category) => ({
-				value: category.label,
+				value: category.id,
 				label: category.label,
 			})),
 		],
-		[],
+		[categoryDistribution],
 	);
 
 	const filteredCategoryDistribution = useMemo(() => {
@@ -96,8 +138,8 @@ export default function AdminLibraryPage() {
 			return categoryDistribution;
 		}
 
-		return categoryDistribution.filter((category) => category.label === selectedCategory);
-	}, [selectedCategory]);
+		return categoryDistribution.filter((category) => category.id === selectedCategory);
+	}, [categoryDistribution, selectedCategory]);
 
 	const formatDate = (dateString: string) => {
 		const date = new Date(dateString);
@@ -173,13 +215,33 @@ export default function AdminLibraryPage() {
 						</select>
 					</div>
 
-					<div className="mt-8 flex h-[220px] items-end justify-between gap-4">
-						{filteredCategoryDistribution.map((item) => (
-							<div key={item.label} className="flex flex-1 flex-col items-center gap-3">
-								<div className="w-full rounded-xl bg-blue-50/90" style={{ height: `${item.value}%` }} />
-								<span className="text-xs font-medium text-slate-500">{item.label}</span>
-							</div>
-						))}
+					<div className="mt-6 h-[250px]">
+						{filteredCategoryDistribution.length === 0 ? (
+							<p className="pt-16 text-center text-sm text-slate-500">No category analytics found.</p>
+						) : (
+							<ResponsiveContainer width="100%" height="100%">
+								<BarChart
+									data={filteredCategoryDistribution}
+									margin={{ top: 8, right: 8, left: 8, bottom: 0 }}
+									barCategoryGap={18}
+								>
+									<CartesianGrid vertical={false} stroke="#e2e8f0" strokeDasharray="3 3" />
+									<XAxis
+										dataKey="shortLabel"
+										axisLine={false}
+										tickLine={false}
+										tick={{ fontSize: 12, fill: "#64748b", fontWeight: 600 }}
+									/>
+									<YAxis hide allowDecimals={false} />
+									<Tooltip
+										cursor={{ fill: "rgba(148, 163, 184, 0.12)" }}
+										formatter={(value) => [`${value} PDFs`, "Count"]}
+										labelFormatter={(_, payload) => payload?.[0]?.payload?.label || "Category"}
+									/>
+									<Bar dataKey="total" fill="#d8e3f6" radius={[10, 10, 0, 0]} maxBarSize={64} />
+								</BarChart>
+							</ResponsiveContainer>
+						)}
 					</div>
 				</article>
 
@@ -190,15 +252,15 @@ export default function AdminLibraryPage() {
 							<p className="text-sm text-slate-500">Total reach by topic area</p>
 						</div>
 
-						<button
-							type="button"
-							className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600"
-						>
-							This Month
-						</button>
+						<span className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600">
+							Live Data
+						</span>
 					</div>
 
 					<div className="space-y-4">
+						{mostViewedTopics.length === 0 && (
+							<p className="text-sm text-slate-500">No topic view analytics found.</p>
+						)}
 						{mostViewedTopics.map((topic) => (
 							<div key={topic.title}>
 								<div className="mb-1.5 flex items-center justify-between gap-3 text-sm">

@@ -1,6 +1,7 @@
 import { baseApi } from "../baseApi";
 import type { ApiResponse } from "@/types/response";
 import type {
+  AdminLibraryOverviewData,
   AdminLibraryMaterialDetail,
   AdminLibraryResponse,
 } from "@/types/admin/adminLibraryTypes";
@@ -59,6 +60,13 @@ const adminLibraryApi = baseApi.injectEndpoints({
       },
     }),
 
+    getAdminLibraryOverview: builder.query<ApiResponse<AdminLibraryOverviewData>, void>({
+      query: () => ({
+        url: "/library/analytics/overview",
+        method: "GET",
+      }),
+    }),
+
     getAdminLibraryMaterialById: builder.query<
       ApiResponse<AdminLibraryMaterialDetail>,
       string
@@ -113,6 +121,7 @@ const adminLibraryApi = baseApi.injectEndpoints({
 
 export const {
   useGetAdminLibraryMaterialsQuery,
+  useGetAdminLibraryOverviewQuery,
   useGetAdminLibraryMaterialByIdQuery,
   useUpdateAdminLibraryMaterialStatusMutation,
   useUploadAdminLibraryMaterialMutation,

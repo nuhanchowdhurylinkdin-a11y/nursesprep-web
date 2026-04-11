@@ -66,10 +66,19 @@ const adminLibraryApi = baseApi.injectEndpoints({
         body: { is_active: Boolean(is_active) },
       }),
     }),
+
+    uploadAdminLibraryMaterial: builder.mutation<ApiResponse<unknown>, FormData>({
+      query: (body) => ({
+        url: "/library/upload",
+        method: "POST",
+        body,
+      }),
+    }),
   }),
 });
 
 export const {
   useGetAdminLibraryMaterialsQuery,
   useUpdateAdminLibraryMaterialStatusMutation,
+  useUploadAdminLibraryMaterialMutation,
 } = adminLibraryApi;

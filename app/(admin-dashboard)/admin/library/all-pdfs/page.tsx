@@ -9,7 +9,10 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useGetCategoriesTopicsQuery } from "@/redux/features/api/admin/adminQuestionsApi";
-import { useGetAdminLibraryMaterialsQuery } from "@/redux/features/api/admin/adminLibraryApi";
+import {
+	useGetAdminLibraryMaterialsQuery,
+	useUpdateAdminLibraryMaterialStatusMutation,
+} from "@/redux/features/api/admin/adminLibraryApi";
 import type { AdminLibraryMaterial } from "@/types/admin/adminLibraryTypes";
 
 function getLevelTone(level: "RN" | "LPN") {
@@ -36,6 +39,7 @@ const statusOptions = [
 export default function AllPDFsPage() {
 	const [currentPage, setCurrentPage] = useState(1);
 	const [searchTerm, setSearchTerm] = useState("");
+	const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
 	const [filters, setFilters] = useState<FilterState>({
 		license: "all",
 		category: "all",
@@ -68,9 +72,15 @@ export default function AllPDFsPage() {
 		[currentPage, limit, searchTerm, filters.license, filters.category, filters.topic, selectedStatus],
 	);
 
-	const { data: materialsData, isLoading, isError } = useGetAdminLibraryMaterialsQuery(queryParams, {
+	const {
+		data: materialsData,
+		isLoading,
+		isError,
+		refetch,
+	} = useGetAdminLibraryMaterialsQuery(queryParams, {
 		refetchOnMountOrArgChange: true,
 	});
+    const [updateMaterialStatus] = useUpdateAdminLibraryMaterialStatusMutation();
 
 	const materials = materialsData?.data ?? [];
 	const meta = materialsData?.meta;
@@ -124,6 +134,24 @@ export default function AllPDFsPage() {
 		});
 		setSearchTerm("");
 		setCurrentPage(1);
+	};
+
+	const handleToggleStatus = async (item: AdminLibraryMaterial) => {
+		if (updatingStatusId) {
+			return;
+		}
+
+		const currentIsActive =
+			item.status === true || String(item.status).toLowerCase() === "true";
+		const nextIsActive = !currentIsActive;
+
+		try {
+			setUpdatingStatusId(item.id);
+			await updateMaterialStatus({ id: item.id, is_active: nextIsActive }).unwrap();
+			await refetch();
+		} finally {
+			setUpdatingStatusId(null);
+		}
 	};
 
 	const formatDate = (dateString: string) => {
@@ -329,13 +357,21 @@ export default function AllPDFsPage() {
 										</td>
 										<td className="px-4 py-4 text-sm">
 											<div className="flex items-center gap-2">
-												<input
-													type="checkbox"
-													checked={item.status}
-													readOnly
-													className="h-4 w-4 rounded"
-												/>
-												<span className="text-xs text-slate-500">
+												<button
+													type="button"
+													onClick={() => handleToggleStatus(item)}
+													disabled={updatingStatusId === item.id}
+													className={`relative h-8 w-14 flex-shrink-0 rounded-full border border-transparent transition-all duration-200 ${
+														item.status ? "bg-blue-600" : "bg-slate-300"
+													} shadow-[inset_0_1px_2px_rgba(15,23,42,0.12)] disabled:cursor-not-allowed disabled:opacity-60`}
+												>
+													<span
+														className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow-[0_2px_6px_rgba(15,23,42,0.22)] transition-transform duration-200 ${
+															item.status ? "translate-x-6" : "translate-x-1"
+														}`}
+													/>
+												</button>
+												<span className="text-xs font-medium text-slate-500">
 													{item.status ? "Active" : "Inactive"}
 												</span>
 											</div>

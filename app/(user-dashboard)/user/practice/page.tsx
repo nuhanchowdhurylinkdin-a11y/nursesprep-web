@@ -18,6 +18,10 @@ const topicIcons = [Heart, Beaker, Pill, ShieldPlus];
 export default function UserPracticePage() {
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
   const [selectedTopicId, setSelectedTopicId] = useState("");
+  const [isRandomized, setIsRandomized] = useState(true);
+  const [selectedDifficulty, setSelectedDifficulty] = useState("Beginner");
+  const [selectedQuestionCount, setSelectedQuestionCount] = useState("10");
+  const [customQuestionCount, setCustomQuestionCount] = useState("");
 
   const { data: categoriesTopicsData, isLoading: isFiltersLoading } = useGetCategoriesTopicsQuery();
 
@@ -105,11 +109,21 @@ export default function UserPracticePage() {
               <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-blue-700">Quick Start</h2>
               <button
                 type="button"
+                onClick={() => setIsRandomized((current) => !current)}
                 className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500"
+                aria-pressed={isRandomized}
               >
                 Randomize
-                <span className="relative h-5 w-10 rounded-full bg-blue-600">
-                  <span className="absolute right-0.5 top-0.5 h-4 w-4 rounded-full bg-white" />
+                <span
+                  className={`relative h-5 w-10 rounded-full transition-colors ${
+                    isRandomized ? "bg-blue-600" : "bg-slate-300"
+                  }`}
+                >
+                  <span
+                    className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${
+                      isRandomized ? "right-0.5" : "left-0.5"
+                    }`}
+                  />
                 </span>
               </button>
             </div>
@@ -118,9 +132,25 @@ export default function UserPracticePage() {
               <article className="rounded-2xl border border-slate-200 p-4">
                 <p className="text-xs font-semibold text-slate-500">Difficulty Level</p>
                 <div className="mt-3 grid grid-cols-3 gap-2 text-xs font-semibold">
-                  <button type="button" className="rounded-lg bg-blue-100 px-3 py-2 text-blue-700">Beginner</button>
-                  <button type="button" className="rounded-lg bg-slate-100 px-3 py-2 text-slate-600">Intermediate</button>
-                  <button type="button" className="rounded-lg bg-slate-100 px-3 py-2 text-slate-600">Advanced</button>
+                  {(["Beginner", "Intermediate", "Advanced"] as const).map((level) => {
+                    const isSelected = selectedDifficulty === level;
+
+                    return (
+                      <button
+                        key={level}
+                        type="button"
+                        onClick={() => setSelectedDifficulty(level)}
+                        aria-pressed={isSelected}
+                        className={`rounded-lg px-3 py-2 transition-colors ${
+                          isSelected
+                            ? "bg-blue-100 text-blue-700"
+                            : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                        }`}
+                      >
+                        {level}
+                      </button>
+                    );
+                  })}
                 </div>
               </article>
 
@@ -183,7 +213,10 @@ export default function UserPracticePage() {
             <div className="border-t border-slate-200 px-4 py-3">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Topics</p>
-                
+                <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600">
+                  <Filter className="h-3 w-3" />
+                  Filter
+                </button>
               </div>
 
               <div className="space-y-3">
@@ -230,17 +263,41 @@ export default function UserPracticePage() {
           <div className="mt-5">
             <p className="text-sm font-semibold text-slate-700">Number of Questions</p>
             <div className="mt-3 grid grid-cols-4 gap-2 text-xs font-semibold">
-              <button type="button" className="rounded-lg bg-blue-600 py-2 text-white">10</button>
-              <button type="button" className="rounded-lg bg-slate-100 py-2 text-slate-600">25</button>
-              <button type="button" className="rounded-lg bg-slate-100 py-2 text-slate-600">50</button>
-              <button type="button" className="rounded-lg bg-slate-100 py-2 text-slate-600">Custom</button>
+              {(["10", "25", "50", "custom"] as const).map((option) => {
+                const isSelected = selectedQuestionCount === option;
+                const label = option === "custom" ? "Custom" : option;
+
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setSelectedQuestionCount(option)}
+                    aria-pressed={isSelected}
+                    className={`rounded-lg py-2 transition-colors ${
+                      isSelected
+                        ? "bg-blue-600 text-white"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
             </div>
-            <p className="mt-2 text-xs text-slate-400">Custom Amount</p>
-            <input
-              type="number"
-              placeholder="Enter number (max 100)"
-              className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none"
-            />
+            {selectedQuestionCount === "custom" && (
+              <>
+                <p className="mt-2 text-xs text-slate-400">Custom Amount</p>
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={customQuestionCount}
+                  onChange={(event) => setCustomQuestionCount(event.target.value)}
+                  placeholder="Enter number (max 100)"
+                  className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none"
+                />
+              </>
+            )}
           </div>
 
           <div className="mt-5">

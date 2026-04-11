@@ -2,37 +2,36 @@
 
 import Link from "next/link";
 import {
-	BookOpen,
-	CheckCircle2,
 	CloudUpload,
 	FileBadge,
 	FileText,
 	Info,
-	Sparkles,
-	Upload,
 } from "lucide-react";
-
-const licenseOptions = [
-	"RN - Registered Nurse",
-	"LPN - Licensed Practical Nurse",
-] as const;
-
-const categoryOptions = [
-	"Health Promotion and Maintenance",
-	"Physiological Integrity",
-	"Safety and Infection Control",
-	"Psychosocial Integrity",
-] as const;
-
-const topicOptions = [
-	"Nutrition",
-	"Fluid and Electrolytes",
-	"Cardiovascular",
-	"Respiratory",
-	"Infection Control",
-] as const;
+import { useMemo, useState } from "react";
+import { useGetCategoriesTopicsQuery } from "@/redux/features/api/admin/adminQuestionsApi";
 
 export default function UploadNewPDFPage() {
+	const [licenseId, setLicenseId] = useState("");
+	const [categoryId, setCategoryId] = useState("");
+	const [topicId, setTopicId] = useState("");
+
+	const { data: categoriesTopicsData, isLoading: isMetaLoading } = useGetCategoriesTopicsQuery();
+
+	const licenseOptions = useMemo(
+		() => categoriesTopicsData?.data.licenses ?? [],
+		[categoriesTopicsData?.data.licenses],
+	);
+
+	const categoryOptions = useMemo(
+		() => categoriesTopicsData?.data.categories ?? [],
+		[categoriesTopicsData?.data.categories],
+	);
+
+	const topicOptions = useMemo(
+		() => categoriesTopicsData?.data.topics ?? [],
+		[categoriesTopicsData?.data.topics],
+	);
+
 	return (
 		<div className="space-y-6 pb-8">
 			<section className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm">
@@ -67,10 +66,16 @@ export default function UploadNewPDFPage() {
 							<label className="mb-2 block text-sm font-medium text-slate-700">
 								Select License (LPN/RN)
 							</label>
-							<select className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500">
+							<select
+								value={licenseId}
+								onChange={(event) => setLicenseId(event.target.value)}
+								disabled={isMetaLoading}
+								className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100"
+							>
+								<option value="">Choose a license</option>
 								{licenseOptions.map((option) => (
-									<option key={option} value={option}>
-										{option}
+									<option key={option.id} value={option.id}>
+										{option.license_name}
 									</option>
 								))}
 							</select>
@@ -80,11 +85,16 @@ export default function UploadNewPDFPage() {
 							<label className="mb-2 block text-sm font-medium text-slate-700">
 								Select Category
 							</label>
-							<select className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500">
-								<option>Choose a category</option>
+							<select
+								value={categoryId}
+								onChange={(event) => setCategoryId(event.target.value)}
+								disabled={isMetaLoading}
+								className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100"
+							>
+								<option value="">Choose a category</option>
 								{categoryOptions.map((option) => (
-									<option key={option} value={option}>
-										{option}
+									<option key={option.id} value={option.id}>
+										{option.category_name}
 									</option>
 								))}
 							</select>
@@ -92,11 +102,16 @@ export default function UploadNewPDFPage() {
 
 						<div>
 							<label className="mb-2 block text-sm font-medium text-slate-700">Select Topic</label>
-							<select className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500">
-								<option>Choose a topic</option>
+							<select
+								value={topicId}
+								onChange={(event) => setTopicId(event.target.value)}
+								disabled={isMetaLoading}
+								className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100"
+							>
+								<option value="">Choose a topic</option>
 								{topicOptions.map((option) => (
-									<option key={option} value={option}>
-										{option}
+									<option key={option.id} value={option.id}>
+										{option.topic_name}
 									</option>
 								))}
 							</select>

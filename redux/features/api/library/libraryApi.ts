@@ -2,6 +2,7 @@ import type {
   LibraryCategoryMaterialsResponse,
   LibraryHomeResponse,
   LibraryMaterialDetailResponse,
+  LibrarySearchResponse,
   LibrarySavedMaterialsListResponse,
 } from "@/types/library";
 import { baseApi } from "../baseApi";
@@ -11,6 +12,13 @@ export const libraryApi = baseApi.injectEndpoints({
     getUserLibraryHome: builder.query<LibraryHomeResponse, void>({
       query: () => ({
         url: "/library/user/home",
+        method: "GET",
+      }),
+    }),
+
+    searchUserLibrary: builder.query<LibrarySearchResponse, string>({
+      query: (query) => ({
+        url: `/library/user/search?query=${encodeURIComponent(query)}`,
         method: "GET",
       }),
     }),
@@ -64,6 +72,7 @@ export const libraryApi = baseApi.injectEndpoints({
 
 export const {
   useGetUserLibraryHomeQuery,
+  useSearchUserLibraryQuery,
   useGetUserLibraryCategoryMaterialsQuery,
   useGetUserLibrarySavedMaterialsQuery,
   useGetUserLibraryMaterialByIdQuery,

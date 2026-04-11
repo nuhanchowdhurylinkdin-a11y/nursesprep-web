@@ -1,6 +1,13 @@
-export function CheckToggle({ checked, onChange }: { checked: boolean; onChange: () => void }) {
+export function CheckToggle({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: () => void;
+}) {
   return (
     <button
+      type="button"
       onClick={onChange}
       role="switch"
       aria-checked={checked}

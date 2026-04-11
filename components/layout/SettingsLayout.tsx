@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Settings2, Mail, Scale } from "lucide-react";
+import { Settings2, Mail, Scale, Settings } from "lucide-react";
 
 const NAV = [
-  { label: "App Settings", href: "/admin/settings", icon: Settings2 },
+  { label: "App Settings", href: "/admin/settings", icon: Settings },
   { label: "Email Templates", href: "/admin/settings/email-templates", icon: Mail },
   { label: "Legal & Privacy", href: "/admin/settings/legal", icon: Scale },
 ];
@@ -29,12 +29,18 @@ export default function SettingsLayout({
               <Link
                 key={href}
                 href={href}
-                className={`flex items-center gap-2.5 px-4 md:px-3 py-2.5 rounded-xl text-sm md:text-xs font-semibold transition-all whitespace-nowrap
+                className={`flex items-center gap-2.5 px-4 md:px-3 py-2.5 rounded-xl text-sm md:text-sm transition-all whitespace-nowrap
                   ${active
-                    ? "bg-blue-600 text-white shadow-sm"
+                    ? "bg-[#0F49BD1A] text-primary font-bold"
                     : "text-slate-500 bg-slate-50 md:bg-transparent hover:bg-slate-100 hover:text-slate-700"}`}
               >
-                <Icon size={16} className={`md:w-3.5 md:h-3.5 ${active ? "text-white" : "text-slate-400"}`} />
+             <Icon
+                 className={`md:w-6 md:h-6 ${
+                    active
+                    ? "text-primary  stroke-primary"
+                    : "text-slate-400"
+                }`}
+                />
                 {label}
               </Link>
             );

@@ -300,8 +300,10 @@ export default function AllPDFsPage() {
 												<span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
 													<FileText className="h-4 w-4" />
 												</span>
-												<div className="min-w-0">
-													<p className="truncate">{item.current_version.file_name}</p>
+												<div className="min-w-0 max-w-[260px]">
+													<p className="truncate" title={item.current_version.file_name}>
+														{item.current_version.file_name}
+													</p>
 													<p className="truncate text-xs text-slate-500">{item.title}</p>
 												</div>
 											</div>

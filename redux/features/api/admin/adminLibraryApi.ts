@@ -87,6 +87,17 @@ const adminLibraryApi = baseApi.injectEndpoints({
         body,
       }),
     }),
+
+    replaceAdminLibraryMaterialVersion: builder.mutation<
+      ApiResponse<unknown>,
+      { id: string; body: FormData }
+    >({
+      query: ({ id, body }) => ({
+        url: `/library/${id}/replace`,
+        method: "POST",
+        body,
+      }),
+    }),
   }),
 });
 
@@ -95,4 +106,5 @@ export const {
   useGetAdminLibraryMaterialByIdQuery,
   useUpdateAdminLibraryMaterialStatusMutation,
   useUploadAdminLibraryMaterialMutation,
+  useReplaceAdminLibraryMaterialVersionMutation,
 } = adminLibraryApi;

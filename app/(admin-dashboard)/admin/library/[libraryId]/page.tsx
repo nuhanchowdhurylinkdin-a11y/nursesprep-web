@@ -111,13 +111,13 @@ export default function AdminLibraryMaterialDetailPage() {
             <Ban className="h-4 w-4" />
             {isUpdatingStatus ? "Updating..." : isActive ? "Disable Material" : "Enable Material"}
           </button>
-          <button
-            type="button"
+          <Link
+            href={`/admin/library/${libraryId}/replace`}
             className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
           >
             <Replace className="h-4 w-4" />
             Replace with New Version
-          </button>
+          </Link>
         </div>
       </section>
 

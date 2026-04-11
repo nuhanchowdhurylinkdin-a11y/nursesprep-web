@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import {
 	Edit,
 	FileText,
@@ -180,13 +181,13 @@ export default function AllPDFsPage() {
 					</p>
 				</div>
 
-				<button
-					type="button"
-					className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
-				>
-					<Upload className="h-4 w-4" />
-					Upload New PDF
-				</button>
+					<Link
+						href="/admin/library/upload-new-pdf"
+						className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+					>
+						<Upload className="h-4 w-4" />
+						Upload New PDF
+					</Link>
 			</section>
 
 			<section className="rounded-2xl border border-slate-200 bg-white p-4 md:p-5">

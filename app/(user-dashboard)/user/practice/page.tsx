@@ -34,6 +34,7 @@ export default function UserPracticePage() {
   const [submitAnswer, { isLoading: isSubmittingAnswer }] = useSubmitAnswerMutation();
   const [submitSession, { isLoading: isSubmittingSession }] = useSubmitSessionMutation();
   const [sessionResults, setSessionResults] = useState<SubmitSessionResponse | null>(null);
+  const [visibleReviewCount, setVisibleReviewCount] = useState(2);
 
   const { data: categoriesTopicsData } = useGetCategoriesTopicsQuery();
 
@@ -193,6 +194,7 @@ export default function UserPracticePage() {
       }).unwrap();
 
       setSessionResults(response.data);
+      setVisibleReviewCount(2);
       setPracticeSession(null);
       toast.success("Session submitted successfully!");
     } catch (error: any) {
@@ -366,6 +368,7 @@ export default function UserPracticePage() {
                   setCurrentQuestionIndex(0);
                   setSelectedAnswers({});
                   setSubmittedQuestions(new Set());
+                  setVisibleReviewCount(2);
                 }}
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
               >
@@ -474,7 +477,7 @@ export default function UserPracticePage() {
             </div>
 
             <div className="space-y-4">
-              {sessionResults.questions.map((question) => {
+              {sessionResults.questions.slice(0, visibleReviewCount).map((question) => {
                 const correctAnswerKeys = question.correct_answers ?? [];
 
                 return (
@@ -492,10 +495,7 @@ export default function UserPracticePage() {
                         </p>
                       </div>
 
-                      <div className="shrink-0 text-right text-xs text-slate-400">
-                        <p>Time spent:</p>
-                        <p>--:--</p>
-                      </div>
+                      
                     </div>
 
                     <div className="grid gap-3 md:grid-cols-2">
@@ -534,13 +534,16 @@ export default function UserPracticePage() {
               })}
             </div>
 
-            <button
-              type="button"
-              className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-blue-600 hover:bg-blue-50"
-            >
-              Load More Questions
-              <ChevronRight className="h-4 w-4" />
-            </button>
+            {visibleReviewCount < sessionResults.questions.length ? (
+              <button
+                type="button"
+                onClick={() => setVisibleReviewCount((prev) => prev + 2)}
+                className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-blue-600 hover:bg-blue-50"
+              >
+                Load More Questions
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            ) : null}
           </div>
         </div>
       </div>

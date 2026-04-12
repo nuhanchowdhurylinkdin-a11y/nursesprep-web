@@ -2,9 +2,11 @@
 
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { Beaker, ChevronLeft, Heart, Pill, ShieldPlus, Stethoscope } from "lucide-react";
 import Link from "next/link";
 import { useGetExamsQuery } from "@/redux/features/api/admin/adminExamApi";
+
+const examIcons = [Heart, Beaker, Pill, ShieldPlus, Stethoscope];
 
 export default function PracticeExamListPage() {
   const searchParams = useSearchParams();
@@ -35,7 +37,7 @@ export default function PracticeExamListPage() {
   return (
     <div className="min-h-screen bg-slate-50 px-2 py-5">
       <div className="mx-auto w-full max-w-5xl">
-        <div className="mb-5 flex items-center justify-between">
+        <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
               href="/user/practice"
@@ -45,13 +47,13 @@ export default function PracticeExamListPage() {
               Back
             </Link>
             <div>
-              <h1 className="text-xl font-bold text-slate-900">Available Exams</h1>
-              <p className="mt-0.5 text-sm text-slate-500">Showing exams for your selected category & topic.</p>
+              <h1 className="text-2xl font-bold text-slate-900">Available Exams</h1>
+              <p className="mt-1 text-sm text-slate-500">Choose an exam to start your quiz.</p>
             </div>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 md:p-6">
+        <div className="rounded-3xl border border-slate-200 bg-white p-4 md:p-6">
           {!shouldFetch ? (
             <p className="text-sm text-slate-600">Missing required filters. Please go back and select category and topic.</p>
           ) : isLoading ? (
@@ -61,25 +63,50 @@ export default function PracticeExamListPage() {
           ) : exams.length === 0 ? (
             <p className="text-sm text-slate-600">No exams found for these filters.</p>
           ) : (
-            <div className="space-y-3">
-              {exams.map((exam) => (
-                <div
-                  key={exam.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-4"
-                >
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="min-w-0">
-                      <p className="truncate text-base font-bold text-slate-900">{exam.title}</p>
-                      <p className="mt-1 text-sm text-slate-600">{exam.description}</p>
+            <div className="space-y-4">
+              {exams.map((exam, index) => {
+                const Icon = examIcons[index % examIcons.length];
+                const isHighYield =
+                  (exam.title || "").toLowerCase().includes("high yield") ||
+                  (exam.description || "").toLowerCase().includes("high yield");
+
+                return (
+                  <div
+                    key={exam.id}
+                    className="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="flex min-w-0 items-center gap-4">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-blue-700">
+                        <Icon className="h-6 w-6" />
+                      </div>
+
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="truncate text-base font-bold text-slate-900 sm:text-lg">{exam.title}</p>
+                          {isHighYield ? (
+                            <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700">
+                              High Yield
+                            </span>
+                          ) : null}
+                        </div>
+
+                        <p className="mt-1 text-sm font-semibold text-slate-500">
+                          {exam.total_questions} Questions • {exam.time_limit} min
+                        </p>
+                      </div>
                     </div>
-                    <div className="flex shrink-0 flex-wrap gap-2 text-xs font-semibold">
-                      <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">{exam.total_questions} Questions</span>
-                      <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">{exam.time_limit} min</span>
-                      <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">Pass {exam.passing_score}%</span>
+
+                    <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-end">
+                      <button
+                        type="button"
+                        className="inline-flex h-11 items-center justify-center rounded-2xl bg-blue-600 px-6 text-sm font-semibold text-white hover:bg-blue-700"
+                      >
+                        Start Quiz
+                      </button>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

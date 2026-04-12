@@ -2,6 +2,8 @@ import { ApiResponse } from "@/types/response";
 import {
   PracticeSessionCreatePayload,
   PracticeSessionResponseData,
+  SubmitAnswerPayload,
+  SubmitAnswerResponse,
 } from "@/types/practiceSession";
 import { baseApi } from "../baseApi";
 
@@ -17,7 +19,19 @@ export const practiceSessionApi = baseApi.injectEndpoints({
         body,
       }),
     }),
+
+    submitAnswer: builder.mutation<
+      ApiResponse<SubmitAnswerResponse>,
+      { sessionId: string; questionId: string; payload: SubmitAnswerPayload }
+    >({
+      query: ({ sessionId, questionId, payload }) => ({
+        url: `/practice/sessions/${sessionId}/questions/${questionId}`,
+        method: "PATCH",
+        body: payload,
+      }),
+    }),
   }),
 });
 
-export const { useCreatePracticeSessionMutation } = practiceSessionApi;
+export const { useCreatePracticeSessionMutation, useSubmitAnswerMutation } =
+  practiceSessionApi;

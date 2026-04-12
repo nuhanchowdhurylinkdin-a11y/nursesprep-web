@@ -56,3 +56,14 @@ export interface PracticeSessionResponseData {
   score_percentage: number;
   questions: PracticeSessionQuestion[];
 }
+
+export interface SubmitAnswerPayload {
+  selected_answers: string[];
+}
+
+export interface SubmitAnswerResponse {
+  session_question_id: string;
+  is_correct: boolean;
+  selected_answers: string[];
+  correct_answers?: string[];
+}

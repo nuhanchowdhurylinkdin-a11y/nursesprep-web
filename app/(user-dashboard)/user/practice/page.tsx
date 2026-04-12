@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useGetCategoriesTopicsQuery } from "@/redux/features/api/admin/adminQuestionsApi";
-import { useCreatePracticeSessionMutation } from "@/redux/features/api/user/practiceSessionApi";
+import { useCreatePracticeSessionMutation, useSubmitAnswerMutation } from "@/redux/features/api/user/practiceSessionApi";
 import { PracticeSessionResponseData } from "@/types/practiceSession";
 
 const categoryIcons = [Pill, Stethoscope, Heart, ShieldPlus];
@@ -28,8 +28,10 @@ export default function UserPracticePage() {
   const [selectedMode, setSelectedMode] = useState("tutor");
   const [practiceSession, setPracticeSession] = useState<PracticeSessionResponseData | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string[]>>({});
+  const [submittedQuestions, setSubmittedQuestions] = useState<Set<string>>(new Set());
   const [createPracticeSession, { isLoading: isCreatingSession }] = useCreatePracticeSessionMutation();
+  const [submitAnswer, { isLoading: isSubmittingAnswer }] = useSubmitAnswerMutation();
 
   const { data: categoriesTopicsData } = useGetCategoriesTopicsQuery();
 
@@ -54,24 +56,38 @@ export default function UserPracticePage() {
   const progressPercentage = practiceSession && practiceSession.total_questions > 0
     ? ((currentQuestionIndex + 1) / practiceSession.total_questions) * 100
     : 0;
-  const selectedAnswerKey = currentQuestion
-    ? selectedAnswers[currentQuestion.session_question_id]
-    : "";
+  const selectedAnswerKeys = currentQuestion
+    ? selectedAnswers[currentQuestion.session_question_id] || []
+    : [];
+  const isCurrentQuestionSubmitted = currentQuestion
+    ? submittedQuestions.has(currentQuestion.session_question_id)
+    : false;
+  const shouldShowRationale = currentQuestion && (
+    practiceSession?.mode === "practice" ||
+    isCurrentQuestionSubmitted
+  );
 
   const selectedRationale = useMemo(() => {
-    if (!currentQuestion || !selectedAnswerKey) {
+    if (!currentQuestion || selectedAnswerKeys.length === 0) {
       return "";
     }
 
-    const rationalesByKey: Record<string, string> = {
-      A: currentQuestion.rationales.option_a,
-      B: currentQuestion.rationales.option_b,
-      C: currentQuestion.rationales.option_c,
-      D: currentQuestion.rationales.option_d,
-    };
+    const rationales: string[] = [];
+    selectedAnswerKeys.forEach((key) => {
+      const rationalesByKey: Record<string, string> = {
+        A: currentQuestion.rationales.option_a,
+        B: currentQuestion.rationales.option_b,
+        C: currentQuestion.rationales.option_c,
+        D: currentQuestion.rationales.option_d,
+      };
+      const rationale = rationalesByKey[key.toUpperCase()];
+      if (rationale) {
+        rationales.push(rationale);
+      }
+    });
 
-    return rationalesByKey[selectedAnswerKey.toUpperCase()] || "";
-  }, [currentQuestion, selectedAnswerKey]);
+    return rationales.join("\n\n");
+  }, [currentQuestion, selectedAnswerKeys]);
 
   const handleStartPractice = async () => {
     if (!activeCategoryId || !activeTopicId || !activeDifficultyId) {
@@ -103,6 +119,7 @@ export default function UserPracticePage() {
       setPracticeSession(response.data);
       setCurrentQuestionIndex(0);
       setSelectedAnswers({});
+      setSubmittedQuestions(new Set());
       toast.success("Session started successfully.");
     } catch (error: any) {
       const errorMessage = error?.data?.message || "Failed to start session.";
@@ -111,23 +128,69 @@ export default function UserPracticePage() {
   };
 
   const handleSelectAnswer = (optionKey: string) => {
-    if (!currentQuestion) {
+    if (!currentQuestion || isCurrentQuestionSubmitted) {
       return;
     }
 
-    setSelectedAnswers((prev) => ({
-      ...prev,
-      [currentQuestion.session_question_id]: optionKey,
-    }));
+    setSelectedAnswers((prev) => {
+      const currentAnswers = prev[currentQuestion.session_question_id] || [];
+      const isSelected = currentAnswers.includes(optionKey);
+
+      return {
+        ...prev,
+        [currentQuestion.session_question_id]: isSelected
+          ? currentAnswers.filter((key) => key !== optionKey)
+          : [...currentAnswers, optionKey],
+      };
+    });
   };
 
-  const handleNextQuestion = () => {
-    if (!practiceSession) {
+  const handleSubmitAnswer = async () => {
+    if (!currentQuestion || !practiceSession || selectedAnswerKeys.length === 0) {
+      return false;
+    }
+
+    try {
+      await submitAnswer({
+        sessionId: practiceSession.id,
+        questionId: currentQuestion.session_question_id,
+        payload: { selected_answers: selectedAnswerKeys },
+      }).unwrap();
+
+      setSubmittedQuestions((prev) => new Set([...prev, currentQuestion.session_question_id]));
+      return true;
+    } catch (error: any) {
+      toast.error(error?.data?.message || "Failed to submit answer.");
+      return false;
+    }
+  };
+
+  const handleNextQuestion = async () => {
+    if (!practiceSession || !currentQuestion) {
       return;
     }
 
+    // Check if answer is selected
+    if (selectedAnswerKeys.length === 0) {
+      toast.error("Please select at least one answer.");
+      return;
+    }
+
+    // Submit answer if not yet submitted
+    if (!isCurrentQuestionSubmitted) {
+      const submitted = await handleSubmitAnswer();
+      if (!submitted) {
+        return;
+      }
+    }
+
+    // Move to next question
     if (isLastQuestion) {
-      toast.success("You reached the end of this session.");
+      toast.success("You've completed this session!");
+      setPracticeSession(null);
+      setCurrentQuestionIndex(0);
+      setSelectedAnswers({});
+      setSubmittedQuestions(new Set());
       return;
     }
 
@@ -161,18 +224,19 @@ export default function UserPracticePage() {
 
             <div className="mt-6 space-y-3">
               {currentQuestion.options.map((option) => {
-                const isSelected = selectedAnswerKey === option.key;
+                const isSelected = selectedAnswerKeys.includes(option.key);
 
                 return (
                   <button
                     key={option.key}
                     type="button"
                     onClick={() => handleSelectAnswer(option.key)}
+                    disabled={isCurrentQuestionSubmitted}
                     className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
                       isSelected
                         ? "border-blue-600 bg-blue-50"
                         : "border-slate-200 bg-white hover:bg-slate-50"
-                    }`}
+                    } ${isCurrentQuestionSubmitted ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
                   >
                     <span
                       className={`inline-flex h-5 w-5 items-center justify-center rounded-full border-2 text-[11px] font-bold ${
@@ -191,24 +255,34 @@ export default function UserPracticePage() {
               })}
             </div>
 
-            {practiceSession.mode === "practice" && selectedAnswerKey && (
+            {shouldShowRationale && selectedAnswerKeys.length > 0 && (
               <div className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
                 <p className="text-sm font-bold text-emerald-700">Correct Rationale</p>
                 <p className="mt-2 text-sm leading-relaxed text-slate-700">{currentQuestion.explanation_main}</p>
                 {selectedRationale && (
-                  <p className="mt-2 text-sm leading-relaxed text-slate-700">{selectedRationale}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-700 whitespace-pre-wrap">{selectedRationale}</p>
                 )}
               </div>
             )}
 
-            <div className="mt-6 flex justify-end">
+            <div className="mt-6 flex gap-3 justify-end">
               <button
                 type="button"
                 onClick={handleNextQuestion}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white"
+                disabled={isSubmittingAnswer}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isLastQuestion ? "Session Complete" : "Next Question"}
-                <ChevronRight className="h-4 w-4" />
+                {isSubmittingAnswer ? (
+                  <>
+                    <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                    Submitting...
+                  </>
+                ) : (
+                  <>
+                    {isLastQuestion ? "Complete Session" : "Next Question"}
+                    <ChevronRight className="h-4 w-4" />
+                  </>
+                )}
               </button>
             </div>
           </div>

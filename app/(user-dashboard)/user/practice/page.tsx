@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Beaker,
   ChevronRight,
@@ -19,6 +20,7 @@ const categoryIcons = [Pill, Stethoscope, Heart, ShieldPlus];
 const topicIcons = [Heart, Beaker, Pill, ShieldPlus];
 
 export default function UserPracticePage() {
+  const router = useRouter();
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
   const [selectedTopicId, setSelectedTopicId] = useState("");
   const [isRandomized, setIsRandomized] = useState(true);
@@ -93,8 +95,23 @@ export default function UserPracticePage() {
   }, [currentQuestion, selectedAnswerKeys]);
 
   const handleStartPractice = async () => {
-    if (!activeCategoryId || !activeTopicId || !activeDifficultyId) {
-      toast.error("Please select category, topic, and difficulty.");
+    if (!activeCategoryId || !activeTopicId) {
+      toast.error("Please select category and topic.");
+      return;
+    }
+
+    if (selectedMode === "exam") {
+      const params = new URLSearchParams({
+        licenseType: "RN",
+        category: activeCategoryId,
+        topic: activeTopicId,
+      });
+      router.push(`/user/practice/exams?${params.toString()}`);
+      return;
+    }
+
+    if (!activeDifficultyId) {
+      toast.error("Please select difficulty.");
       return;
     }
 

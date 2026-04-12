@@ -1,11 +1,12 @@
 export interface PracticeSessionCreatePayload {
   mode: "practice" | "exam";
-  difficulty_id: string;
   category_id: string;
   topic_id: string;
+  exam_id?: string;
   license_type: string;
-  question_count: string;
-  randomize: boolean;
+  difficulty_id?: string;
+  question_count?: string;
+  randomize?: boolean;
 }
 
 export interface PracticeSessionOption {

@@ -1,0 +1,58 @@
+export interface PracticeSessionCreatePayload {
+  mode: "practice" | "exam";
+  difficulty_id: string;
+  category_id: string;
+  topic_id: string;
+  license_type: string;
+  question_count: string;
+  randomize: boolean;
+}
+
+export interface PracticeSessionOption {
+  key: string;
+  text: string;
+}
+
+export interface PracticeSessionQuestion {
+  session_question_id: string;
+  question_id: string;
+  question_number: number;
+  question_prompt: string;
+  question_type: string;
+  category: {
+    id: string;
+    name: string;
+  };
+  topic: {
+    id: string;
+    name: string;
+  };
+  difficulty: {
+    id: string;
+    name: string;
+  };
+  options: PracticeSessionOption[];
+  explanation_main: string;
+  rationales: {
+    option_a: string;
+    option_b: string;
+    option_c: string;
+    option_d: string;
+  };
+  selected_answers: string[];
+  is_correct: boolean | null;
+}
+
+export interface PracticeSessionResponseData {
+  id: string;
+  mode: "practice" | "exam";
+  status: string;
+  license_type: string;
+  started_at: string;
+  total_questions: number;
+  answered_questions: number;
+  correct_count: number;
+  incorrect_count: number;
+  score_percentage: number;
+  questions: PracticeSessionQuestion[];
+}

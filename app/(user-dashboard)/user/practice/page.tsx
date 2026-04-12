@@ -10,7 +10,10 @@ import {
   ShieldPlus,
   Stethoscope,
 } from "lucide-react";
+import toast from "react-hot-toast";
 import { useGetCategoriesTopicsQuery } from "@/redux/features/api/admin/adminQuestionsApi";
+import { useCreatePracticeSessionMutation } from "@/redux/features/api/user/practiceSessionApi";
+import { PracticeSessionResponseData } from "@/types/practiceSession";
 
 const categoryIcons = [Pill, Stethoscope, Heart, ShieldPlus];
 const topicIcons = [Heart, Beaker, Pill, ShieldPlus];
@@ -19,28 +22,194 @@ export default function UserPracticePage() {
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
   const [selectedTopicId, setSelectedTopicId] = useState("");
   const [isRandomized, setIsRandomized] = useState(true);
-  const [selectedDifficulty, setSelectedDifficulty] = useState("Beginner");
+  const [selectedDifficultyId, setSelectedDifficultyId] = useState("");
   const [selectedQuestionCount, setSelectedQuestionCount] = useState("10");
   const [customQuestionCount, setCustomQuestionCount] = useState("");
   const [selectedMode, setSelectedMode] = useState("tutor");
+  const [practiceSession, setPracticeSession] = useState<PracticeSessionResponseData | null>(null);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
+  const [createPracticeSession, { isLoading: isCreatingSession }] = useCreatePracticeSessionMutation();
 
-  const { data: categoriesTopicsData, isLoading: isFiltersLoading } = useGetCategoriesTopicsQuery();
+  const { data: categoriesTopicsData } = useGetCategoriesTopicsQuery();
 
   const categories = useMemo(() => categoriesTopicsData?.data.categories ?? [], [categoriesTopicsData?.data.categories]);
   const topics = useMemo(() => categoriesTopicsData?.data.topics ?? [], [categoriesTopicsData?.data.topics]);
+  const difficulties = useMemo(() => categoriesTopicsData?.data.difficulties ?? [], [categoriesTopicsData?.data.difficulties]);
 
   const activeCategoryId = selectedCategoryId || categories[0]?.id || "";
   const activeTopicId = selectedTopicId || topics[0]?.id || "";
+  const activeDifficultyId = selectedDifficultyId || difficulties[0]?.id || "";
 
-  const selectedCategory = useMemo(
-    () => categories.find((category) => category.id === activeCategoryId),
-    [activeCategoryId, categories],
-  );
+  const resolvedQuestionCount = selectedQuestionCount === "custom"
+    ? customQuestionCount.trim()
+    : selectedQuestionCount;
+  const questionCountNumber = Number.parseInt(resolvedQuestionCount || "0", 10) || 0;
+  const estimatedMinutes = Math.max(1, Math.round(questionCountNumber * 1.2));
 
-  const selectedTopic = useMemo(
-    () => topics.find((topic) => topic.id === activeTopicId),
-    [activeTopicId, topics],
-  );
+  const currentQuestion = practiceSession?.questions[currentQuestionIndex];
+  const isLastQuestion = practiceSession
+    ? currentQuestionIndex >= practiceSession.questions.length - 1
+    : false;
+  const progressPercentage = practiceSession && practiceSession.total_questions > 0
+    ? ((currentQuestionIndex + 1) / practiceSession.total_questions) * 100
+    : 0;
+  const selectedAnswerKey = currentQuestion
+    ? selectedAnswers[currentQuestion.session_question_id]
+    : "";
+
+  const selectedRationale = useMemo(() => {
+    if (!currentQuestion || !selectedAnswerKey) {
+      return "";
+    }
+
+    const rationalesByKey: Record<string, string> = {
+      A: currentQuestion.rationales.option_a,
+      B: currentQuestion.rationales.option_b,
+      C: currentQuestion.rationales.option_c,
+      D: currentQuestion.rationales.option_d,
+    };
+
+    return rationalesByKey[selectedAnswerKey.toUpperCase()] || "";
+  }, [currentQuestion, selectedAnswerKey]);
+
+  const handleStartPractice = async () => {
+    if (!activeCategoryId || !activeTopicId || !activeDifficultyId) {
+      toast.error("Please select category, topic, and difficulty.");
+      return;
+    }
+
+    if (!resolvedQuestionCount || Number.parseInt(resolvedQuestionCount, 10) <= 0) {
+      toast.error("Please choose a valid number of questions.");
+      return;
+    }
+
+    try {
+      const response = await createPracticeSession({
+        mode: selectedMode === "tutor" ? "practice" : "exam",
+        difficulty_id: activeDifficultyId,
+        category_id: activeCategoryId,
+        topic_id: activeTopicId,
+        license_type: "RN",
+        question_count: resolvedQuestionCount,
+        randomize: isRandomized,
+      }).unwrap();
+
+      setPracticeSession(response.data);
+      setCurrentQuestionIndex(0);
+      setSelectedAnswers({});
+      toast.success("Session started successfully.");
+    } catch (error: any) {
+      toast.error(error?.data?.message || "Failed to start session.");
+    }
+  };
+
+  const handleSelectAnswer = (optionKey: string) => {
+    if (!currentQuestion) {
+      return;
+    }
+
+    setSelectedAnswers((prev) => ({
+      ...prev,
+      [currentQuestion.session_question_id]: optionKey,
+    }));
+  };
+
+  const handleNextQuestion = () => {
+    if (!practiceSession) {
+      return;
+    }
+
+    if (isLastQuestion) {
+      toast.success("You reached the end of this session.");
+      return;
+    }
+
+    setCurrentQuestionIndex((prev) => prev + 1);
+  };
+
+  if (practiceSession && currentQuestion) {
+    return (
+      <div className="min-h-screen bg-slate-50 px-2 py-5">
+        <div className="mx-auto w-full max-w-5xl rounded-3xl border border-slate-200 bg-white p-4 md:p-6">
+          <div className="mb-5">
+            <div className="mb-2 flex items-center gap-3 text-xs font-semibold">
+              <p className="text-slate-700">Question {currentQuestionIndex + 1} of {practiceSession.total_questions}</p>
+              <p className="text-blue-600">{practiceSession.mode === "practice" ? "Practice Progress" : "Exam Progress"}</p>
+            </div>
+            <div className="h-2 w-full rounded-full bg-slate-100">
+              <div
+                className="h-2 rounded-full bg-blue-600 transition-all"
+                style={{ width: `${progressPercentage}%` }}
+              />
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 p-4 md:p-6">
+            <span className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+              {currentQuestion.category.name}
+            </span>
+            <h2 className="mt-4 text-xl font-bold leading-relaxed text-slate-900">
+              {currentQuestion.question_prompt}
+            </h2>
+
+            <div className="mt-6 space-y-3">
+              {currentQuestion.options.map((option) => {
+                const isSelected = selectedAnswerKey === option.key;
+
+                return (
+                  <button
+                    key={option.key}
+                    type="button"
+                    onClick={() => handleSelectAnswer(option.key)}
+                    className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
+                      isSelected
+                        ? "border-blue-600 bg-blue-50"
+                        : "border-slate-200 bg-white hover:bg-slate-50"
+                    }`}
+                  >
+                    <span
+                      className={`inline-flex h-5 w-5 items-center justify-center rounded-full border-2 text-[11px] font-bold ${
+                        isSelected
+                          ? "border-blue-600 text-blue-600"
+                          : "border-slate-300 text-slate-400"
+                      }`}
+                    >
+                      {option.key}
+                    </span>
+                    <span className={`text-sm ${isSelected ? "font-semibold text-slate-800" : "text-slate-600"}`}>
+                      {option.text}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {practiceSession.mode === "practice" && selectedAnswerKey && (
+              <div className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
+                <p className="text-sm font-bold text-emerald-700">Correct Rationale</p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-700">{currentQuestion.explanation_main}</p>
+                {selectedRationale && (
+                  <p className="mt-2 text-sm leading-relaxed text-slate-700">{selectedRationale}</p>
+                )}
+              </div>
+            )}
+
+            <div className="mt-6 flex justify-end">
+              <button
+                type="button"
+                onClick={handleNextQuestion}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white"
+              >
+                {isLastQuestion ? "Session Complete" : "Next Question"}
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 px-2 py-5">
@@ -133,14 +302,14 @@ export default function UserPracticePage() {
               <article className="rounded-2xl border border-slate-200 p-4">
                 <p className="text-xs font-semibold text-slate-500">Difficulty Level</p>
                 <div className="mt-3 grid grid-cols-3 gap-2 text-xs font-semibold">
-                  {(["Beginner", "Intermediate", "Advanced"] as const).map((level) => {
-                    const isSelected = selectedDifficulty === level;
+                  {difficulties.map((difficulty) => {
+                    const isSelected = activeDifficultyId === difficulty.id;
 
                     return (
                       <button
-                        key={level}
+                        key={difficulty.id}
                         type="button"
-                        onClick={() => setSelectedDifficulty(level)}
+                        onClick={() => setSelectedDifficultyId(difficulty.id)}
                         aria-pressed={isSelected}
                         className={`rounded-lg px-3 py-2 transition-colors ${
                           isSelected
@@ -148,7 +317,7 @@ export default function UserPracticePage() {
                             : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                         }`}
                       >
-                        {level}
+                        {difficulty.level_name}
                       </button>
                     );
                   })}
@@ -159,11 +328,11 @@ export default function UserPracticePage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <p className="text-xs font-semibold text-slate-500">Question Count</p>
-                    <p className="mt-1 text-3xl font-bold text-slate-900">25 Qs</p>
+                    <p className="mt-1 text-3xl font-bold text-slate-900">{questionCountNumber || 0} Qs</p>
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-slate-500">Estimated Time</p>
-                    <p className="mt-1 text-3xl font-bold text-slate-900">30 min</p>
+                    <p className="mt-1 text-3xl font-bold text-slate-900">{estimatedMinutes} min</p>
                   </div>
                 </div>
               </article>
@@ -272,7 +441,12 @@ export default function UserPracticePage() {
                   <button
                     key={option}
                     type="button"
-                    onClick={() => setSelectedQuestionCount(option)}
+                    onClick={() => {
+                      setSelectedQuestionCount(option);
+                      if (option !== "custom") {
+                        setCustomQuestionCount("");
+                      }
+                    }}
                     aria-pressed={isSelected}
                     className={`rounded-lg py-2 transition-colors ${
                       isSelected
@@ -324,7 +498,7 @@ export default function UserPracticePage() {
                 </span>
                 <div>
                   <p className={`text-sm font-semibold ${selectedMode === "tutor" ? "text-blue-700" : "text-slate-700"}`}>
-                    Tutor Mode
+                    Practice Mode
                   </p>
                   <p className={`text-xs ${selectedMode === "tutor" ? "text-blue-600" : "text-slate-500"}`}>
                     See rationales immediately after each answer.
@@ -352,7 +526,7 @@ export default function UserPracticePage() {
                     selectedMode === "exam" ? "border-blue-600" : "border-slate-300"
                   }`}
                 >
-                  {selectedMode === "exam" && <span className="m-auto h-2 w-2 rounded-full rounded-full bg-blue-600" />}
+                  {selectedMode === "exam" && <span className="m-auto h-2 w-2 rounded-full bg-blue-600" />}
                 </span>
                 <div>
                   <p className={`text-sm font-semibold ${selectedMode === "exam" ? "text-blue-700" : "text-slate-700"}`}>
@@ -371,10 +545,12 @@ export default function UserPracticePage() {
 
           <button
             type="button"
+            onClick={handleStartPractice}
+            disabled={isCreatingSession}
             className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white"
           >
             <span className="text-xs">▶</span>
-            Start Personalized Practice
+            {isCreatingSession ? "Starting..." : "Start Personalized Practice"}
           </button>
         </aside>
       </div>

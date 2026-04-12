@@ -95,12 +95,18 @@ export default function UserPracticePage() {
         randomize: isRandomized,
       }).unwrap();
 
+      if (!response.data.questions || response.data.questions.length === 0) {
+        toast.error("No questions found for the selected filters. Please try different options.");
+        return;
+      }
+
       setPracticeSession(response.data);
       setCurrentQuestionIndex(0);
       setSelectedAnswers({});
       toast.success("Session started successfully.");
     } catch (error: any) {
-      toast.error(error?.data?.message || "Failed to start session.");
+      const errorMessage = error?.data?.message || "Failed to start session.";
+      toast.error(errorMessage);
     }
   };
 

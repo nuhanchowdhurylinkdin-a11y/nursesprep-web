@@ -12,8 +12,8 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useGetCategoriesTopicsQuery } from "@/redux/features/api/admin/adminQuestionsApi";
-import { useCreatePracticeSessionMutation, useSubmitAnswerMutation } from "@/redux/features/api/user/practiceSessionApi";
-import { PracticeSessionResponseData } from "@/types/practiceSession";
+import { useCreatePracticeSessionMutation, useSubmitAnswerMutation, useSubmitSessionMutation } from "@/redux/features/api/user/practiceSessionApi";
+import { PracticeSessionResponseData, SubmitSessionResponse } from "@/types/practiceSession";
 
 const categoryIcons = [Pill, Stethoscope, Heart, ShieldPlus];
 const topicIcons = [Heart, Beaker, Pill, ShieldPlus];
@@ -32,6 +32,8 @@ export default function UserPracticePage() {
   const [submittedQuestions, setSubmittedQuestions] = useState<Set<string>>(new Set());
   const [createPracticeSession, { isLoading: isCreatingSession }] = useCreatePracticeSessionMutation();
   const [submitAnswer, { isLoading: isSubmittingAnswer }] = useSubmitAnswerMutation();
+  const [submitSession, { isLoading: isSubmittingSession }] = useSubmitSessionMutation();
+  const [sessionResults, setSessionResults] = useState<SubmitSessionResponse | null>(null);
 
   const { data: categoriesTopicsData } = useGetCategoriesTopicsQuery();
 
@@ -165,6 +167,39 @@ export default function UserPracticePage() {
     }
   };
 
+  const handleSubmitSession = async () => {
+    if (!practiceSession || !currentQuestion) {
+      return;
+    }
+
+    // First, check if the last question's answer needs to be submitted
+    if (!isCurrentQuestionSubmitted) {
+      // Check if an answer is selected
+      if (selectedAnswerKeys.length === 0) {
+        toast.error("Please select at least one answer for the last question.");
+        return;
+      }
+
+      // Submit the answer for the last question first
+      const submitted = await handleSubmitAnswer();
+      if (!submitted) {
+        return;
+      }
+    }
+
+    try {
+      const response = await submitSession({
+        sessionId: practiceSession.id,
+      }).unwrap();
+
+      setSessionResults(response.data);
+      setPracticeSession(null);
+      toast.success("Session submitted successfully!");
+    } catch (error: any) {
+      toast.error(error?.data?.message || "Failed to submit session.");
+    }
+  };
+
   const handleNextQuestion = async () => {
     if (!practiceSession || !currentQuestion) {
       return;
@@ -186,11 +221,6 @@ export default function UserPracticePage() {
 
     // Move to next question
     if (isLastQuestion) {
-      toast.success("You've completed this session!");
-      setPracticeSession(null);
-      setCurrentQuestionIndex(0);
-      setSelectedAnswers({});
-      setSubmittedQuestions(new Set());
       return;
     }
 
@@ -266,25 +296,251 @@ export default function UserPracticePage() {
             )}
 
             <div className="mt-6 flex gap-3 justify-end">
+              {isLastQuestion ? (
+                <button
+                  type="button"
+                  onClick={handleSubmitSession}
+                  disabled={isSubmittingSession}
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isSubmittingSession ? (
+                    <>
+                      <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                      Submitting...
+                    </>
+                  ) : (
+                    <>
+                      Submit Session
+                      <ChevronRight className="h-4 w-4" />
+                    </>
+                  )}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleNextQuestion}
+                  disabled={isSubmittingAnswer}
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isSubmittingAnswer ? (
+                    <>
+                      <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                      Submitting...
+                    </>
+                  ) : (
+                    <>
+                      Next Question
+                      <ChevronRight className="h-4 w-4" />
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (sessionResults) {
+    const passPercentage = 75; // Assuming 75% is pass threshold
+    const isPassed = sessionResults.score_percentage >= passPercentage;
+
+    return (
+      <div className="min-h-screen bg-slate-50 px-2 py-5">
+        <div className="mx-auto w-full max-w-5xl">
+          {/* Header */}
+          <div className="mb-6 flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-slate-900">Practice Session Report</h1>
+              <p className="mt-1 text-sm text-slate-500">
+                Session completed on {new Date(sessionResults.started_at).toLocaleDateString()} • {sessionResults.filters.category.name}
+              </p>
+            </div>
+            <div className="flex gap-3">
               <button
                 type="button"
-                onClick={handleNextQuestion}
-                disabled={isSubmittingAnswer}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                onClick={() => {
+                  setSessionResults(null);
+                  setPracticeSession(null);
+                  setCurrentQuestionIndex(0);
+                  setSelectedAnswers({});
+                  setSubmittedQuestions(new Set());
+                }}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
               >
-                {isSubmittingAnswer ? (
-                  <>
-                    <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
-                    Submitting...
-                  </>
-                ) : (
-                  <>
-                    {isLastQuestion ? "Complete Session" : "Next Question"}
-                    <ChevronRight className="h-4 w-4" />
-                  </>
-                )}
+                Retake Session
+              </button>
+              <button
+                type="button"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700"
+              >
+                Review Incorrect
               </button>
             </div>
+          </div>
+
+          {/* Score Card */}
+          <div className="grid gap-4 md:grid-cols-4 mb-6">
+            {/* Score */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-6">
+              <div className="flex items-center justify-center">
+                <div className="relative h-32 w-32">
+                  <svg className="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="54" fill="none" stroke="#e2e8f0" strokeWidth="8" />
+                    <circle
+                      cx="60"
+                      cy="60"
+                      r="54"
+                      fill="none"
+                      stroke={isPassed ? "#3b82f6" : "#f87171"}
+                      strokeWidth="8"
+                      strokeDasharray={`${(sessionResults.score_percentage / 100) * 2 * Math.PI * 54} ${2 * Math.PI * 54}`}
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <p className="text-3xl font-bold text-slate-900">{Math.round(sessionResults.score_percentage)}%</p>
+                    <p className="text-xs text-slate-500">Score</p>
+                  </div>
+                </div>
+              </div>
+              <p className={`mt-4 text-center text-sm font-semibold ${isPassed ? "text-blue-700" : "text-red-700"}`}>
+                {isPassed ? "Great performance!" : "Keep practicing!"}
+              </p>
+              <p className={`text-center text-xs ${isPassed ? "text-blue-600" : "text-red-600"}`}>
+                {isPassed ? `You are ${sessionResults.score_percentage - passPercentage}% above the benchmark!` : `You need ${passPercentage - sessionResults.score_percentage}% more to pass!`}
+              </p>
+            </div>
+
+            {/* Correct Answers */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-6">
+              <div className="flex items-center justify-center">
+                <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50">
+                  <svg className="h-8 w-8 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                </div>
+              </div>
+              <p className="mt-4 text-center text-3xl font-bold text-slate-900">{String(sessionResults.correct_count).padStart(2, "0")}</p>
+              <p className="text-center text-sm font-semibold text-slate-600">Correct Answers</p>
+            </div>
+
+            {/* Incorrect Answers */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-6">
+              <div className="flex items-center justify-center">
+                <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-red-50">
+                  <svg className="h-8 w-8 text-red-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                  </svg>
+                </div>
+              </div>
+              <p className="mt-4 text-center text-3xl font-bold text-slate-900">{String(sessionResults.incorrect_count).padStart(2, "0")}</p>
+              <p className="text-center text-sm font-semibold text-slate-600">Incorrect Answers</p>
+            </div>
+
+            {/* Total Questions */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-6">
+              <div className="flex items-center justify-center">
+                <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-blue-50">
+                  <svg className="h-8 w-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+              </div>
+              <p className="mt-4 text-center text-3xl font-bold text-slate-900">{sessionResults.total_questions}</p>
+              <p className="text-center text-sm font-semibold text-slate-600">Total Questions</p>
+            </div>
+          </div>
+
+          {/* Detailed Question Review */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <h2 className="text-lg font-bold text-slate-900">Detailed Question Review</h2>
+              <div className="flex items-center gap-2 self-start sm:self-auto">
+                <button
+                  type="button"
+                  className="rounded-full px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100"
+                >
+                  All ({sessionResults.total_questions})
+                </button>
+                <button
+                  type="button"
+                  className="rounded-full bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-500"
+                >
+                  Incorrect ({sessionResults.incorrect_count})
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {sessionResults.questions.map((question) => {
+                const correctAnswerKeys = question.correct_answers ?? [];
+
+                return (
+                  <div
+                    key={question.session_question_id}
+                    className={`rounded-xl border border-slate-200 bg-white p-4 shadow-sm ${question.is_correct ? "border-l-4 border-l-emerald-500" : "border-l-4 border-l-red-500"}`}
+                  >
+                    <div className="mb-3 flex items-start justify-between gap-4">
+                      <div>
+                        <p className={`text-xs font-bold uppercase tracking-[0.12em] ${question.is_correct ? "text-emerald-500" : "text-red-500"}`}>
+                          Question {question.question_number} • {question.is_correct ? "Correct" : "Incorrect"}
+                        </p>
+                        <p className="mt-3 text-base font-semibold leading-relaxed text-slate-900 md:text-[15px]">
+                          {question.question_prompt}
+                        </p>
+                      </div>
+
+                      <div className="shrink-0 text-right text-xs text-slate-400">
+                        <p>Time spent:</p>
+                        <p>--:--</p>
+                      </div>
+                    </div>
+
+                    <div className="grid gap-3 md:grid-cols-2">
+                      {question.options.map((option) => {
+                        const isUserSelected = question.selected_answers.includes(option.key);
+                        const isCorrectAnswer = correctAnswerKeys.includes(option.key);
+
+                        let optionClassName = "border-slate-200 bg-slate-50 text-slate-700";
+                        let indicator: JSX.Element | null = null;
+
+                        if (isCorrectAnswer) {
+                          optionClassName = "border-emerald-200 bg-emerald-50 text-slate-700";
+                          indicator = <span className="text-emerald-500">✓</span>;
+                        }
+
+                        if (isUserSelected && !isCorrectAnswer) {
+                          optionClassName = "border-red-200 bg-red-50 text-slate-700";
+                          indicator = <span className="text-red-500">✕</span>;
+                        }
+
+                        return (
+                          <div
+                            key={option.key}
+                            className={`flex min-h-[48px] items-center justify-between rounded-lg border px-3 py-2.5 text-sm transition-colors ${optionClassName}`}
+                          >
+                            <span className="pr-3 leading-snug">{option.text}</span>
+                            {indicator ? (
+                              <span className="flex h-5 w-5 items-center justify-center text-sm font-bold">{indicator}</span>
+                            ) : null}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-blue-600 hover:bg-blue-50"
+            >
+              Load More Questions
+              <ChevronRight className="h-4 w-4" />
+            </button>
           </div>
         </div>
       </div>

@@ -41,6 +41,7 @@ export interface PracticeSessionQuestion {
   };
   selected_answers: string[];
   is_correct: boolean | null;
+  correct_answers?: string[];
 }
 
 export interface PracticeSessionResponseData {
@@ -66,4 +67,36 @@ export interface SubmitAnswerResponse {
   is_correct: boolean;
   selected_answers: string[];
   correct_answers?: string[];
+}
+
+export interface SubmitSessionResponse {
+  id: string;
+  mode: "practice" | "exam";
+  status: string;
+  started_at: string;
+  submitted_at: string | null;
+  total_questions: number;
+  answered_questions: number;
+  correct_count: number;
+  incorrect_count: number;
+  score_percentage: number;
+  passed: boolean | null;
+  time_limit_minutes: number | null;
+  time_taken_seconds: number | null;
+  exam: any | null;
+  filters: {
+    category: {
+      id: string;
+      name: string;
+    };
+    topic: {
+      id: string;
+      name: string;
+    };
+    difficulty: {
+      id: string;
+      name: string;
+    };
+  };
+  questions: PracticeSessionQuestion[];
 }

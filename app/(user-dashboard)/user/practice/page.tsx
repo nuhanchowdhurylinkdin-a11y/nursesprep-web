@@ -22,6 +22,7 @@ export default function UserPracticePage() {
   const [selectedDifficulty, setSelectedDifficulty] = useState("Beginner");
   const [selectedQuestionCount, setSelectedQuestionCount] = useState("10");
   const [customQuestionCount, setCustomQuestionCount] = useState("");
+  const [selectedMode, setSelectedMode] = useState("tutor");
 
   const { data: categoriesTopicsData, isLoading: isFiltersLoading } = useGetCategoriesTopicsQuery();
 
@@ -305,30 +306,64 @@ export default function UserPracticePage() {
 
             <button
               type="button"
-              className="mt-3 w-full rounded-xl border-2 border-blue-600 bg-blue-50 px-3 py-3 text-left"
+              onClick={() => setSelectedMode("tutor")}
+              aria-pressed={selectedMode === "tutor"}
+              className={`mt-3 w-full rounded-xl border-2 px-3 py-3 text-left transition-colors ${
+                selectedMode === "tutor"
+                  ? "border-blue-600 bg-blue-50"
+                  : "border-slate-200 bg-white hover:bg-slate-50"
+              }`}
             >
               <div className="flex items-start gap-2">
-                <span className="mt-0.5 inline-flex h-4 w-4 rounded-full border-2 border-blue-600">
-                  <span className="m-auto h-2 w-2 rounded-full bg-blue-600" />
+                <span
+                  className={`mt-0.5 inline-flex h-4 w-4 rounded-full border-2 ${
+                    selectedMode === "tutor" ? "border-blue-600" : "border-slate-300"
+                  }`}
+                >
+                  {selectedMode === "tutor" && <span className="m-auto h-2 w-2 rounded-full bg-blue-600" />}
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-blue-700">Tutor Mode</p>
-                  <p className="text-xs text-blue-600">See rationales immediately after each answer.</p>
-                  <p className="text-xs text-blue-600">Best for learning.</p>
+                  <p className={`text-sm font-semibold ${selectedMode === "tutor" ? "text-blue-700" : "text-slate-700"}`}>
+                    Tutor Mode
+                  </p>
+                  <p className={`text-xs ${selectedMode === "tutor" ? "text-blue-600" : "text-slate-500"}`}>
+                    See rationales immediately after each answer.
+                  </p>
+                  <p className={`text-xs ${selectedMode === "tutor" ? "text-blue-600" : "text-slate-500"}`}>
+                    Best for learning.
+                  </p>
                 </div>
               </div>
             </button>
 
             <button
               type="button"
-              className="mt-3 w-full rounded-xl border border-slate-200 px-3 py-3 text-left"
+              onClick={() => setSelectedMode("exam")}
+              aria-pressed={selectedMode === "exam"}
+              className={`mt-3 w-full rounded-xl border px-3 py-3 text-left transition-colors ${
+                selectedMode === "exam"
+                  ? "border-blue-600 bg-blue-50"
+                  : "border-slate-200 bg-white hover:bg-slate-50"
+              }`}
             >
               <div className="flex items-start gap-2">
-                <span className="mt-0.5 inline-flex h-4 w-4 rounded-full border-2 border-slate-300" />
+                <span
+                  className={`mt-0.5 inline-flex h-4 w-4 rounded-full border-2 ${
+                    selectedMode === "exam" ? "border-blue-600" : "border-slate-300"
+                  }`}
+                >
+                  {selectedMode === "exam" && <span className="m-auto h-2 w-2 rounded-full rounded-full bg-blue-600" />}
+                </span>
                 <div>
-                  <p className="text-sm font-semibold text-slate-700">Exam Mode</p>
-                  <p className="text-xs text-slate-500">Simulate real conditions. Rationales shown only at</p>
-                  <p className="text-xs text-slate-500">the end.</p>
+                  <p className={`text-sm font-semibold ${selectedMode === "exam" ? "text-blue-700" : "text-slate-700"}`}>
+                    Exam Mode
+                  </p>
+                  <p className={`text-xs ${selectedMode === "exam" ? "text-blue-600" : "text-slate-500"}`}>
+                    Simulate real conditions. Rationales shown only at
+                  </p>
+                  <p className={`text-xs ${selectedMode === "exam" ? "text-blue-600" : "text-slate-500"}`}>
+                    the end.
+                  </p>
                 </div>
               </div>
             </button>

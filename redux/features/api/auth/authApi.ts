@@ -13,7 +13,7 @@ import { baseApi } from "../baseApi";
 import { LoginForm } from "@/app/(auth)/login/page";
 import { ApiPaginatedResponse, ApiResponse } from "@/types/response";
 import { User } from "@/types/user";
-import type { ComprehensiveReportData, ExamHistoryApiItem, ExamHistoryMeta, ExamSummaryData } from "@/types/user/examTypes";
+import type { ComprehensiveReportData, ExamHistoryApiItem, ExamHistoryMeta, ExamSummaryData, ExamTrendsData } from "@/types/user/examTypes";
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -77,6 +77,14 @@ export const authApi = baseApi.injectEndpoints({
     // comprehensive report (history details)
     getComprehensiveReport: builder.query<ApiResponse<ComprehensiveReportData>, string>({
       query: (id) => `/practice/ui/comprehensive-report/${id}`,
+    }),
+
+    // exam analytics trends
+    getExamTrends: builder.query<ApiResponse<ExamTrendsData>, { period?: string }>({
+      query: ({ period = "30d" } = {}) => ({
+        url: "/practice/trends/exam",
+        params: { period },
+      }),
     }),
 
     // auth endpoints
@@ -180,6 +188,7 @@ export const {
   useGetExamsHistoryQuery,
   useGetExamSummaryQuery,
   useGetComprehensiveReportQuery,
+  useGetExamTrendsQuery,
   useRequestEmailChangeMutation,
   useVerifyEmailChangeMutation,
   useChangePasswordMutation,

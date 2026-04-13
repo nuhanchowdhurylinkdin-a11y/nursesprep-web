@@ -1,17 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { ArrowLeft, MapPin, RotateCcw, TrendingUp } from "lucide-react";
-import { ACCURACY_TREND, DEMO_MASTERY_TOPICS } from "@/lib/examData";
 import { MasteryCard } from "@/components/ui/MasteryCard";
+import { useGetExamTrendsQuery } from "@/redux/features/api/auth/authApi";
 
 // ─── SVG Accuracy Trend Chart ─────────────────────────────────────────────────
-function AccuracyChart() {
+function AccuracyChart({ points }: { points: { date: string; accuracy: number }[] }) {
   const W = 600;
   const H = 200;
-  const EXAM_DATE_IDX = 19; // Oct 20
 
-  const vals = ACCURACY_TREND.map((d) => d.value);
+  const vals = points.map((d) => d.accuracy);
   const max = 100;
   const min = 0;
 
@@ -28,12 +28,22 @@ function AccuracyChart() {
     `${W},${H}`,
   ].join(" ");
 
-  const examX = pts[EXAM_DATE_IDX].x;
+  const examX = pts.length ? pts[pts.length - 1].x : 0;
 
   // X-axis labels
-  const xLabels = ACCURACY_TREND
-    .map((d, i) => ({ label: d.label, x: pts[i].x }))
-    .filter((d) => d.label !== "");
+  const formatDateLabel = (iso: string) => {
+    const dt = new Date(iso);
+    if (Number.isNaN(dt.getTime())) return iso;
+    return new Intl.DateTimeFormat(undefined, { month: "short", day: "2-digit" }).format(dt);
+  };
+
+  const xLabels = points
+    .map((d, i) => ({ label: formatDateLabel(d.date), x: pts[i]?.x ?? 0, idx: i }))
+    .filter(({ idx }) => {
+      if (points.length <= 7) return true;
+      const last = points.length - 1;
+      return idx === 0 || idx === Math.floor(last / 2) || idx === last;
+    });
 
   // Y-axis gridlines
   const yLines = [0, 25, 50, 75, 100];
@@ -64,10 +74,14 @@ function AccuracyChart() {
         })}
 
         {/* Exam date vertical dashed line */}
-        <line x1={examX} y1={0} x2={examX} y2={H} stroke="#2563eb" strokeWidth="1.5" strokeDasharray="5 4" opacity="0.5" />
-        {/* Exam date label */}
-        <rect x={examX - 32} y={-10} width={64} height={18} rx="9" fill="#2563eb" />
-        <text x={examX} y={2} textAnchor="middle" fontSize="9" fill="white" fontWeight="700">EXAM DATE</text>
+        {pts.length ? (
+          <>
+            <line x1={examX} y1={0} x2={examX} y2={H} stroke="#2563eb" strokeWidth="1.5" strokeDasharray="5 4" opacity="0.5" />
+            {/* Exam date label */}
+            <rect x={examX - 32} y={-10} width={64} height={18} rx="9" fill="#2563eb" />
+            <text x={examX} y={2} textAnchor="middle" fontSize="9" fill="white" fontWeight="700">EXAM DATE</text>
+          </>
+        ) : null}
 
         {/* Area fill */}
         <polygon points={areaPts} fill="url(#areaGrad)" />
@@ -82,14 +96,14 @@ function AccuracyChart() {
           strokeLinejoin="round"
         />
 
-        {/* Data dots (key points only) */}
-        {[0, 9, 19, 29].map((i) => (
-          <circle key={i} cx={pts[i].x} cy={pts[i].y} r="4" fill="#2563eb" stroke="white" strokeWidth="2" />
+        {/* Data dots */}
+        {pts.map((p, i) => (
+          <circle key={i} cx={p.x} cy={p.y} r={i === pts.length - 1 ? 4 : 3} fill="#2563eb" stroke="white" strokeWidth="2" />
         ))}
 
         {/* X-axis labels */}
-        {xLabels.map(({ label, x }) => (
-          <text key={label} x={x} y={H + 28} textAnchor="middle" fontSize="10" fill="#94a3b8">
+        {xLabels.map(({ label, x, idx }) => (
+          <text key={`${label}-${idx}`} x={x} y={H + 28} textAnchor="middle" fontSize="10" fill="#94a3b8">
             {label}
           </text>
         ))}
@@ -99,13 +113,42 @@ function AccuracyChart() {
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
-export default function ExamAnalyticsPage({ params }: { params: { id: string } }) {
+export default function ExamAnalyticsPage() {
+  const params = useParams();
+  const rawId = params?.id;
+  const examId = typeof rawId === "string" ? rawId : Array.isArray(rawId) ? rawId[0] : "";
+
+  const { data: trendsResponse, isLoading } = useGetExamTrendsQuery({ period: "30d" });
+  const trends = trendsResponse?.data;
+
+  const points = (trends?.trend_points ?? []).map((p) => ({ date: p.date, accuracy: p.accuracy }));
+  const safePoints = points.length ? points : [{ date: new Date().toISOString(), accuracy: 0 }];
+
+  const avgAccuracy = typeof trends?.avg_accuracy === "number" ? trends.avg_accuracy : 0;
+  const predictiveLabel = trends?.predictive_score?.label ?? "—";
+  const predictiveLevel = trends?.predictive_score?.level ?? "";
+  const insight = trends?.clinical_growth_insight;
+  const milestones = trends?.milestones ?? [];
+
+  const milestoneCards = milestones.slice(0, 3).map((m, idx) => {
+    const prev = milestones[idx + 1];
+    const change = prev ? Math.round(m.score_percentage - prev.score_percentage) : 0;
+    return {
+      label: m.title,
+      icon: "📝",
+      mastery: Math.max(0, Math.min(100, Math.round(m.score_percentage))),
+      change,
+      color: "var(--primary)",
+      key: m.session_id,
+    };
+  });
+
   return (
     <div className="flex flex-col gap-6">
       {/* ── Back nav ── */}
       <div className="flex items-center gap-3">
         <Link
-          href={`/user/history/${params.id}`}
+          href={examId ? `/user/history/${examId}` : "/user/history"}
           className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-primary transition-colors"
         >
           <ArrowLeft size={14} />
@@ -120,21 +163,27 @@ export default function ExamAnalyticsPage({ params }: { params: { id: string } }
         {/* Avg Accuracy */}
         <div className="bg-white border border-slate-100 rounded-2xl shadow-sm px-5 py-4">
           <p className="text-[10px] text-slate-400 font-medium uppercase tracking-widest mb-1">Avg Accuracy</p>
-          <p className="text-4xl font-bold text-slate-800 mb-1">78.4%</p>
-          <div className="flex items-center gap-1">
-            <TrendingUp size={12} className="text-emerald-500" />
-            <span className="text-[11px] font-semibold text-emerald-500">+5.2% vs previous period</span>
-          </div>
+          <p className="text-4xl font-bold text-slate-800 mb-1">{avgAccuracy.toFixed(1)}%</p>
+          {isLoading ? (
+            <p className="text-[11px] text-slate-400">Loading…</p>
+          ) : (
+            <div className="flex items-center gap-1">
+              <TrendingUp size={12} className="text-slate-300" />
+              <span className="text-[11px] font-semibold text-slate-400">Period: {trends?.period ?? "30d"}</span>
+            </div>
+          )}
         </div>
 
         {/* Predictive Score */}
         <div className="bg-white border border-slate-100 rounded-2xl shadow-sm px-5 py-4">
           <p className="text-[10px] text-slate-400 font-medium uppercase tracking-widest mb-1">Predictive Score</p>
           <div className="flex items-center gap-3 mb-1">
-            <p className="text-4xl font-bold text-slate-800">Pass</p>
-            <span className="text-[11px] font-semibold text-primary bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100">
-              High Probability
-            </span>
+            <p className="text-4xl font-bold text-slate-800">{predictiveLabel}</p>
+            {predictiveLevel ? (
+              <span className="text-[11px] font-semibold text-primary bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100">
+                {predictiveLevel}
+              </span>
+            ) : null}
           </div>
           <p className="text-[11px] text-slate-400">Based on your last 15 simulations</p>
         </div>
@@ -152,7 +201,7 @@ export default function ExamAnalyticsPage({ params }: { params: { id: string } }
             Exam Performance
           </div>
         </div>
-        <AccuracyChart />
+        <AccuracyChart points={safePoints} />
       </div>
 
       {/* ── Diagnostic Report (Smart Recommendation) ── */}
@@ -170,10 +219,10 @@ export default function ExamAnalyticsPage({ params }: { params: { id: string } }
           </div>
           <h3 className="text-xl font-bold text-white mb-2 uppercase tracking-wide">Diagnostic Report</h3>
           <p className="text-sm text-blue-100 mb-4 max-w-xs leading-relaxed">
-            Based on your recent performance, we recommend focusing on Cardiovascular Medications today to boost your overall score by an estimated 4%.
+            {insight?.narrative ?? "Based on your recent performance, keep practicing to boost your overall score."}
           </p>
           <Link
-            href="/dashboard/practice?topic=cardio-meds"
+            href="/user/practice"
             className="inline-flex items-center gap-2 bg-white text-blue-700 text-xs font-semibold px-5 py-2.5 rounded-xl hover:bg-blue-50 transition-colors"
           >
             <RotateCcw size={13} />
@@ -184,8 +233,8 @@ export default function ExamAnalyticsPage({ params }: { params: { id: string } }
 
       {/* ── Topic Mastery Grid ── */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pb-4">
-        {DEMO_MASTERY_TOPICS.map((t) => (
-          <MasteryCard key={t.label} {...t} />
+        {milestoneCards.map((c) => (
+          <MasteryCard key={c.key} label={c.label} icon={c.icon} mastery={c.mastery} change={c.change} color={c.color} />
         ))}
       </div>
     </div>

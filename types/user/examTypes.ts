@@ -103,3 +103,37 @@ export interface MasteryTopic {
   change: number;
   color: string;
 }
+
+export interface ExamTrendsPredictiveScore {
+  label: string;
+  level: string;
+}
+
+export interface ExamTrendsPoint {
+  date: string;
+  accuracy: number;
+  mode: string;
+}
+
+export interface ExamTrendsClinicalGrowthInsight {
+  strongest_area: string;
+  weakest_area: string;
+  narrative: string;
+}
+
+export interface ExamTrendsMilestone {
+  session_id: string;
+  mode: string;
+  title: string;
+  score_percentage: number;
+  completed_at: string;
+}
+
+export interface ExamTrendsData {
+  period: string;
+  avg_accuracy: number;
+  predictive_score: ExamTrendsPredictiveScore;
+  trend_points: ExamTrendsPoint[];
+  clinical_growth_insight: ExamTrendsClinicalGrowthInsight;
+  milestones: ExamTrendsMilestone[];
+}

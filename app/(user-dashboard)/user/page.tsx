@@ -11,11 +11,7 @@ export default function UserDashboardPage() {
   return (
     <div className="flex flex-col gap-5">
       <PerformanceSummary />
-
-      {/* ── Today's Progress ──────────────────────────────── */}
       <ProgressSection chartTab={chartTab} setChartTab={setChartTab} />
-
-      {/* ── Performance & Bottom Section ─────────────────────────────── */}
       <UserBottomSection />
     </div>
   );

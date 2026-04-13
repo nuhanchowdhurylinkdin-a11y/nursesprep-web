@@ -84,37 +84,10 @@ const TOPICS = [
   },
 ];
 
-const ACTIVITIES = [
-  {
-    icon: CheckCircle,
-    iconBg: "bg-blue-50",
-    iconColor: "text-primary",
-    title: "Completed Cardiac Quiz",
-    sub: "Score: 87% · 15 questions",
-    time: "2 min ago",
-  },
-  {
-    icon: BookOpen,
-    iconBg: "bg-indigo-50",
-    iconColor: "text-indigo-600",
-    title: "Viewed Lab Values Flashcards",
-    sub: "Reviewed 24 cards in 8 minutes",
-    time: "1 hr ago",
-  },
-  {
-    icon: Trophy,
-    iconBg: "bg-amber-50",
-    iconColor: "text-amber-500",
-    title: "Achievement Unlocked",
-    sub: "10 Day Streak · 2 week award earned",
-    time: "Yesterday",
-  },
-];
-
 export default function UserBottomSection() {
   return (
     <div className="flex flex-col gap-5">
-      {/* ── Detailed Performance ─────────────────────────── */}
+
       <section>
         <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">
           Detailed Performance
@@ -206,35 +179,6 @@ export default function UserBottomSection() {
                     {note}
                   </span>
                 </div>
-              </div>
-            ),
-          )}
-        </div>
-      </section>
-
-      {/* ── Recent Activity ───────────────────────────────── */}
-      <section>
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">
-          Recent Activity
-        </p>
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm divide-y divide-slate-50">
-          {ACTIVITIES.map(
-            ({ icon: Icon, iconBg, iconColor, title, sub, time }, i) => (
-              <div key={i} className="flex items-center gap-3 px-4 py-3.5">
-                <div
-                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${iconBg}`}
-                >
-                  <Icon className={iconColor} size={16} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold text-slate-800 truncate">
-                    {title}
-                  </p>
-                  <p className="text-[10px] text-slate-400 truncate">{sub}</p>
-                </div>
-                <span className="text-[10px] text-slate-300 shrink-0 whitespace-nowrap">
-                  {time}
-                </span>
               </div>
             ),
           )}

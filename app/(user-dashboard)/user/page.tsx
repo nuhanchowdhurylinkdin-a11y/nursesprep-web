@@ -5,7 +5,7 @@ import PerformanceSummary from "@/components/user/dashboard/Performancesummary";
 import ProgressSection from "@/components/user/dashboard/ProgressSection";
 import UserBottomSection from "@/components/user/dashboard/UserBottomSection";
 
-export default function DashboardLeftPanel() {
+export default function UserDashboardPage() {
   const [chartTab, setChartTab] = useState<"week" | "month">("week");
 
   return (

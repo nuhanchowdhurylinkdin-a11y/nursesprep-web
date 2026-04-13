@@ -46,6 +46,41 @@ export interface ExamHistoryApiItem {
   exam_title?: string;
 }
 
+export interface ComprehensiveReportTabs {
+  all: number;
+  correct: number;
+  incorrect: number;
+}
+
+export interface ComprehensiveReportAnalysisItem {
+  rationales: {
+    option_a: string;
+    option_b: string;
+    option_c: string;
+    option_d: string;
+  };
+  index: number;
+  session_question_id: string;
+  question_id: string;
+  status: string;
+  is_correct: boolean;
+  category_label: string;
+  topic_label: string;
+  question_text: string;
+}
+
+export interface ComprehensiveReportData {
+  session_id: string;
+  score_percentage: number;
+  nclex_status: "PASS" | "FAIL" | string;
+  nclex_message: string;
+  time_spent_label: string;
+  questions_count: number;
+  focus_category: string;
+  tabs: ComprehensiveReportTabs;
+  detailed_analysis: ComprehensiveReportAnalysisItem[];
+}
+
 export interface IncorrectQuestion {
   number: number;
   category: string;

@@ -47,9 +47,16 @@ export default function ExamHistoryPage() {
 
   const apiHistoryData: ExamHistoryItem[] = error
     ? DEMO_EXAM_LIST
-    : rows.map((item) => ({
-        id: item.id,
-        title: item.exam_title || item.title || "Nurse Prep Pro Exam",
+    : rows
+        .map((item: any) => {
+          const id = item?.id || item?._id || item?.session_id;
+          if (!id) {
+            return null;
+          }
+
+          return {
+            id: String(id),
+            title: item.exam_title || item.title || "Nurse Prep Pro Exam",
         type: "Mock",
         date: item.submitted_at
           ? new Date(item.submitted_at).toLocaleDateString("en-US", {
@@ -64,7 +71,9 @@ export default function ExamHistoryPage() {
         status: item.passed ? "Passed" : "Retake",
         icon: "📋",
         iconBg: "bg-blue-50",
-      }));
+          } as ExamHistoryItem;
+        })
+        .filter(Boolean) as ExamHistoryItem[];
 
   const filtered = apiHistoryData;
 

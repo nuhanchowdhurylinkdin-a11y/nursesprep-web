@@ -12,33 +12,102 @@ import {
   Stethoscope,
 } from "lucide-react";
 import Image from "next/image";
-
-const stats = [
-  {
-    label: "Accuracy",
-    value: "84.2%",
-    change: "+2%",
-    up: true,
-    icon: (
-      <SquareKanban className="fill-primary text-white rotate-180" size={32} />
-    ),
-  },
-  {
-    label: "Exams",
-    value: "12",
-    sub: "Total",
-    icon: <ClipboardList className="fill-primary text-white" size={32} />,
-  },
-  {
-    label: "Exam Readiness",
-    value: "72%",
-    change: "+5%",
-    up: true,
-    icon: <BadgeCheck className="fill-primary text-white" size={32} />,
-  },
-];
+import { TodaysFocus, UserDashboard } from "@/types/user/userDashboardTypes";
+import {
+  useGetTodaysFocusQuery,
+  useGetDailyProgressQuery,
+  useGetUserDashboardQuery,
+} from "@/redux/features/api/user/userDashboardApi";
 
 export default function PerformanceSummary() {
+  const { data: dashboardResponse } = useGetUserDashboardQuery();
+  const { data: todaysFocusResponse } = useGetTodaysFocusQuery();
+  const { data: dailyProgressResponse } = useGetDailyProgressQuery();
+
+  const dashboard = dashboardResponse?.data as UserDashboard | undefined;
+  const examReadiness = todaysFocusResponse?.data?.exam_readiness as
+    | TodaysFocus["exam_readiness"]
+    | undefined;
+  const dailyProgressData = dailyProgressResponse?.data;
+  const streak = dailyProgressData?.streak;
+  const weeklyPerformance = dailyProgressData?.weekly_performance;
+  const smartRecommendation = todaysFocusResponse?.data?.smart_recommendation;
+  const accuracy = dashboard?.performance_summary.accuracy;
+  const examsTotal = dashboard?.performance_summary.exams_total;
+  const focusTitle = dashboard?.performance_summary.focus_needed.title;
+  const focusAverageScore =
+    dashboard?.performance_summary.focus_needed.average_score;
+  const examReadinessPercentage = examReadiness?.percentage;
+  const examReadinessChange = examReadiness?.change_percentage;
+  const isExamReadinessUp =
+    typeof examReadinessChange === "number" ? examReadinessChange >= 0 : true;
+  const examReadinessChangeText =
+    typeof examReadinessChange === "number"
+      ? `${examReadinessChange > 0 ? "+" : ""}${examReadinessChange}%`
+      : "+5%";
+  const streakDays = streak?.current_days ?? 12;
+  const streakMessage = streak?.message ?? "Keep it up, Nurse Sarah!";
+  const weeklyTotal = weeklyPerformance?.total_answered ?? 324;
+  const weeklyChange = weeklyPerformance?.change_percentage ?? 12;
+  const weeklyChangeText = `${weeklyChange > 0 ? "+" : ""}${weeklyChange}%`;
+  const weeklySeries = weeklyPerformance?.series ?? [];
+  const weeklyChartData =
+    weeklySeries.length > 0
+      ? weeklySeries
+      : [
+          { label: "M", answered_questions: 40 },
+          { label: "T", answered_questions: 55 },
+          { label: "W", answered_questions: 45 },
+          { label: "T", answered_questions: 70 },
+          { label: "F", answered_questions: 60 },
+          { label: "S", answered_questions: 80 },
+          { label: "S", answered_questions: 65 },
+        ];
+  const weeklyMaxAnswered = Math.max(
+    1,
+    ...weeklyChartData.map((item) => item.answered_questions),
+  );
+  const recommendationTitle =
+    smartRecommendation?.title ?? "Targeted: Cardio Meds";
+  const recommendationDescription =
+    smartRecommendation?.description ??
+    "Based on your recent performance, we recommend focusing on Cardiovascular Medications today to boost your overall score by an estimated 4%.";
+  const recommendationQuestionCount =
+    smartRecommendation?.action?.question_count ??
+    smartRecommendation?.question_count ??
+    20;
+
+  const stats = [
+    {
+      label: "Accuracy",
+      value: typeof accuracy === "number" ? `${accuracy.toFixed(1)}%` : "84.2%",
+      change: "+2%",
+      up: true,
+      icon: (
+        <SquareKanban
+          className="fill-primary text-white rotate-180"
+          size={32}
+        />
+      ),
+    },
+    {
+      label: "Exams",
+      value: typeof examsTotal === "number" ? String(examsTotal) : "12",
+      sub: "Total",
+      icon: <ClipboardList className="fill-primary text-white" size={32} />,
+    },
+    {
+      label: "Exam Readiness",
+      value:
+        typeof examReadinessPercentage === "number"
+          ? `${examReadinessPercentage}%`
+          : "72%",
+      change: examReadinessChangeText,
+      up: isExamReadinessUp,
+      icon: <BadgeCheck className="fill-primary text-white" size={32} />,
+    },
+  ];
+
   return (
     <section className="flex flex-col gap-3 md:gap-5">
       <p className="text-sm font-semibold text-slate-400 uppercase tracking-widest md:mb-3">
@@ -85,10 +154,10 @@ export default function PerformanceSummary() {
           </div>
           <div>
             <p className="text-xl md:text-2xl font-bold text-slate-800">
-              12 Day Streak
+              {streakDays} Day Streak
             </p>
             <p className="text-sm  text-gray-5 text-[#4C669A]">
-              Keep it up, Nurse Sarah!
+              {streakMessage}
             </p>
           </div>
         </div>
@@ -100,10 +169,10 @@ export default function PerformanceSummary() {
           <div className="flex items-center justify-between  gap-2 mb-2 ">
             <div>
               <span className="text-xl md:text-2xl font-bold text-slate-800">
-                324
+                {weeklyTotal}
               </span>
               <span className="text-sm  pt-2 text-emerald-500 font-semibold">
-                +12% vs last week
+                {weeklyChangeText} vs last week
               </span>
             </div>
             <div>
@@ -116,18 +185,18 @@ export default function PerformanceSummary() {
             </div>
           </div>
           <div className="flex items-end gap-1 ">
-            {[40, 55, 45, 70, 60, 80, 65].map((h, i) => (
+            {weeklyChartData.map((item, i) => (
               <div
                 key={i}
                 className="flex flex-col items-center gap-0.5 flex-1"
               >
                 <div
                   className="w-full rounded-sm bg-primary"
-                  style={{ height: `${(h / 80) * 100}%` }}
+                  style={{
+                    height: `${(item.answered_questions / weeklyMaxAnswered) * 100}%`,
+                  }}
                 />
-                <span className="text-[8px] text-gray-500">
-                  {["M", "T", "W", "T", "F", "S", "S"][i]}
-                </span>
+                <span className="text-[8px] text-gray-500">{item.label}</span>
               </div>
             ))}
           </div>
@@ -143,10 +212,12 @@ export default function PerformanceSummary() {
               Focus Needed
             </p>
             <p className="text-sm md:text-md xl:text-lg  font-bold text-slate-800">
-              Pharmacology, Cardiac
+              {focusTitle || "Pharmacology, Cardiac"}
             </p>
             <p className="text-[11px] text-slate-400">
-              Average score: 62% (Threshold 75%)
+              {typeof focusAverageScore === "number"
+                ? `Average score: ${focusAverageScore}%`
+                : "Average score: 62% (Threshold 75%)"}
             </p>
           </div>
         </div>
@@ -211,16 +282,14 @@ export default function PerformanceSummary() {
             </span>
           </div>
           <h3 className="text-lg font-bold text-white mb-1">
-            Targeted: Cardio Meds
+            {recommendationTitle}
           </h3>
           <p className="text-xs text-blue-100 mb-3 max-w-xs leading-relaxed">
-            Based on your recent performance, we recommend focusing on
-            Cardiovascular Medications today to boost your overall score by an
-            estimated 4%.
+            {recommendationDescription}
           </p>
           <button className="inline-flex items-center gap-2 bg-white text-blue-700 text-xs font-semibold px-4 py-2 rounded-xl hover:bg-blue-50 transition-colors">
             <ArrowRight size={13} />
-            Start 20-Question Quiz
+            Start {recommendationQuestionCount}-Question Quiz
           </button>
         </div>
       </div>

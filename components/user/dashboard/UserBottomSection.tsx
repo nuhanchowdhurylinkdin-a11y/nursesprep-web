@@ -9,8 +9,9 @@ import {
   Trophy,
   TrendingUp,
 } from "lucide-react";
+import { TopicMastery } from "@/types/user/userDashboardTypes";
+import { useGetPerformanceDetailsQuery } from "@/redux/features/api/user/userDashboardApi";
 
-// ─── Tiny sparkline for study hours ───────────────────────────────────────
 function Sparkline({ data, color }: { data: number[]; color: string }) {
   const w = 80;
   const h = 32;
@@ -36,7 +37,6 @@ function Sparkline({ data, color }: { data: number[]; color: string }) {
   );
 }
 
-// ─── Progress Bar ─────────────────────────────────────────────────────────
 function ProgressBar({ pct, color }: { pct: number; color: string }) {
   return (
     <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
@@ -48,7 +48,7 @@ function ProgressBar({ pct, color }: { pct: number; color: string }) {
   );
 }
 
-const TOPICS = [
+const FALLBACK_TOPICS = [
   {
     name: "Pharmacological Therapies",
     pct: 82,
@@ -84,44 +84,92 @@ const TOPICS = [
   },
 ];
 
-const ACTIVITIES = [
-  {
-    icon: CheckCircle,
-    iconBg: "bg-blue-50",
-    iconColor: "text-primary",
-    title: "Completed Cardiac Quiz",
-    sub: "Score: 87% · 15 questions",
-    time: "2 min ago",
-  },
-  {
-    icon: BookOpen,
-    iconBg: "bg-indigo-50",
-    iconColor: "text-indigo-600",
-    title: "Viewed Lab Values Flashcards",
-    sub: "Reviewed 24 cards in 8 minutes",
-    time: "1 hr ago",
-  },
-  {
-    icon: Trophy,
-    iconBg: "bg-amber-50",
-    iconColor: "text-amber-500",
-    title: "Achievement Unlocked",
-    sub: "10 Day Streak · 2 week award earned",
-    time: "Yesterday",
-  },
-];
+function formatSecondsToMinutesSeconds(totalSeconds: number): string {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = Math.floor(totalSeconds % 60);
+  return `${minutes}m ${seconds}s`;
+}
+
+function mapTopicMasteryToDisplay(topics: TopicMastery[]) {
+  if (topics.length === 0) {
+    return FALLBACK_TOPICS;
+  }
+
+  return topics.map((topic) => {
+    let color = "#2563eb";
+    let icon = BookOpen;
+    let iconBg = "bg-blue-50";
+    let iconColor = "text-primary";
+    let statusColor = "text-emerald-600";
+    let statusLabel = "Strong";
+
+    if (topic.status === "needs_attention") {
+      color = "#ef4444";
+      icon = ClipboardList;
+      iconBg = "bg-red-50";
+      iconColor = "text-red-500";
+      statusColor = "text-red-500";
+      statusLabel = "Needs Attention";
+    } else if (topic.status === "moderate") {
+      color = "#f59e0b";
+      icon = ShieldAlert;
+      iconBg = "bg-amber-50";
+      iconColor = "text-amber-500";
+      statusColor = "text-amber-500";
+      statusLabel = "Moderate";
+    }
+
+    return {
+      name: topic.topic_name,
+      pct: topic.accuracy_rate,
+      color,
+      icon,
+      iconBg,
+      iconColor,
+      status: statusLabel,
+      note: topic.insight,
+      statusColor,
+    };
+  });
+}
 
 export default function UserBottomSection() {
+  const { data: performanceDetailsResponse } = useGetPerformanceDetailsQuery({
+    period: "7d",
+  });
+  const performanceDetails = performanceDetailsResponse?.data;
+
+  const performanceOverview = performanceDetails?.overview;
+  const topicMastery = performanceDetails?.topic_mastery as
+    | TopicMastery[]
+    | undefined;
+  const timePerQuestionSeconds = performanceOverview?.time_per_question_seconds;
+  const timePerQuestionImprovement =
+    performanceOverview?.time_per_question_improvement;
+  const studyHours = performanceOverview?.study_hours;
+  const topics =
+    topicMastery && topicMastery.length > 0
+      ? mapTopicMasteryToDisplay(topicMastery)
+      : FALLBACK_TOPICS;
+
+  const timeLabel =
+    timePerQuestionSeconds != null
+      ? formatSecondsToMinutesSeconds(timePerQuestionSeconds)
+      : "1m 12s";
+
+  const improvementLabel =
+    typeof timePerQuestionImprovement === "number"
+      ? `${timePerQuestionImprovement}% Improvement`
+      : "6% Improvement";
+
   return (
     <div className="flex flex-col gap-5">
-      {/* ── Detailed Performance ─────────────────────────── */}
       <section>
         <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">
           Detailed Performance
         </p>
 
         <div className="grid grid-cols-2 gap-3 mb-3">
-          {/* Time / Question */}
           <div className="bg-white rounded-2xl border border-slate-100 px-4 py-3.5 shadow-sm">
             <div className="flex items-center gap-1.5 mb-1">
               <Timer size={14} className="text-slate-400" />
@@ -129,13 +177,12 @@ export default function UserBottomSection() {
                 Time / Question
               </p>
             </div>
-            <p className="text-2xl font-bold text-slate-800">1m 12s</p>
+            <p className="text-2xl font-bold text-slate-800">{timeLabel}</p>
             <span className="inline-block mt-1 text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-              6% Improvement
+              {improvementLabel}
             </span>
           </div>
 
-          {/* Study Hours */}
           <div className="bg-white rounded-2xl border border-slate-100 px-4 py-3.5 shadow-sm">
             <div className="flex items-center justify-between mb-1">
               <div className="flex items-center gap-1.5">
@@ -146,13 +193,14 @@ export default function UserBottomSection() {
               </div>
               <Sparkline data={[2, 3.5, 2.5, 4, 3, 5, 4.5]} color="#2563eb" />
             </div>
-            <p className="text-2xl font-bold text-slate-800">4.5 hrs</p>
+            <p className="text-2xl font-bold text-slate-800">
+              {studyHours != null ? `${studyHours} hrs` : "4.5 hrs"}
+            </p>
             <span className="text-[10px] text-slate-400">This week</span>
           </div>
         </div>
       </section>
 
-      {/* ── Topic Mastery ─────────────────────────────────── */}
       <section>
         <div className="flex items-center justify-between mb-3">
           <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest">
@@ -164,7 +212,7 @@ export default function UserBottomSection() {
         </div>
 
         <div className="flex flex-col gap-3">
-          {TOPICS.map(
+          {topics.map(
             ({
               name,
               pct,
@@ -206,35 +254,6 @@ export default function UserBottomSection() {
                     {note}
                   </span>
                 </div>
-              </div>
-            ),
-          )}
-        </div>
-      </section>
-
-      {/* ── Recent Activity ───────────────────────────────── */}
-      <section>
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">
-          Recent Activity
-        </p>
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm divide-y divide-slate-50">
-          {ACTIVITIES.map(
-            ({ icon: Icon, iconBg, iconColor, title, sub, time }, i) => (
-              <div key={i} className="flex items-center gap-3 px-4 py-3.5">
-                <div
-                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${iconBg}`}
-                >
-                  <Icon className={iconColor} size={16} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold text-slate-800 truncate">
-                    {title}
-                  </p>
-                  <p className="text-[10px] text-slate-400 truncate">{sub}</p>
-                </div>
-                <span className="text-[10px] text-slate-300 shrink-0 whitespace-nowrap">
-                  {time}
-                </span>
               </div>
             ),
           )}

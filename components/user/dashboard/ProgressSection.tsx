@@ -1,5 +1,16 @@
-import { Settings2 } from "lucide-react";
 import { useState } from "react";
+import toast from "react-hot-toast";
+import {
+  DailyProgress,
+  DailyProgressResponse,
+  PerformanceOverview,
+} from "@/types/user/userDashboardTypes";
+import {
+  useGetDailyProgressQuery,
+  useGetPerformanceDetailsQuery,
+  useUpdateDailyGoalMutation,
+} from "@/redux/features/api/user/userDashboardApi";
+import AdjustDailyGoalSection from "@/components/user/dashboard/AdjustDailyGoalSection";
 
 function LineChart({ data, color }: { data: number[]; color: string }) {
   const w = 400;
@@ -91,16 +102,69 @@ const MONTH = [
   74, 71, 78, 80, 76, 82, 85, 81, 88, 91, 95,
 ];
 
-const ProgressSection = ({
-  chartTab,
-  setChartTab,
-}: {
-  chartTab: string;
+type ProgressSectionProps = {
+  chartTab: "week" | "month";
   setChartTab: (v: "week" | "month") => void;
-}) => {
+};
+
+const ProgressSection = ({ chartTab, setChartTab }: ProgressSectionProps) => {
+  const { data: dailyProgressResponse, refetch: refetchDailyProgress } =
+    useGetDailyProgressQuery();
+  const dailyProgressData = dailyProgressResponse?.data;
+
+  const { data: performanceDetailsResponse } = useGetPerformanceDetailsQuery({
+    period: "7d",
+  });
+  const performanceDetails = performanceDetailsResponse?.data;
+
+  const [updateDailyGoal, { isLoading: isUpdatingDailyGoal }] =
+    useUpdateDailyGoalMutation();
+
   const DAY_LABELS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
   const chartData = chartTab === "week" ? WEEK : MONTH;
-  const [dailyGoal, setDailyGoal] = useState(50);
+  const dailyGoalMeta = dailyProgressData?.daily_goal as
+    | DailyProgressResponse["daily_goal"]
+    | undefined;
+  const dailyProgress = dailyProgressData?.daily_progress as
+    | DailyProgress
+    | undefined;
+  const completionPercentage = dailyProgress?.completion_percentage ?? 0;
+  const answeredQuestions = dailyProgress?.answered_questions;
+  const targetQuestions = dailyProgress?.target_questions;
+  const overallAccuracy = performanceDetails?.overview.overall_accuracy as
+    | PerformanceOverview["overall_accuracy"]
+    | undefined;
+  const overallAccuracyChange = performanceDetails?.overview
+    .overall_accuracy_change as
+    | PerformanceOverview["overall_accuracy_change"]
+    | undefined;
+  const isAccuracyUp =
+    typeof overallAccuracyChange === "number"
+      ? overallAccuracyChange >= 0
+      : true;
+  const accuracyChangeText =
+    typeof overallAccuracyChange === "number"
+      ? `${overallAccuracyChange > 0 ? "+" : ""}${overallAccuracyChange}%`
+      : "+5.4%";
+  const allowedOptions =
+    dailyGoalMeta?.allowed_options && dailyGoalMeta.allowed_options.length > 0
+      ? dailyGoalMeta.allowed_options
+      : [10, 25, 50, 100, 150, 200];
+
+  const handleSaveDailyGoal = (target: number) => {
+    updateDailyGoal({ target_questions: target })
+      .unwrap()
+      .then(() => {
+        toast.success("Daily goal updated.");
+        refetchDailyProgress();
+      })
+      .catch((error: unknown) => {
+        const apiError = error as { data?: { message?: string } };
+        const message =
+          apiError.data?.message || "Failed to update daily goal.";
+        toast.error(message);
+      });
+  };
   return (
     <section className="space-y-8">
       <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">
@@ -113,8 +177,15 @@ const ProgressSection = ({
               <p className="text-xs font-bold text-slate-700">
                 Overall Accuracy
               </p>
-              <p className="text-sm md:text-md xl:text-lg text-emerald-500 font-semibold">
-                +5.4% since last week
+              <p className="text-2xl font-bold text-slate-800">
+                {overallAccuracy != null ? `${overallAccuracy}%` : "—"}
+              </p>
+              <p
+                className={`text-sm md:text-md xl:text-lg font-semibold ${
+                  isAccuracyUp ? "text-emerald-500" : "text-red-500"
+                }`}
+              >
+                {accuracyChangeText} since last 7 days
               </p>
             </div>
             <div className="flex gap-1">
@@ -146,49 +217,22 @@ const ProgressSection = ({
           <p className="text-xs font-bold text-slate-700 self-start">
             Daily Goal
           </p>
-          <DonutChart pct={60} />
+          <DonutChart pct={completionPercentage} />
           <p className="text-sm md:text-md xl:text-lg text-slate-400 text-center">
             Daily Question Goal
             <br />
-            Best 50 questions in this week
+            {answeredQuestions != null && targetQuestions != null
+              ? `Answered ${answeredQuestions} of ${targetQuestions} questions today`
+              : "Best 50 questions in this week"}
           </p>
         </div>
       </div>
-      <div className="bg-white rounded-2xl border border-slate-100 px-5 py-4 shadow-sm">
-        <div className="flex items-center gap-2 mb-4">
-          <Settings2 size={16} className="text-primary" />
-          <p className="text-sm md:text-md xl:text-lg  font-bold text-slate-800">
-            Adjust Daily Goal
-          </p>
-        </div>
-        <div className="flex items-center justify-between mb-2">
-          <p className="text-xs text-slate-500 font-medium">Daily Questions</p>
-          <span className="text-sm md:text-md xl:text-lg  font-bold text-slate-800">
-            {dailyGoal}
-          </span>
-        </div>
-        <div className="relative mb-3">
-          <input
-            type="range"
-            min={10}
-            max={200}
-            step={5}
-            value={dailyGoal}
-            onChange={(e) => setDailyGoal(Number(e.target.value))}
-            className="w-full h-1.5 rounded-full appearance-none bg-slate-200 accent-blue-600 cursor-pointer"
-          />
-          <div className="flex justify-between mt-1">
-            {[10, 50, 100, 150, 200].map((v) => (
-              <span key={v} className="text-[9px] text-slate-300">
-                {v}
-              </span>
-            ))}
-          </div>
-        </div>
-        <button className="w-full bg-primary hover:bg-blue-700 text-white text-xs font-semibold py-2.5 rounded-xl transition-colors">
-          Save Daily Goal
-        </button>
-      </div>
+      <AdjustDailyGoalSection
+        allowedOptions={allowedOptions}
+        currentTarget={dailyGoalMeta?.current_target}
+        isSaving={isUpdatingDailyGoal}
+        onSave={handleSaveDailyGoal}
+      />
     </section>
   );
 };

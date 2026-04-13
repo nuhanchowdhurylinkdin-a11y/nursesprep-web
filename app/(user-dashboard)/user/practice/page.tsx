@@ -39,6 +39,8 @@ export default function UserPracticePage() {
   const [submitSession, { isLoading: isSubmittingSession }] = useSubmitSessionMutation();
   const [sessionResults, setSessionResults] = useState<SubmitSessionResponse | null>(null);
   const [visibleReviewCount, setVisibleReviewCount] = useState(2);
+  const [examAnalysisFilter, setExamAnalysisFilter] = useState<"all" | "incorrect" | "correct">("all");
+  const [expandedAnalysisQuestionId, setExpandedAnalysisQuestionId] = useState<string | null>(null);
 
   const { data: categoriesTopicsData } = useGetCategoriesTopicsQuery();
 
@@ -246,6 +248,8 @@ export default function UserPracticePage() {
 
       setSessionResults(response.data);
       setVisibleReviewCount(2);
+      setExamAnalysisFilter("all");
+      setExpandedAnalysisQuestionId(null);
       setPracticeSession(null);
       toast.success("Session submitted successfully!");
     } catch (error: any) {
@@ -398,6 +402,297 @@ export default function UserPracticePage() {
   }
 
   if (sessionResults) {
+    const formatDuration = (totalSeconds: number) => {
+      const safeSeconds = Number.isFinite(totalSeconds) ? Math.max(0, Math.floor(totalSeconds)) : 0;
+      const minutes = Math.floor(safeSeconds / 60);
+      const seconds = safeSeconds % 60;
+      return `${minutes}m ${String(seconds).padStart(2, "0")}s`;
+    };
+
+    const derivedTimeTakenSeconds = (() => {
+      if (typeof sessionResults.time_taken_seconds === "number") {
+        return sessionResults.time_taken_seconds;
+      }
+      if (sessionResults.submitted_at) {
+        const started = new Date(sessionResults.started_at).getTime();
+        const submitted = new Date(sessionResults.submitted_at).getTime();
+        if (Number.isFinite(started) && Number.isFinite(submitted) && submitted >= started) {
+          return Math.floor((submitted - started) / 1000);
+        }
+      }
+      return null;
+    })();
+
+    if (sessionResults.mode === "exam") {
+      const passed = sessionResults.passed ?? null;
+      const accuracy = Math.round(sessionResults.score_percentage);
+      const passLabel = passed === null
+        ? "Exam Completed"
+        : passed
+          ? "PASS - NCLEX STANDARDS"
+          : "DID NOT PASS - NCLEX STANDARDS";
+
+      const passDescription = passed === null
+        ? "Your exam has been submitted. Review your performance below."
+        : passed
+          ? "Your performance meets the current proficiency benchmark for the licensure examination."
+          : "Your performance is below the current proficiency benchmark. Review incorrect questions and retry.";
+
+      const focusCategoryName = sessionResults.filters?.category?.name || "-";
+      const timeSpentLabel = derivedTimeTakenSeconds === null ? "-" : formatDuration(derivedTimeTakenSeconds);
+      const totalQuestionsLabel = String(sessionResults.total_questions ?? sessionResults.questions?.length ?? 0);
+
+      const allQuestions = sessionResults.questions ?? [];
+      const analysisQuestions = allQuestions.filter((q) => {
+        if (examAnalysisFilter === "all") return true;
+        if (examAnalysisFilter === "correct") return q.is_correct === true;
+        if (examAnalysisFilter === "incorrect") return q.is_correct === false;
+        return true;
+      });
+
+      const handleReviewIncorrect = () => {
+        setExamAnalysisFilter("incorrect");
+        setExpandedAnalysisQuestionId(null);
+        const el = document.getElementById("exam-detailed-analysis");
+        el?.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+
+      return (
+        <div className="min-h-screen bg-slate-50 px-2 py-5">
+          <div className="mx-auto w-full max-w-5xl">
+            <div className="rounded-3xl border border-slate-200 bg-white p-4 md:p-6">
+              <div className="flex flex-col items-center text-center">
+                <div className="relative h-28 w-28">
+                  <svg className="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="54" fill="none" stroke="#e2e8f0" strokeWidth="10" />
+                    <circle
+                      cx="60"
+                      cy="60"
+                      r="54"
+                      fill="none"
+                      stroke="#2563eb"
+                      strokeWidth="10"
+                      strokeDasharray={`${(accuracy / 100) * 2 * Math.PI * 54} ${2 * Math.PI * 54}`}
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <p className="text-3xl font-bold text-slate-900">{accuracy}%</p>
+                    <p className="text-xs font-semibold text-slate-500">Accuracy</p>
+                  </div>
+                </div>
+
+                <p className="mt-4 text-xs font-semibold text-slate-500">Final Performance Score</p>
+              </div>
+
+              <div
+                className={`mt-6 flex items-start gap-3 rounded-2xl border p-4 ${
+                  passed === false
+                    ? "border-red-200 bg-red-50"
+                    : "border-emerald-200 bg-emerald-50"
+                }`}
+              >
+                <div
+                  className={`mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-full border ${
+                    passed === false
+                      ? "border-red-200 bg-white text-red-600"
+                      : "border-emerald-200 bg-white text-emerald-600"
+                  }`}
+                >
+                  {passed === false ? "✕" : "✓"}
+                </div>
+                <div className="min-w-0">
+                  <p
+                    className={`text-sm font-bold ${
+                      passed === false ? "text-red-700" : "text-emerald-700"
+                    }`}
+                  >
+                    {passLabel}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    {passDescription}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-6 grid gap-4 md:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                    <p className="text-xs font-semibold text-slate-500">Time Spent</p>
+                    <p className="mt-2 text-xl font-bold text-slate-900">{timeSpentLabel}</p>
+                  </div>
+                  <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                    <p className="text-xs font-semibold text-slate-500">Questions</p>
+                    <p className="mt-2 text-xl font-bold text-slate-900">{totalQuestionsLabel}</p>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <p className="text-xs font-semibold text-slate-500">Focus Category</p>
+                  <p className="mt-2 text-sm font-bold text-slate-900">{focusCategoryName}</p>
+                </div>
+              </div>
+
+              <div id="exam-detailed-analysis" className="mt-8">
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Detailed Analysis</p>
+
+                <div className="mt-3 grid grid-cols-3 rounded-2xl bg-slate-100 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setExamAnalysisFilter("all")}
+                    className={`h-10 rounded-xl text-xs font-semibold transition-colors ${
+                      examAnalysisFilter === "all" ? "bg-blue-600 text-white" : "text-slate-600 hover:bg-slate-200"
+                    }`}
+                  >
+                    All ({sessionResults.total_questions})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setExamAnalysisFilter("incorrect")}
+                    className={`h-10 rounded-xl text-xs font-semibold transition-colors ${
+                      examAnalysisFilter === "incorrect" ? "bg-blue-600 text-white" : "text-slate-600 hover:bg-slate-200"
+                    }`}
+                  >
+                    Incorrect ({sessionResults.incorrect_count})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setExamAnalysisFilter("correct")}
+                    className={`h-10 rounded-xl text-xs font-semibold transition-colors ${
+                      examAnalysisFilter === "correct" ? "bg-blue-600 text-white" : "text-slate-600 hover:bg-slate-200"
+                    }`}
+                  >
+                    Correct ({sessionResults.correct_count})
+                  </button>
+                </div>
+
+                <div className="mt-4 space-y-4">
+                  {analysisQuestions.map((q) => {
+                    const isCorrect = q.is_correct === true;
+                    const isIncorrect = q.is_correct === false;
+                    const badgeText = q.category?.name || "";
+                    const isExpanded = expandedAnalysisQuestionId === q.session_question_id;
+                    const correctAnswerKeys = q.correct_answers ?? [];
+
+                    return (
+                      <div key={q.session_question_id} className="rounded-2xl border border-slate-200 bg-white">
+                        <div className="flex items-start gap-3 p-4">
+                          <div
+                            className={`inline-flex h-8 w-8 items-center justify-center rounded-xl text-xs font-bold ${
+                              isIncorrect
+                                ? "bg-red-50 text-red-600"
+                                : isCorrect
+                                  ? "bg-emerald-50 text-emerald-600"
+                                  : "bg-slate-100 text-slate-600"
+                            }`}
+                            aria-label={isIncorrect ? "Incorrect" : isCorrect ? "Correct" : "Unanswered"}
+                          >
+                            {q.question_number}
+                          </div>
+
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-start justify-between gap-3">
+                              <p className="text-sm font-semibold leading-relaxed text-slate-900">
+                                {q.question_prompt}
+                              </p>
+                              {badgeText ? (
+                                <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                                  {badgeText}
+                                </span>
+                              ) : null}
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => setExpandedAnalysisQuestionId(isExpanded ? null : q.session_question_id)}
+                              className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-blue-600 hover:text-blue-700"
+                            >
+                              VIEW RATIONALE →
+                            </button>
+                          </div>
+                        </div>
+
+                        {isExpanded ? (
+                          <div className="border-t border-slate-200 p-4">
+                            <div className="grid gap-3 md:grid-cols-2">
+                              {q.options.map((option) => {
+                                const isUserSelected = q.selected_answers?.includes(option.key) ?? false;
+                                const isCorrectAnswer = correctAnswerKeys.includes(option.key);
+
+                                let optionClassName = "border-slate-200 bg-slate-50 text-slate-700";
+                                let indicator: ReactNode = null;
+
+                                if (isCorrectAnswer) {
+                                  optionClassName = "border-emerald-200 bg-emerald-50 text-slate-700";
+                                  indicator = <span className="text-emerald-500">✓</span>;
+                                }
+
+                                if (isUserSelected && !isCorrectAnswer) {
+                                  optionClassName = "border-red-200 bg-red-50 text-slate-700";
+                                  indicator = <span className="text-red-500">✕</span>;
+                                }
+
+                                return (
+                                  <div
+                                    key={option.key}
+                                    className={`flex min-h-[48px] items-center justify-between rounded-lg border px-3 py-2.5 text-sm transition-colors ${optionClassName}`}
+                                  >
+                                    <span className="pr-3 leading-snug">{option.text}</span>
+                                    {indicator ? (
+                                      <span className="flex h-5 w-5 items-center justify-center text-sm font-bold">
+                                        {indicator}
+                                      </span>
+                                    ) : null}
+                                  </div>
+                                );
+                              })}
+                            </div>
+
+                            {q.explanation_main ? (
+                              <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                                <p className="text-xs font-bold text-slate-700">Rationale</p>
+                                <p className="mt-2 text-sm leading-relaxed text-slate-700">{q.explanation_main}</p>
+                              </div>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSessionResults(null);
+                      setPracticeSession(null);
+                      setCurrentQuestionIndex(0);
+                      setSelectedAnswers({});
+                      setSubmittedQuestions(new Set());
+                      setVisibleReviewCount(2);
+                      setExamAnalysisFilter("all");
+                      setExpandedAnalysisQuestionId(null);
+                    }}
+                    className="inline-flex h-11 items-center justify-center rounded-2xl border border-slate-200 bg-white px-6 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    Retake Exam
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleReviewIncorrect}
+                    className="inline-flex h-11 items-center justify-center rounded-2xl bg-blue-600 px-6 text-sm font-semibold text-white hover:bg-blue-700"
+                  >
+                    Review Incorrect
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     const passPercentage = 75; // Assuming 75% is pass threshold
     const isPassed = sessionResults.score_percentage >= passPercentage;
 

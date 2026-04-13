@@ -63,10 +63,38 @@ export const adminUserManageApi = baseApi.injectEndpoints({
       invalidatesTags: ["AdminUsers"],
     }),
 
-    // POST /auth/change-password (admin reset)
+    // PATCH /admin-user-manage/restore-account/:id
+    restoreUserAccount: builder.mutation<ApiResponse<unknown>, string>({
+      query: (id) => ({
+        url: `/admin-user-manage/restore-account/${id}`,
+        method: "PATCH",
+      }),
+      invalidatesTags: ["AdminUsers"],
+    }),
+
+    // GET /admin-user-manage/deleted-users
+    getDeletedUsers: builder.query<
+      ApiResponse<AdminUserListResponse>,
+      AdminUserListQueryParams | void
+    >({
+      query: (params) => {
+        const queryParams = new URLSearchParams();
+        if (params?.page) queryParams.set("page", String(params.page));
+        if (params?.limit) queryParams.set("limit", String(params.limit));
+        
+        const qs = queryParams.toString();
+        return {
+          url: `/admin-user-manage/deleted-users${qs ? `?${qs}` : ""}`,
+          method: "GET",
+        };
+      },
+      providesTags: ["AdminUsers"],
+    }),
+
+    // POST /auth/change-password
     adminChangePassword: builder.mutation<
       ApiResponse<unknown>,
-      { userId: string; newPassword: string }
+      { email: string; current_password?: string; new_password: string }
     >({
       query: (body) => ({
         url: `/auth/change-password`,
@@ -82,5 +110,7 @@ export const {
   useGetAdminUserProfileQuery,
   useGetAdminUserExamHistoryQuery,
   useDisableUserAccountMutation,
+  useRestoreUserAccountMutation,
+  useGetDeletedUsersQuery,
   useAdminChangePasswordMutation,
 } = adminUserManageApi;

@@ -20,6 +20,7 @@ import { useAppDispatch } from "@/redux/store/hooks";
 import { clearAuth } from "@/redux/features/slice/authSlice";
 import { deleteCookie, setCookie } from "@/utils/cookie";
 import { useRouter } from "next/navigation";
+import { baseApi } from "@/redux/features/api/baseApi";
 
 const navItems = [
   { label: "Dashboard", href: "/user", icon: LayoutDashboard },
@@ -49,6 +50,7 @@ const SidebarContent = ({
 
   const handleLogout = () => {
      dispatch(clearAuth());
+     dispatch(baseApi.util.resetApiState());
      setCookie("accessToken", "");
      setCookie("refreshToken", "");
      deleteCookie("accessToken");

@@ -1,10 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ChevronRight, CreditCard, ShieldCheck, Megaphone, Save, Loader2 } from "lucide-react";
-import { useCreatePlanMutation } from "@/redux/features/api/admin/adminSubscriptonApi";
-import { useRouter } from "next/navigation";
+import { 
+  useCreatePlanMutation, 
+  useUpdatePlanMutation,
+  useGetActivePlansQuery 
+} from "@/redux/features/api/admin/adminSubscriptonApi";
+import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 
 function SectionCard({ icon: Icon, title, children }: {
@@ -59,7 +63,12 @@ const PLAN_TYPES = [
 
 export default function CreateSubscriptionPlanPage() {
   const router = useRouter();
-  const [createPlan, { isLoading: isSaving }] = useCreatePlanMutation();
+  const searchParams = useSearchParams();
+  const editId = searchParams.get("edit");
+  
+  const [createPlan, { isLoading: isCreating }] = useCreatePlanMutation();
+  const [updatePlan, { isLoading: isUpdating }] = useUpdatePlanMutation();
+  const { data: plansRes } = useGetActivePlansQuery(undefined, { skip: !editId });
 
   const [planName, setPlanName] = useState("");
   const [planType, setPlanType] = useState("annual");
@@ -68,19 +77,44 @@ export default function CreateSubscriptionPlanPage() {
   const [features, setFeatures] = useState([true, true, false, false]);
   const [description, setDescription] = useState("");
   const [discountBadge, setDiscountBadge] = useState("");
+  const [isActive, setIsActive] = useState(true);
+
+  // Sync state if in edit mode
+  useEffect(() => {
+    if (editId && plansRes?.data) {
+      const plan = plansRes.data.find(p => p.id === editId);
+      if (plan) {
+        setPlanName(plan.name);
+        setPlanType(plan.plan_type);
+        setDurationDays(plan.duration_days.toString());
+        setAmount(plan.price.toString());
+        setFeatures([
+          plan.unlimited_practice_questions,
+          plan.mock_exams_simulator,
+          plan.full_study_library_access,
+          plan.performance_analytics
+        ]);
+        setDescription(plan.description);
+        setDiscountBadge(plan.discount_badge_text);
+        setIsActive(plan.is_active);
+      }
+    }
+  }, [editId, plansRes]);
+
+  const isSaving = isCreating || isUpdating;
 
   function toggleFeature(i: number) {
     setFeatures((prev) => prev.map((f, idx) => (idx === i ? !f : f)));
   }
 
-  const handleCreate = async () => {
+  const handleSave = async () => {
     if (!planName || !amount) {
       toast.error("Please fill in all required fields.");
       return;
     }
 
     try {
-      const payload = {
+      const payload: any = {
         name: planName,
         price: parseFloat(amount),
         plan_type: planType,
@@ -91,29 +125,39 @@ export default function CreateSubscriptionPlanPage() {
         performance_analytics: features[3],
         description,
         discount_badge_text: discountBadge,
-        stripe_price_id: "stripePriceId",
-        is_active: true,
+        is_active: isActive,
       };
 
-      await createPlan(payload).unwrap();
-      toast.success("Plan created successfully!");
+      // Only include stripe_price_id on create if needed, 
+      // but based on your error, the update endpoint forbids it.
+      if (!editId) {
+        payload.stripe_price_id = "stripePriceId"; // Or whatever logic for new plans
+      }
+
+      if (editId) {
+        await updatePlan({ id: editId, body: payload }).unwrap();
+        toast.success("Plan updated successfully!");
+      } else {
+        await createPlan(payload).unwrap();
+        toast.success("Plan created successfully!");
+      }
       router.push("/admin/billing/plans");
     } catch (error: any) {
-      toast.error(error?.data?.message || "Failed to save subscription plan.");
+      toast.error(error?.data?.message || `Failed to ${editId ? 'update' : 'create'} subscription plan.`);
     }
   };
 
   return (
-    <div className="max-w-5xl mx-auto flex flex-col gap-5 py-10">
+    <div className="max-w-5xl mx-auto flex flex-col gap-5 py-10 px-4 md:px-0">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 text-xs text-slate-400">
-        <Link href="/admin/billing/plans" className="hover:text-primary transition-colors">+ Subscriptions</Link>
+        <Link href="/admin/billing/plans" className="hover:text-primary transition-colors">Subscriptions</Link>
         <ChevronRight size={11} />
-        <span className="text-slate-600 font-medium">Create New Plan</span>
+        <span className="text-slate-600 font-medium">{editId ? 'Edit' : 'Create'} Plan</span>
       </nav>
 
       <h1 className="text-2xl font-bold text-slate-800 -mt-1">
-        Create New Subscription Plan
+        {editId ? 'Edit' : 'Create New'} Subscription Plan
       </h1>
 
       {/* ── Plan Details ── */}
@@ -151,6 +195,13 @@ export default function CreateSubscriptionPlanPage() {
               <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)}
                 placeholder="0.00"
                 className="w-full px-3.5 py-2.5 text-sm text-slate-700 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50 transition-all" />
+            </div>
+            <div className="flex items-center gap-3 pt-6">
+               <label className="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" checked={isActive} onChange={() => setIsActive(!isActive)} className="sr-only peer" />
+                <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                <span className="ms-3 text-xs font-semibold text-slate-500">Plan is Active</span>
+              </label>
             </div>
           </div>
         </div>
@@ -190,16 +241,16 @@ export default function CreateSubscriptionPlanPage() {
 
       {/* Action bar */}
       <div className="flex items-center justify-end gap-3 pt-1">
-        <Link href="/admin/billing/plans" className="text-sm font-semibold text-slate-500 hover:text-slate-700 px-4 py-2.5 transition-colors">
+        <Link href="/admin/billing/plans" className="text-sm font-semibold text-slate-500 hover:text-slate-700 px-4 py-2.5 transition-colors font-bold">
           Discard Changes
         </Link>
         <button 
-          onClick={handleCreate}
+          onClick={handleSave}
           disabled={isSaving}
-          className={`flex items-center gap-2 text-sm font-semibold px-5 py-2.5 rounded-xl transition-all shadow-sm
+          className={`flex items-center gap-2 text-sm font-semibold px-6 py-2.5 rounded-xl transition-all shadow-sm font-bold
             ${isSaving ? "bg-slate-100 text-slate-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"}`}>
           {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
-          {isSaving ? "Creating..." : "Create Plan"}
+          {isSaving ? (editId ? "Updating..." : "Creating...") : (editId ? "Update Plan" : "Create Plan")}
         </button>
       </div>
 
@@ -210,3 +261,4 @@ export default function CreateSubscriptionPlanPage() {
     </div>
   );
 }
+

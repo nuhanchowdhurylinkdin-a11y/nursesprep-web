@@ -7,7 +7,8 @@ import { User } from "@/types/user";
 import { 
   useUpdateProfileMutation, 
   useRequestEmailChangeMutation, 
-  useVerifyEmailChangeMutation 
+  useVerifyEmailChangeMutation,
+  useDeleteMeMutation
 } from "@/redux/features/api/auth/authApi";
 import Image from "next/image";
 import ProfileOtpModal from "../profile/ProfileOtpModal";
@@ -44,8 +45,44 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
   const [updateProfile, { isLoading: isSaving }] = useUpdateProfileMutation();
   const [requestEmailChange, { isLoading: isRequestingEmail }] = useRequestEmailChangeMutation();
   const [verifyEmailChange, { isLoading: isVerifyingEmail }] = useVerifyEmailChangeMutation();
+  const [deleteMe] = useDeleteMeMutation();
   
   const [isSaved, setIsSaved] = useState(false);
+
+  const handleAccountDelete = async () => {
+    toast((t) => (
+      <div className="flex flex-col gap-3 p-1">
+        <p className="text-xs font-bold text-slate-800 leading-relaxed">
+          Are you sure you want to delete your account? <br/>
+          <span className="text-red-500 font-medium italic">This action is permanent and cannot be undone.</span>
+        </p>
+        <div className="flex items-center justify-end gap-2 text-xs">
+           <button 
+             onClick={() => toast.dismiss(t.id)}
+             className="px-3 py-1.5 font-bold text-slate-400 hover:text-slate-600 transition-colors"
+           >
+             Cancel
+           </button>
+           <button 
+             onClick={async () => {
+               toast.dismiss(t.id);
+               try {
+                 await deleteMe().unwrap();
+                 toast.success("Account deleted successfully");
+                 // Refresh or logout logic would go here, usually baseApi handles tags
+                 window.location.href = "/login";
+               } catch (error: any) {
+                 toast.error(error?.data?.message || "Failed to delete account");
+               }
+             }}
+             className="px-4 py-1.5 font-bold bg-red-500 hover:bg-red-600 text-white rounded-lg shadow-sm transition-colors"
+           >
+             Yes, Delete
+           </button>
+        </div>
+      </div>
+    ), { duration: 6000, position: "top-center", style: { minWidth: '320px' } });
+  };
 
   useEffect(() => {
     if (user) {
@@ -247,6 +284,17 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
           {isSaving ? "Saving Changes..." : isSaved ? "Changes Saved Successfully!" : "Save Changes"}
         </button>
       </form>
+
+      <div className="mt-10 pt-8 border-t border-red-50">
+        <h3 className="text-sm font-bold text-red-600 mb-1">Danger Zone</h3>
+        <p className="text-xs text-slate-400 mb-4">Once you delete your account, there is no going back. Please be certain.</p>
+        <button 
+          onClick={handleAccountDelete}
+          className="text-xs font-bold text-red-500 hover:text-red-700 hover:bg-red-50 transition-all px-4 py-2 rounded-xl border border-red-100"
+        >
+          Permanently Delete My Account
+        </button>
+      </div>
 
       {/* Email Change Request Modal */}
       {showEmailModal && (

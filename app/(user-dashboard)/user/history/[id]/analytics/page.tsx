@@ -16,7 +16,7 @@ function AccuracyChart() {
   const min = 0;
 
   const pts = vals.map((v, i) => {
-    const x = (i / (vals.length - 1)) * W;
+    const x = vals.length > 1 ? (i / (vals.length - 1)) * W : W / 2;
     const y = H - ((v - min) / (max - min)) * (H - 20) - 10;
     return { x, y };
   });

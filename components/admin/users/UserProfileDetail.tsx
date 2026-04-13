@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -24,6 +24,7 @@ import {
   useGetAdminUserProfileQuery,
   useGetAdminUserExamHistoryQuery,
   useDisableUserAccountMutation,
+  useRestoreUserAccountMutation,
   useAdminChangePasswordMutation,
 } from "@/redux/features/api/admin/adminUserManageApi";
 import toast from "react-hot-toast";
@@ -178,6 +179,117 @@ function ConfirmModal({
     </div>
   );
 }
+
+// ── Reset Password Modal ────────────────────────────────────────────────────
+function ResetPasswordModal({
+  isOpen,
+  email: initialEmail,
+  isLoading,
+  onConfirm,
+  onCancel,
+}: {
+  isOpen: boolean;
+  email: string;
+  isLoading: boolean;
+  onConfirm: (data: any) => void;
+  onCancel: () => void;
+}) {
+  const [formData, setFormData] = useState({
+    email: initialEmail,
+    current_password: "",
+    new_password: "",
+    confirm_password: "",
+  });
+
+  if (!isOpen) return null;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (formData.new_password !== formData.confirm_password) {
+      toast.error("Passwords do not match");
+      return;
+    }
+    onConfirm(formData);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onCancel} />
+      <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+        <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+          <h3 className="text-lg font-bold text-slate-900">Reset Password</h3>
+          <button onClick={onCancel} className="p-1.5 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer">
+            <X size={18} className="text-slate-500" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Email Address</label>
+            <input 
+              type="email" 
+              value={formData.email} 
+              disabled 
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-500 cursor-not-allowed"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Current Password</label>
+            <input 
+              type="password" 
+              required
+              placeholder="Enter current password"
+              value={formData.current_password}
+              onChange={(e) => setFormData({...formData, current_password: e.target.value})}
+              className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary/50 transition-all"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">New Password</label>
+            <input 
+              type="password" 
+              required
+              placeholder="Enter new password"
+              value={formData.new_password}
+              onChange={(e) => setFormData({...formData, new_password: e.target.value})}
+              className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary/50 transition-all"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Confirm New Password</label>
+            <input 
+              type="password" 
+              required
+              placeholder="Confirm new password"
+              value={formData.confirm_password}
+              onChange={(e) => setFormData({...formData, confirm_password: e.target.value})}
+              className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary/50 transition-all"
+            />
+          </div>
+
+          <div className="flex items-center gap-3 justify-end pt-2">
+            <button 
+              type="button" 
+              onClick={onCancel} 
+              className="px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 rounded-xl transition-all"
+            >
+              Cancel
+            </button>
+            <button 
+              type="submit" 
+              disabled={isLoading}
+              className="flex items-center gap-2 px-6 py-2.5 text-sm font-bold text-white bg-primary rounded-xl hover:bg-primary/90 shadow-sm disabled:opacity-50 transition-all cursor-pointer"
+            >
+              {isLoading && <Loader2 size={16} className="animate-spin" />}
+              Change Password
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 
 // ── Exam Detail Modal ───────────────────────────────────────────────────────
 function ExamDetailModal({
@@ -399,6 +511,7 @@ function ExamDetailModal({
 // ── Main Component ─────────────────────────────────────────────────────────
 export default function UserProfileDetail() {
   const params = useParams();
+  const router = useRouter();
   const userId = params.id as string;
 
   const { data: profileData, isLoading: isProfileLoading } =
@@ -408,6 +521,8 @@ export default function UserProfileDetail() {
 
   const [disableAccount, { isLoading: isDisabling }] =
     useDisableUserAccountMutation();
+  const [restoreAccount, { isLoading: isRestoring }] =
+    useRestoreUserAccountMutation();
   const [changePassword, { isLoading: isResetting }] =
     useAdminChangePasswordMutation();
 
@@ -423,21 +538,32 @@ export default function UserProfileDetail() {
       await disableAccount(userId).unwrap();
       toast.success("Account has been disabled successfully.");
       setShowDisableModal(false);
-    } catch {
-      toast.error("Failed to disable account. Please try again.");
+      // Redirect to users table immediately
+      router.push("/admin/users");
+    } catch (error: any) {
+      toast.error(error?.data?.message || "Failed to disable account.");
     }
   };
 
-  const handleResetPassword = async () => {
+  const handleRestoreAccount = async () => {
+    try {
+      await restoreAccount(userId).unwrap();
+      toast.success("Account has been restored successfully.");
+    } catch (error: any) {
+      toast.error(error?.data?.message || "Failed to restore account.");
+    }
+  };
+  const handleResetPassword = async (formData: any) => {
     try {
       await changePassword({
-        userId,
-        newPassword: "",
+        email: formData.email,
+        current_password: formData.current_password,
+        new_password: formData.new_password,
       }).unwrap();
-      toast.success("Password reset link sent successfully.");
+      toast.success("Password updated successfully.");
       setShowResetModal(false);
-    } catch {
-      toast.error("Failed to reset password. Please try again.");
+    } catch (error: any) {
+      toast.error(error?.data?.message || "Failed to reset password.");
     }
   };
 
@@ -510,19 +636,19 @@ export default function UserProfileDetail() {
       <div className="bg-white border border-slate-100 rounded-2xl shadow-sm p-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-5">
-            <ProfileAvatar name={profile.fullName} url={profile.avatar_url} />
+            <ProfileAvatar name={profile?.fullName} url={profile?.avatar_url} />
             <div>
               <h1 className="text-2xl font-bold text-slate-900">
-                {profile.fullName}
+                {profile?.fullName}
               </h1>
               <div className="flex items-center gap-1.5 mt-1">
                 <Mail size={14} className="text-slate-400" />
-                <span className="text-sm text-slate-500">{profile.email}</span>
+                <span className="text-sm text-slate-500">{profile?.email}</span>
               </div>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <Calendar size={14} className="text-slate-400" />
                 <span className="text-sm text-slate-400">
-                  Member Since: {profile.member_since}
+                  Member Since: {profile?.member_since || "—"}
                 </span>
               </div>
             </div>
@@ -536,12 +662,22 @@ export default function UserProfileDetail() {
             >
               Reset Password
             </button>
-            <button
-              onClick={() => setShowDisableModal(true)}
-              className="px-5 py-2.5 text-sm font-semibold text-red-500 bg-white border border-red-200 rounded-xl hover:bg-red-50 hover:border-red-300 transition-all cursor-pointer"
-            >
-              Disable Account
-            </button>
+            {profile?.account_details?.subscription_status === "Inactive" ? (
+              <button
+                onClick={handleRestoreAccount}
+                disabled={isRestoring}
+                className="px-5 py-2.5 text-sm font-semibold text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-xl hover:bg-emerald-100 transition-all cursor-pointer disabled:opacity-50"
+              >
+                {isRestoring ? "Restoring..." : "Restore Account"}
+              </button>
+            ) : (
+              <button
+                onClick={() => setShowDisableModal(true)}
+                className="px-5 py-2.5 text-sm font-semibold text-red-500 bg-white border border-red-200 rounded-xl hover:bg-red-50 hover:border-red-300 transition-all cursor-pointer"
+              >
+                Disable Account
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -558,29 +694,29 @@ export default function UserProfileDetail() {
             <div className="flex items-center justify-between">
               <span className="text-sm text-slate-500">License Type</span>
               <span className="text-sm font-bold text-slate-800">
-                {profile.account_details.license_type === "RN"
+                {profile?.account_details?.license_type === "RN"
                   ? "RN (Registered Nurse)"
-                  : profile.account_details.license_type === "LPN"
+                  : profile?.account_details?.license_type === "LPN"
                     ? "LPN (Licensed Practical Nurse)"
-                    : profile.account_details.license_type}
+                    : profile?.account_details?.license_type || "—"}
               </span>
             </div>
 
             <div className="flex items-center justify-between">
               <span className="text-sm text-slate-500">Primary Platform</span>
               <div className="flex items-center gap-2 text-sm font-bold text-slate-800">
-                {profile.account_details.platform === "ios" ||
-                profile.account_details.platform === "android" ? (
+                {profile?.account_details?.platform === "ios" ||
+                profile?.account_details?.platform === "android" ? (
                   <Smartphone size={16} className="text-slate-500" />
                 ) : (
                   <Monitor size={16} className="text-slate-500" />
                 )}
-                {profile.account_details.platform === "ios"
+                {profile?.account_details?.platform === "ios"
                   ? "iOS"
-                  : profile.account_details.platform === "android"
+                  : profile?.account_details?.platform === "android"
                     ? "Android"
-                    : profile.account_details.platform.charAt(0).toUpperCase() +
-                      profile.account_details.platform.slice(1)}
+                    : (profile?.account_details?.platform || "web").charAt(0).toUpperCase() +
+                      (profile?.account_details?.platform || "web").slice(1)}
               </div>
             </div>
 
@@ -589,7 +725,7 @@ export default function UserProfileDetail() {
                 Subscription Status
               </span>
               <SubscriptionStatusBadge
-                status={profile.account_details.subscription_status}
+                status={profile?.account_details?.subscription_status || "Inactive"}
               />
             </div>
           </div>
@@ -605,16 +741,16 @@ export default function UserProfileDetail() {
             <div className="flex items-center justify-between">
               <span className="text-sm text-slate-500">Last Payment</span>
               <span className="text-sm font-bold text-slate-800">
-                {profile.payment_status.last_payment}
-                {profile.payment_status.last_payment !== "$0.00" &&
-                  ` on ${profile.payment_status.last_payment_date}`}
+                {profile?.payment_status?.last_payment || "$0.00"}
+                {profile?.payment_status?.last_payment && profile?.payment_status?.last_payment !== "$0.00" &&
+                  ` on ${profile?.payment_status?.last_payment_date}`}
               </span>
             </div>
 
             <div className="flex items-center justify-between">
               <span className="text-sm text-slate-500">Next Billing Date</span>
               <span className="text-sm font-bold text-slate-800">
-                {profile.payment_status.next_billing_date}
+                {profile?.payment_status?.next_billing_date || "—"}
               </span>
             </div>
 
@@ -622,7 +758,7 @@ export default function UserProfileDetail() {
               <span className="text-sm text-slate-500">Payment Method</span>
               <div className="flex items-center gap-2 text-sm font-bold text-slate-800">
                 <CreditCard size={16} className="text-slate-400" />
-                {profile.payment_status.payment_method}
+                {profile?.payment_status?.payment_method || "N/A"}
               </div>
             </div>
           </div>
@@ -796,28 +932,24 @@ export default function UserProfileDetail() {
 
       {/* ── Modals ── */}
       <ConfirmModal
-        isOpen={showResetModal}
-        title="Reset Password"
-        description="Are you sure you want to reset this user's password? A password reset link will be sent to their email address."
-        confirmLabel="Reset Password"
-        confirmVariant="primary"
-        isLoading={isResetting}
-        onConfirm={handleResetPassword}
-        onCancel={() => setShowResetModal(false)}
-      />
-
-      <ConfirmModal
         isOpen={showDisableModal}
-        title="Disable Account"
-        description="Are you sure you want to disable this user's account? They will no longer be able to log in or access any features."
+        title="Disable User Account"
+        description={`Are you sure you want to disable ${profile?.fullName}'s account? They will no longer be able to log in.`}
         confirmLabel="Disable Account"
-        confirmVariant="danger"
         isLoading={isDisabling}
         onConfirm={handleDisableAccount}
         onCancel={() => setShowDisableModal(false)}
       />
 
-      <ExamDetailModal
+      <ResetPasswordModal
+        isOpen={showResetModal}
+        email={profile?.email || ""}
+        isLoading={isResetting}
+        onConfirm={handleResetPassword}
+        onCancel={() => setShowResetModal(false)}
+      />
+
+      <ExamDetailModal 
         isOpen={!!selectedExam}
         exam={selectedExam}
         onClose={() => setSelectedExam(null)}

@@ -72,6 +72,7 @@ export const authApi = baseApi.injectEndpoints({
         method: "POST",
         body,
       }),
+      invalidatesTags: ["Profile"],
     }),
 
     resendOtp: builder.mutation<SignupResponse, ResendOtpRequest>({
@@ -112,6 +113,7 @@ export const authApi = baseApi.injectEndpoints({
         method: "POST",
         body,
       }),
+      invalidatesTags: ["Profile"],
     }),
 
     refresh: builder.mutation({
@@ -128,6 +130,15 @@ export const authApi = baseApi.injectEndpoints({
         method: "POST",
         body,
       }),
+    }),
+
+    // DELETE /users/me
+    deleteMe: builder.mutation<ApiResponse<any>, void>({
+      query: () => ({
+        url: "/users/me",
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Profile"],
     }),
   }),
 });
@@ -148,5 +159,6 @@ export const {
   useRequestEmailChangeMutation,
   useVerifyEmailChangeMutation,
   useChangePasswordMutation,
+  useDeleteMeMutation,
 } = authApi;
 

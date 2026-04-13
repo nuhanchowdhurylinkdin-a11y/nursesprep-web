@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 export default function LivePreview({ mobile, content }: { mobile: boolean; content: string }) {
   const renderedContent = content
     .replace(/<span class="variable-tag">{{user_name}}<\/span>|{{user_name}}/g, 'Sarah Miller')
@@ -11,9 +13,9 @@ export default function LivePreview({ mobile, content }: { mobile: boolean; cont
       {/* Email header */}
       <div className="bg-primary px-6 py-4 text-center">
         <div className="flex items-center justify-center gap-2">
-          <div className="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center">
-            <span className="text-white text-xs font-bold">N</span>
-          </div>
+         <div className="w-9 h-9 shadow-md  rounded-xl flex items-center justify-center">
+                    <Image src="/images/logo.svg" alt="Logo" width={28} height={28} />
+                  </div>
           <span className="text-white text-sm font-bold">NursePrep Pro</span>
         </div>
       </div>

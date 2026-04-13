@@ -9,6 +9,7 @@ import { useGetProfileQuery } from "@/redux/features/api/auth/authApi";
 import { useDispatch } from "react-redux";
 import { clearAuth } from "@/redux/features/slice/authSlice";
 import { deleteCookie } from "@/utils/cookie";
+import { baseApi } from "@/redux/features/api/baseApi";
 
 
 const navLinks = [
@@ -34,6 +35,7 @@ export default function AdminDashboardHeader( { isBillingPage }: {isBillingPage:
 
   const handleLogout = () => {
     dispatch(clearAuth());
+    dispatch(baseApi.util.resetApiState());
     deleteCookie("accessToken");
     deleteCookie("refreshToken");
     router.push("/login");

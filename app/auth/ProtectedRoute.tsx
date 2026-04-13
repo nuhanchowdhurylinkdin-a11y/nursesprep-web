@@ -13,7 +13,7 @@ export interface IProtectedRoute {
 export default function ProtectedRoute({ children , allowedUserType }: IProtectedRoute) {
     const { data : user, isLoading, error } = useGetProfileQuery();
     const router = useRouter();
-
+    console.log(user);
 
     useEffect(()=>{
         if(!isLoading && error){

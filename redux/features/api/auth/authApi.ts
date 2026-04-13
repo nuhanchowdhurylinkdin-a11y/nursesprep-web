@@ -72,6 +72,7 @@ export const authApi = baseApi.injectEndpoints({
         method: "POST",
         body,
       }),
+      invalidatesTags: ["Profile"],
     }),
 
     resendOtp: builder.mutation<SignupResponse, ResendOtpRequest>({
@@ -112,6 +113,7 @@ export const authApi = baseApi.injectEndpoints({
         method: "POST",
         body,
       }),
+      invalidatesTags: ["Profile"],
     }),
 
     refresh: builder.mutation({

@@ -41,6 +41,7 @@ const handleLogout = (api: any) => {
   deleteCookie("refreshToken");
   deleteCookie("accessToken");
   api.dispatch(clearAuth());
+  api.dispatch(baseApi.util.resetApiState());
 };
 
 const baseQueryWithReauth: BaseQueryFn<
@@ -118,6 +119,6 @@ const baseQueryWithReauth: BaseQueryFn<
 export const baseApi = createApi({
   reducerPath: "baseApi",
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["Profile", "Reports", "AdminUsers", "Questions", "Exams", "Library", "ActivePlans", "AppSettings", "FeatureToggles", "Plans", "EmailTemplate", "SystemHealth"],
+  tagTypes: ["Profile", "Reports", "AdminUsers", "Questions", "Exams", "Library", "ActivePlans", "AppSettings", "FeatureToggles", "Plans", "EmailTemplate", "SystemHealth", "Legal"],
   endpoints: () => ({}),
 });

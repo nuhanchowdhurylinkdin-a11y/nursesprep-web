@@ -10,7 +10,6 @@ interface DashboardLayoutProps {
 }
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
-
   const pathname = usePathname();
   const isBillingPage = pathname.startsWith("/admin/billing");
 

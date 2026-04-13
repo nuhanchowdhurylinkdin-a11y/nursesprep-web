@@ -152,7 +152,7 @@ const Footer = () => {
             </li>
             <li>
               <Link
-                href="/terms-of-service"
+                href="/terms-and-condition"
                 className="hover:text-foreground transition-colors"
               >
                 Terms of Service

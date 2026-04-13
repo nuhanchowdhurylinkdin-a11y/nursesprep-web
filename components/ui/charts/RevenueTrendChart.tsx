@@ -31,8 +31,8 @@ export default function RevenueTrendChart({
 
   function buildPath(values: number[]) {
     const pts = values.map((v, i) => ({
-      x: MARGIN.left + (i / (data.length - 1)) * graphW,
-      y: MARGIN.top + graphH - (v / maxValue) * graphH,
+      x: data.length > 1 ? MARGIN.left + (i / (data.length - 1)) * graphW : MARGIN.left + graphW / 2,
+      y: data.length > 1 ? MARGIN.top + graphH - (v / maxValue) * graphH : MARGIN.top + graphH / 2,
     }));
     return {
       pts,
@@ -40,7 +40,7 @@ export default function RevenueTrendChart({
       area: [
         `${MARGIN.left},${MARGIN.top + graphH}`,
         ...pts.map((p) => `${p.x},${p.y}`),
-        `${MARGIN.left + graphW},${MARGIN.top + graphH}`,
+        `${MARGIN.left + (data.length > 1 ? graphW : graphW / 2)},${MARGIN.top + graphH}`,
       ].join(" "),
     };
   }

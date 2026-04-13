@@ -13,7 +13,7 @@ export default function MiniSparkline({
   const range = max - min || 1;
 
   const pts = data.map((v, i) => ({
-    x: (i / (data.length - 1)) * W,
+    x: data.length > 1 ? (i / (data.length - 1)) * W : W / 2,
     y: H - ((v - min) / range) * (H - 10) - 5,
   }));
 

@@ -28,6 +28,12 @@ export const adminDashboardApi = baseApi.injectEndpoints({
       providesTags: ["ActivePlans"],
     }),
 
+    // Archived plans
+    getArchivedPlans: builder.query<ApiResponse<SubscriptionPlan[]>, void>({
+      query: () => "/subscription/plans/archived",
+      providesTags: ["ArchivedPlans"],
+    }),
+
     // Create plan
     createPlan: builder.mutation<ApiResponse<SubscriptionPlan>, CreatePlanPayload>({
       query: (body) => ({
@@ -37,6 +43,35 @@ export const adminDashboardApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["ActivePlans"],
     }),
+
+    // Update plan
+    updatePlan: builder.mutation<ApiResponse<SubscriptionPlan>, { id: string; body: Partial<CreatePlanPayload> }>({
+      query: ({ id, body }) => ({
+        url: `/subscription/plans/${id}`,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["ActivePlans"],
+    }),
+
+    // Archive plan
+    archivePlan: builder.mutation<ApiResponse<any>, string>({
+      query: (id) => ({
+        url: `/subscription/plans/${id}/archive`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["ActivePlans", "ArchivedPlans"],
+    }),
+
+    // Restore plan
+    restorePlan: builder.mutation<ApiResponse<SubscriptionPlan>, string>({
+      query: (id) => ({
+        url: `/subscription/plans/${id}/restore`,
+        method: "PATCH",
+      }),
+      invalidatesTags: ["ActivePlans", "ArchivedPlans"],
+    }),
+
     // Subscriber management
     getSubscriberManagement: builder.query<ApiResponse<SubscriberManagementData>, SubscriberManagementParams>({
       query: (params) => ({
@@ -52,6 +87,10 @@ export const {
   useGetDashboardMetricsQuery,
   useGetMonthlyBreakdownQuery,
   useGetActivePlansQuery,
+  useGetArchivedPlansQuery,
   useCreatePlanMutation,
+  useUpdatePlanMutation,
+  useArchivePlanMutation,
+  useRestorePlanMutation,
   useGetSubscriberManagementQuery,
-} = adminDashboardApi;
+} = adminDashboardApi;

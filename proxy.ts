@@ -4,17 +4,19 @@ import type { NextRequest } from "next/server";
 const PUBLIC_ROUTES = [
   "/", 
   "/login", 
-  "/register", 
+  "/signup", 
+  "/verify",
   "/forgot-password", 
   "/reset-password", 
   "/verify-email", 
   "/contact", 
   "/about", 
-  "/terms", 
-  "/privacy", 
-  "/faq"
+  "/terms-and-condition", 
+  "/privacy-policy", 
+  "/faq",
+  "/pricing",
+
 ];
-const SECRET = new TextEncoder().encode(process.env.JWT_SECRET || "fallback_secret_key");
 
 const isPublicRoute = (pathname: string) => {
   return PUBLIC_ROUTES.includes(pathname);
@@ -31,8 +33,8 @@ const isUserRoute = (pathname: string) => {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // 1. Skip if it's a public route
-  if (isPublicRoute(pathname)) {
+  // 1. Skip if it's a public route or a static file
+  if (isPublicRoute(pathname) || pathname.includes(".")) {
     return NextResponse.next();
   }
 
@@ -62,6 +64,6 @@ export const config = {
      * - images (public images)
      * - icons (public icons)
      */
-    '/((?!api|_next/static|_next/image|favicon.ico|images|icons).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)',
   ],
 };

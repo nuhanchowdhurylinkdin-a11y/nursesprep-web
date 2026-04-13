@@ -11,8 +11,9 @@ import {
 } from "@/types/auth";
 import { baseApi } from "../baseApi";
 import { LoginForm } from "@/app/(auth)/login/page";
-import { ApiResponse } from "@/types/response";
+import { ApiPaginatedResponse, ApiResponse } from "@/types/response";
 import { User } from "@/types/user";
+import type { ExamHistoryApiItem, ExamHistoryMeta, ExamSummaryData } from "@/types/user/examTypes";
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -52,9 +53,25 @@ export const authApi = baseApi.injectEndpoints({
     }),
 
     // history
-    getExamsHistory: builder.query<ApiResponse<any>, void>({
-      query: () => "/reports",
+    getExamsHistory: builder.query<
+      ApiPaginatedResponse<ExamHistoryApiItem[], ExamHistoryMeta>,
+      { mode: string; page?: number; limit?: number; search?: string }
+    >({
+      query: ({ mode, page = 1, limit = 10, search }) => ({
+        url: "/practice/ui/exam-history",
+        params: {
+          mode,
+          page,
+          limit,
+          ...(search ? { search } : {}),
+        },
+      }),
       providesTags: ["Reports"],
+    }),
+
+    // exam summary
+    getExamSummary: builder.query<ApiResponse<ExamSummaryData>, void>({
+      query: () => "/practice/exam-summary",
     }),
 
     // auth endpoints
@@ -156,6 +173,7 @@ export const {
   useGetProfileQuery,
   useUpdateProfileMutation,
   useGetExamsHistoryQuery,
+  useGetExamSummaryQuery,
   useRequestEmailChangeMutation,
   useVerifyEmailChangeMutation,
   useChangePasswordMutation,

@@ -1,40 +1,94 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  Search, SlidersHorizontal, BarChart2, FileDown, Loader2,
+  Search, BarChart2, FileDown, Loader2,
 } from "lucide-react";
 import { DEMO_EXAM_LIST } from "@/lib/examData";
 
 import { Pagination } from "@/components/ui/Pagination";
 
 import { ExamCard } from "@/components/user/exam/ExamCard";
-import { useGetExamsHistoryQuery } from "@/redux/features/api/auth/authApi";
+import { useGetExamSummaryQuery, useGetExamsHistoryQuery } from "@/redux/features/api/auth/authApi";
 import { ExamHistoryItem } from "@/types/user/examTypes";
+import { useDebounce } from "@/hooks/useDebounce";
 
 
 export default function ExamHistoryPage() {
   const [search, setSearch] = useState("");
-  const { data: historyResponse, isLoading, error } = useGetExamsHistoryQuery();
+  const [page, setPage] = useState(1);
+  const limit = 10;
+  const mode = "exam";
+  const debouncedSearch = useDebounce(search, 400);
 
-  // Map API data if available, otherwise use demo data
-  const apiHistoryData: ExamHistoryItem[] = historyResponse?.data?.map((item: any) => ({
-    id: item.id || item._id,
-    title: item.title || "Nurse Prep Pro Exam",
-    type: item.type || "Mock",
-    date: item.created_at ? new Date(item.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "Oct 24, 2023",
-    duration: item.duration || "1h 20m",
-    questions: item.total_questions || 100,
-    score: item.score || 0,
-    status: (item.score || 0) >= 70 ? "Passed" : "Retake",
-    icon: "📋",
-    iconBg: "bg-blue-50",
-  })) || DEMO_EXAM_LIST;
+  const { data: historyResponse, isLoading, error } = useGetExamsHistoryQuery({
+    mode,
+    page,
+    limit,
+    search: debouncedSearch.trim() ? debouncedSearch.trim() : undefined,
+  });
+  const { data: examSummaryResponse, isLoading: isSummaryLoading } = useGetExamSummaryQuery();
 
-  const filtered = apiHistoryData.filter((e) =>
-    e.title.toLowerCase().includes(search.toLowerCase()) ||
-    e.type.toLowerCase().includes(search.toLowerCase())
-  );
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch]);
+
+  const formatDuration = (seconds: number | null | undefined) => {
+    if (typeof seconds !== "number" || !Number.isFinite(seconds)) {
+      return "-";
+    }
+    const safe = Math.max(0, Math.floor(seconds));
+    const mins = Math.floor(safe / 60);
+    const secs = safe % 60;
+    return `${mins}m ${String(secs).padStart(2, "0")}s`;
+  };
+
+  const rows = historyResponse?.data ?? [];
+
+  const apiHistoryData: ExamHistoryItem[] = error
+    ? DEMO_EXAM_LIST
+    : rows.map((item) => ({
+        id: item.id,
+        title: item.exam_title || item.title || "Nurse Prep Pro Exam",
+        type: "Mock",
+        date: item.submitted_at
+          ? new Date(item.submitted_at).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })
+          : "-",
+        duration: item.time_spent_label || formatDuration(item.time_taken_seconds),
+        questions: item.total_questions ?? 0,
+        score: typeof item.score_percentage === "number" ? Math.round(item.score_percentage) : 0,
+        status: item.passed ? "Passed" : "Retake",
+        icon: "📋",
+        iconBg: "bg-blue-50",
+      }));
+
+  const filtered = apiHistoryData;
+
+  const averageScore = examSummaryResponse?.data?.average_score;
+  const totalExamsFromSummary = examSummaryResponse?.data?.total_exams;
+
+  const averageScoreLabel = isSummaryLoading
+    ? "…"
+    : typeof averageScore === "number"
+      ? `${averageScore.toFixed(1)}%`
+      : "-";
+
+  const metaTotal = historyResponse?.meta?.total;
+  const metaLastPage = historyResponse?.meta?.last_page;
+  const showingCountLabel = typeof metaTotal === "number" ? metaTotal : apiHistoryData.length;
+  const totalPages = typeof metaLastPage === "number" && metaLastPage > 0 ? metaLastPage : 1;
+
+  const totalExamsLabel = isSummaryLoading
+    ? "…"
+    : typeof totalExamsFromSummary === "number"
+      ? String(totalExamsFromSummary)
+      : typeof metaTotal === "number"
+        ? String(metaTotal)
+        : String(apiHistoryData.length);
 
   return (
     <div className=" mx-auto flex flex-col gap-6">
@@ -54,8 +108,7 @@ export default function ExamHistoryPage() {
             <div>
               <p className="text-[10px] text-slate-400 font-medium">Avg. Score</p>
               <div className="flex items-baseline gap-1">
-                <span className="text-lg font-bold text-slate-800">78.4%</span>
-                <span className="text-[10px] font-semibold text-emerald-500">↑2%</span>
+                <span className="text-lg font-bold text-slate-800">{averageScoreLabel}</span>
               </div>
             </div>
           </div>
@@ -66,7 +119,7 @@ export default function ExamHistoryPage() {
             </div>
             <div>
               <p className="text-[10px] text-slate-400 font-medium">Total Exams</p>
-              <span className="text-lg font-bold text-slate-800">{apiHistoryData.length}</span>
+              <span className="text-lg font-bold text-slate-800">{totalExamsLabel}</span>
             </div>
           </div>
         </div>
@@ -84,10 +137,6 @@ export default function ExamHistoryPage() {
             className="w-full pl-10 pr-4 py-3 text-sm text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50 transition-all"
           />
         </div>
-        <button className="flex items-center gap-2 px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:border-blue-300 hover:text-primary transition-all shadow-sm">
-          <SlidersHorizontal size={15} />
-          Filters
-        </button>
       </div>
 
       {/* ── Exam List ── */}
@@ -97,7 +146,7 @@ export default function ExamHistoryPage() {
             <h2 className="text-sm font-bold text-slate-800">Recent Exams</h2>
             <button className="text-sm font-semibold text-primary border-b border-blue-600 leading-none pb-0.5">History</button>
           </div>
-          <p className="text-[11px] text-slate-400">Showing last {apiHistoryData.length} results</p>
+          <p className="text-[11px] text-slate-400">Showing last {showingCountLabel} results</p>
         </div>
 
         <div className="flex flex-col gap-3 min-h-[300px]">
@@ -117,7 +166,7 @@ export default function ExamHistoryPage() {
       </section>
 
       {/* ── Pagination ── */}
-      <Pagination current={1} total={8} />
+      <Pagination current={page} total={totalPages} onChange={(next) => setPage(next)} />
     </div>
   );
 }

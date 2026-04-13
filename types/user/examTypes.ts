@@ -14,6 +14,38 @@ export interface ExamHistoryItem {
   iconBg: string;
 }
 
+export interface ExamSummaryData {
+  average_score: number;
+  total_exams: number;
+}
+
+export interface ExamHistoryMeta {
+  total: number;
+  page: number;
+  limit: number;
+  last_page: number;
+  has_next_page: boolean;
+  has_prev_page: boolean;
+}
+
+export interface ExamHistoryApiItem {
+  id: string;
+  title: string;
+  mode: string;
+  score_percentage: number;
+  passed: boolean;
+  pass_label: string;
+  correct_count: number;
+  incorrect_count: number;
+  total_questions: number;
+  time_taken_seconds: number | null;
+  time_spent_label?: string | null;
+  submitted_at: string;
+  category?: string;
+  topic?: string;
+  exam_title?: string;
+}
+
 export interface IncorrectQuestion {
   number: number;
   category: string;

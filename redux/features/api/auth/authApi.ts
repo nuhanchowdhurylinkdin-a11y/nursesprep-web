@@ -131,6 +131,15 @@ export const authApi = baseApi.injectEndpoints({
         body,
       }),
     }),
+
+    // DELETE /users/me
+    deleteMe: builder.mutation<ApiResponse<any>, void>({
+      query: () => ({
+        url: "/users/me",
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Profile"],
+    }),
   }),
 });
 
@@ -150,5 +159,6 @@ export const {
   useRequestEmailChangeMutation,
   useVerifyEmailChangeMutation,
   useChangePasswordMutation,
+  useDeleteMeMutation,
 } = authApi;
 

@@ -40,7 +40,7 @@ export async function proxy(request: NextRequest) {
 
   // 2. Get token from cookies
   const token = request.cookies.get("accessToken")?.value;
-  console.log(token,"token");
+  // console.log(token,"token");
 
   // 3. If no token, redirect to login
   if (!token) {

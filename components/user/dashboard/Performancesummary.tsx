@@ -4,14 +4,12 @@ import {
   BadgeCheck,
   CalendarDays,
   AlertTriangle,
-  ChevronRight,
-  Cpu,
   ArrowRight,
-  MapPin,
   PlayCircle,
   Stethoscope,
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { TodaysFocus, UserDashboard } from "@/types/user/userDashboardTypes";
 import {
   useGetTodaysFocusQuery,
@@ -227,7 +225,10 @@ export default function PerformanceSummary() {
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <button className="group bg-[#0F49BD] hover:bg-blue-700 text-white rounded-2xl px-5 py-6 flex items-center justify-between shadow-md transition-colors">
+        <Link
+          href="/user/practice"
+          className="group bg-[#0F49BD] hover:bg-blue-700 text-white rounded-2xl px-5 py-6 flex items-center justify-between shadow-md transition-colors"
+        >
           <div className="text-left">
             <p className="text-sm md:text-md xl:text-lg  font-bold">
               Start Practice
@@ -239,8 +240,11 @@ export default function PerformanceSummary() {
           <div className="w-9 h-9 md:w-12 md:h-12 rounded-full bg-white/20 flex items-center justify-center shrink-0">
             <PlayCircle size={16} className="ml-0.5" />
           </div>
-        </button>
-        <button className="bg-slate-900 hover:bg-slate-800 text-white rounded-2xl px-5 py-4 flex items-center justify-between shadow-md transition-colors">
+        </Link>
+        <Link
+          href="/user/practice"
+          className="bg-slate-900 hover:bg-slate-800 text-white rounded-2xl px-5 py-4 flex items-center justify-between shadow-md transition-colors"
+        >
           <div className="text-left">
             <p className="text-sm md:text-md xl:text-lg  font-bold">
               Take Exam
@@ -257,7 +261,7 @@ export default function PerformanceSummary() {
               height={16}
             />
           </div>
-        </button>
+        </Link>
       </div>
       <div className="relative bg-[#0F49BD] rounded-2xl px-6 py-5 overflow-hidden shadow-md">
         <div className="absolute -right-4 -bottom-16 -translate-y-1/2 opacity-10 pointer-events-none">

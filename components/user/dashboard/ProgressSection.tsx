@@ -228,7 +228,6 @@ const ProgressSection = ({ chartTab, setChartTab }: ProgressSectionProps) => {
         </div>
       </div>
       <AdjustDailyGoalSection
-        allowedOptions={allowedOptions}
         currentTarget={dailyGoalMeta?.current_target}
         isSaving={isUpdatingDailyGoal}
         onSave={handleSaveDailyGoal}

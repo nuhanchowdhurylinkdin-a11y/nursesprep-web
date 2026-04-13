@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
   Beaker,
@@ -18,6 +18,8 @@ import { PracticeSessionResponseData, SubmitSessionResponse } from "@/types/prac
 
 const categoryIcons = [Pill, Stethoscope, Heart, ShieldPlus];
 const topicIcons = [Heart, Beaker, Pill, ShieldPlus];
+
+const PENDING_SESSION_STORAGE_KEY = "hyzee.pendingPracticeSession";
 
 export default function UserPracticePage() {
   const router = useRouter();
@@ -77,22 +79,54 @@ export default function UserPracticePage() {
       return "";
     }
 
-    const rationales: string[] = [];
+    const rationaleSource = currentQuestion.rationales;
+    if (!rationaleSource) {
+      return "";
+    }
+
+    const rationaleParts: string[] = [];
     selectedAnswerKeys.forEach((key) => {
       const rationalesByKey: Record<string, string> = {
-        A: currentQuestion.rationales.option_a,
-        B: currentQuestion.rationales.option_b,
-        C: currentQuestion.rationales.option_c,
-        D: currentQuestion.rationales.option_d,
+        A: rationaleSource.option_a,
+        B: rationaleSource.option_b,
+        C: rationaleSource.option_c,
+        D: rationaleSource.option_d,
       };
       const rationale = rationalesByKey[key.toUpperCase()];
       if (rationale) {
-        rationales.push(rationale);
+        rationaleParts.push(rationale);
       }
     });
 
-    return rationales.join("\n\n");
+    return rationaleParts.join("\n\n");
   }, [currentQuestion, selectedAnswerKeys]);
+
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(PENDING_SESSION_STORAGE_KEY);
+      if (!raw) {
+        return;
+      }
+
+      sessionStorage.removeItem(PENDING_SESSION_STORAGE_KEY);
+      const parsed = JSON.parse(raw) as PracticeSessionResponseData;
+
+      if (!parsed?.id || !Array.isArray(parsed?.questions) || parsed.questions.length === 0) {
+        toast.error("Invalid session data. Please start again.");
+        return;
+      }
+
+      setSessionResults(null);
+      setPracticeSession(parsed);
+      setCurrentQuestionIndex(0);
+      setSelectedAnswers({});
+      setSubmittedQuestions(new Set());
+      setVisibleReviewCount(2);
+      toast.success("Exam session started successfully.");
+    } catch {
+      toast.error("Failed to load session. Please start again.");
+    }
+  }, []);
 
   const handleStartPractice = async () => {
     if (!activeCategoryId || !activeTopicId) {
@@ -307,10 +341,12 @@ export default function UserPracticePage() {
             {shouldShowRationale && selectedAnswerKeys.length > 0 && (
               <div className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
                 <p className="text-sm font-bold text-emerald-700">Correct Rationale</p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-700">{currentQuestion.explanation_main}</p>
-                {selectedRationale && (
+                {currentQuestion.explanation_main ? (
+                  <p className="mt-2 text-sm leading-relaxed text-slate-700">{currentQuestion.explanation_main}</p>
+                ) : null}
+                {selectedRationale ? (
                   <p className="mt-2 text-sm leading-relaxed text-slate-700 whitespace-pre-wrap">{selectedRationale}</p>
-                )}
+                ) : null}
               </div>
             )}
 
@@ -521,7 +557,7 @@ export default function UserPracticePage() {
                         const isCorrectAnswer = correctAnswerKeys.includes(option.key);
 
                         let optionClassName = "border-slate-200 bg-slate-50 text-slate-700";
-                        let indicator: JSX.Element | null = null;
+                        let indicator: ReactNode = null;
 
                         if (isCorrectAnswer) {
                           optionClassName = "border-emerald-200 bg-emerald-50 text-slate-700";

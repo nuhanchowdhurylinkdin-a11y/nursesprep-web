@@ -33,8 +33,8 @@ export interface PracticeSessionQuestion {
     name: string;
   };
   options: PracticeSessionOption[];
-  explanation_main: string;
-  rationales: {
+  explanation_main?: string;
+  rationales?: {
     option_a: string;
     option_b: string;
     option_c: string;

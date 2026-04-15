@@ -13,13 +13,14 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useGetCategoriesTopicsQuery } from "@/redux/features/api/admin/adminQuestionsApi";
-import { useCreatePracticeSessionMutation, useSubmitAnswerMutation, useSubmitSessionMutation } from "@/redux/features/api/user/practiceSessionApi";
+import { useCreatePracticeSessionMutation, useLazyGetPracticeSessionQuery, useSubmitAnswerMutation, useSubmitSessionMutation } from "@/redux/features/api/user/practiceSessionApi";
 import { PracticeSessionResponseData, SubmitSessionResponse } from "@/types/practiceSession";
 
 const categoryIcons = [Pill, Stethoscope, Heart, ShieldPlus];
 const topicIcons = [Heart, Beaker, Pill, ShieldPlus];
 
 const PENDING_SESSION_STORAGE_KEY = "hyzee.pendingPracticeSession";
+const RESUME_SESSION_STORAGE_KEY = "hyzee.resumePracticeSession";
 
 export default function UserPracticePage() {
   const router = useRouter();
@@ -35,6 +36,7 @@ export default function UserPracticePage() {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string[]>>({});
   const [submittedQuestions, setSubmittedQuestions] = useState<Set<string>>(new Set());
   const [createPracticeSession, { isLoading: isCreatingSession }] = useCreatePracticeSessionMutation();
+  const [fetchPracticeSession] = useLazyGetPracticeSessionQuery();
   const [submitAnswer, { isLoading: isSubmittingAnswer }] = useSubmitAnswerMutation();
   const [submitSession, { isLoading: isSubmittingSession }] = useSubmitSessionMutation();
   const [sessionResults, setSessionResults] = useState<SubmitSessionResponse | null>(null);
@@ -129,6 +131,61 @@ export default function UserPracticePage() {
       toast.error("Failed to load session. Please start again.");
     }
   }, []);
+
+  useEffect(() => {
+    // If we already loaded a pending session (from exam list), don't overwrite it.
+    if (practiceSession) {
+      return;
+    }
+
+    const run = async () => {
+      try {
+        const raw = sessionStorage.getItem(RESUME_SESSION_STORAGE_KEY);
+        if (!raw) return;
+
+        sessionStorage.removeItem(RESUME_SESSION_STORAGE_KEY);
+        const parsed = JSON.parse(raw) as { sessionId?: string };
+        const sessionId = parsed?.sessionId;
+        if (!sessionId) return;
+
+        const response = await fetchPracticeSession(sessionId).unwrap();
+        const resumed = response.data;
+
+        if (!resumed?.id || !Array.isArray(resumed?.questions) || resumed.questions.length === 0) {
+          toast.error("Unable to resume session. Please start again.");
+          return;
+        }
+
+        setSessionResults(null);
+        setPracticeSession(resumed);
+
+        // Restore answered selections + submitted markers
+        const restoredAnswers: Record<string, string[]> = {};
+        const restoredSubmitted = new Set<string>();
+        resumed.questions.forEach((q) => {
+          if (Array.isArray(q.selected_answers) && q.selected_answers.length > 0) {
+            restoredAnswers[q.session_question_id] = q.selected_answers;
+            restoredSubmitted.add(q.session_question_id);
+          }
+        });
+        setSelectedAnswers(restoredAnswers);
+        setSubmittedQuestions(restoredSubmitted);
+
+        // Jump to the next unanswered question (first where no selected answers)
+        const nextIndex = resumed.questions.findIndex(
+          (q) => !Array.isArray(q.selected_answers) || q.selected_answers.length === 0
+        );
+        setCurrentQuestionIndex(nextIndex >= 0 ? nextIndex : 0);
+
+        setVisibleReviewCount(2);
+        toast.success("Resumed session successfully.");
+      } catch (error: any) {
+        toast.error(error?.data?.message || "Failed to resume session.");
+      }
+    };
+
+    run();
+  }, [fetchPracticeSession, practiceSession]);
 
   const handleStartPractice = async () => {
     if (!activeCategoryId || !activeTopicId) {

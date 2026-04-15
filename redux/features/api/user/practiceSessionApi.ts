@@ -2,6 +2,7 @@ import { ApiResponse } from "@/types/response";
 import {
   PracticeSessionCreatePayload,
   PracticeSessionResponseData,
+  ResumeSessionResponse,
   SubmitAnswerPayload,
   SubmitAnswerResponse,
   SubmitSessionResponse,
@@ -10,6 +11,15 @@ import { baseApi } from "../baseApi";
 
 export const practiceSessionApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    getResumeSession: builder.query<ApiResponse<ResumeSessionResponse>, void>({
+      query: () => "/practice/resume-session",
+      providesTags: ["ResumeSession"],
+    }),
+
+    getPracticeSession: builder.query<ApiResponse<PracticeSessionResponseData>, string>({
+      query: (sessionId) => `/practice/sessions/${sessionId}`,
+    }),
+
     createPracticeSession: builder.mutation<
       ApiResponse<PracticeSessionResponseData>,
       PracticeSessionCreatePayload
@@ -19,6 +29,7 @@ export const practiceSessionApi = baseApi.injectEndpoints({
         method: "POST",
         body,
       }),
+      invalidatesTags: ["ResumeSession"],
     }),
 
     submitAnswer: builder.mutation<
@@ -40,9 +51,15 @@ export const practiceSessionApi = baseApi.injectEndpoints({
         url: `/practice/sessions/${sessionId}/submit`,
         method: "POST",
       }),
+      invalidatesTags: ["ResumeSession"],
     }),
   }),
 });
 
-export const { useCreatePracticeSessionMutation, useSubmitAnswerMutation, useSubmitSessionMutation } =
-  practiceSessionApi;
+export const {
+  useGetResumeSessionQuery,
+  useLazyGetPracticeSessionQuery,
+  useCreatePracticeSessionMutation,
+  useSubmitAnswerMutation,
+  useSubmitSessionMutation,
+} = practiceSessionApi;

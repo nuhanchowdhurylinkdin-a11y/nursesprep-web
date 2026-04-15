@@ -21,6 +21,9 @@ import { clearAuth } from "@/redux/features/slice/authSlice";
 import { deleteCookie, setCookie } from "@/utils/cookie";
 import { useRouter } from "next/navigation";
 import { baseApi } from "@/redux/features/api/baseApi";
+import { useGetResumeSessionQuery } from "@/redux/features/api/user/practiceSessionApi";
+
+const RESUME_SESSION_STORAGE_KEY = "hyzee.resumePracticeSession";
 
 const navItems = [
   { label: "Dashboard", href: "/user", icon: LayoutDashboard },
@@ -47,6 +50,12 @@ const SidebarContent = ({
 }) => {
   const dispatch = useAppDispatch();
   const router = useRouter();
+  const { data: resumeResponse } = useGetResumeSessionQuery(undefined, {
+    refetchOnFocus: true,
+    refetchOnReconnect: true,
+  });
+  const hasResumeSession = resumeResponse?.data?.has_resume_session === true;
+  const resumeSessionId = resumeResponse?.data?.resume_session?.session_id;
 
   const handleLogout = () => {
      dispatch(clearAuth());
@@ -135,10 +144,26 @@ const SidebarContent = ({
 
       {/* Bottom */}
       <div className="px-3 py-4 border-t border-slate-100 space-y-1">
-        <Button className="w-full flex items-center gap-3 px-4 py-2.5! rounded-xl text-sm  font-semibold text-white bg-primary hover:bg-blue-700 transition-colors">
-          <Play size={16} />
-          Resume Practice
-        </Button>
+        {hasResumeSession && resumeSessionId ? (
+          <Button
+            onClick={() => {
+              try {
+                sessionStorage.setItem(
+                  RESUME_SESSION_STORAGE_KEY,
+                  JSON.stringify({ sessionId: resumeSessionId })
+                );
+              } catch {
+                // ignore storage issues; navigation still works
+              }
+              setMobileOpen(false);
+              router.push("/user/practice");
+            }}
+            className="w-full flex items-center gap-3 px-4 py-2.5! rounded-xl text-sm  font-semibold text-white bg-primary hover:bg-blue-700 transition-colors"
+          >
+            <Play size={16} />
+            Resume Practice
+          </Button>
+        ) : null}
       </div>
     </div>
   );
@@ -174,7 +199,9 @@ export default function DashboardSidebar() {
         className={`fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-100 shadow-xl transform transition-transform duration-300 lg:hidden
           ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
-        <SidebarContent pathname={pathname} setMobileOpen={setMobileOpen} />
+        {mobileOpen ? (
+          <SidebarContent pathname={pathname} setMobileOpen={setMobileOpen} />
+        ) : null}
       </aside>
 
       {/* Desktop sidebar — always visible, fixed height */}

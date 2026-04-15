@@ -101,3 +101,43 @@ export interface SubmitSessionResponse {
   };
   questions: PracticeSessionQuestion[];
 }
+
+export interface ResumeSessionFilters {
+  category: {
+    id: string;
+    name: string;
+  };
+  topic: {
+    id: string;
+    name: string;
+  };
+  difficulty: {
+    id: string;
+    name: string;
+  } | null;
+}
+
+export interface ResumeSessionExam {
+  id: string;
+  title: string;
+}
+
+export interface ResumeSessionData {
+  session_id: string;
+  mode: "exam" | "practice" | string;
+  status: string;
+  answered_questions: number;
+  total_questions: number;
+  completion_percentage: number;
+  next_session_question_id: string;
+  next_question_number: number;
+  exam: ResumeSessionExam | null;
+  filters: ResumeSessionFilters;
+  started_at: string;
+  updated_at: string;
+}
+
+export interface ResumeSessionResponse {
+  has_resume_session: boolean;
+  resume_session: ResumeSessionData | null;
+}

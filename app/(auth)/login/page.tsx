@@ -110,10 +110,7 @@ const LoginPage = () => {
       {/* Left Blue Section */}
       <div className="lg:w-5/12 bg-linear-to-b from-[#172B5E] via-[#172B5E] to-[#3150a3] text-white p-10 lg:p-16 flex-col hidden lg:flex">
         <div className="flex items-center gap-3">
-          <Image src="/logo-blur.svg" alt="Logo" width={32} height={32} />
-          <span className="font-bold text-3xl tracking-tight">
-            NursePrep Pro
-          </span>
+          <Image src="/images/logo-white.png" alt="Logo" width={200} height={200} />
         </div>
 
         <div className="flex-1 flex flex-col mt-6">

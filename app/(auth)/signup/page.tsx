@@ -52,7 +52,7 @@ const SignupPage = () => {
         license_type: data.track,
         platform: "web",
       }).unwrap();
-      
+
       toast.success(
         "Account created successfully! Redirecting to verification...",
       );
@@ -97,10 +97,7 @@ const SignupPage = () => {
       {/* Left Dark Section */}
       <div className="lg:w-6/12 bg-[#0A192F] text-white p-10 lg:p-16 flex-col justify-center hidden lg:flex">
         <div className="flex items-center gap-3">
-          <Image src="/logo-blur.svg" alt="Logo" width={32} height={32} />
-          <span className="font-bold text-3xl tracking-tight">
-            NursePrep Pro
-          </span>
+          <Image src="/images/logo-white.png" alt="Logo" width={200} height={200} />
         </div>
 
         <div className="flex flex-col   my-auto">

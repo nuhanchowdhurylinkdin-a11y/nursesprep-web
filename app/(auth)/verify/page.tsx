@@ -44,16 +44,16 @@ function VerifyOTPContent() {
 
     try {
       const res = await verifyOtp({ email, otp: code }).unwrap();
-      
+
       if (res.success) {
         toast.success("Account verified successfully!");
-        
+
         const { access_token, refresh_token, ...user } = res.data;
-        
+
         // Store tokens in cookies
         setCookie("accessToken", access_token);
         setCookie("refreshToken", refresh_token);
-        
+
 
         dispatch(
           setAuth({
@@ -116,12 +116,7 @@ function VerifyOTPContent() {
       <div className="flex justify-between fixed top-0 items-center mb-10">
         <div className="flex items-center justify-between px-6 w-screen gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
-              <Image src="/images/logo.svg" alt="Logo" width={28} height={28} />
-            </div>
-            <span className="font-bold pl-1 xl:text-2xl tracking-tight flex text-foreground">
-              NursePrep <span className="hidden xl:block md:ml-1"> Pro</span>
-            </span>
+            <Image src="/images/logo.png" alt="Logo" width={160} height={200} />
           </div>
           <Button
             size="sm"

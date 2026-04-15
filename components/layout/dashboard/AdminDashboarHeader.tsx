@@ -23,7 +23,7 @@ const navLinks = [
   { label: "Settings", href: "/admin/settings" },
 ];
 
-export default function AdminDashboardHeader( { isBillingPage }: {isBillingPage: boolean} ) {
+export default function AdminDashboardHeader({ isBillingPage }: { isBillingPage: boolean }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -53,15 +53,10 @@ export default function AdminDashboardHeader( { isBillingPage }: {isBillingPage:
     <header className={`sticky top-0 z-50 bg-white ${isBillingPage ? "" : "border-b border-gray-200"}`}>
       <div className="mx-auto px-4 md:px-6 py-4">
         <div className="flex items-center justify-between">
-          
+
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 shrink-0">
-            <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
-              <Image src="/images/logo.svg" alt="Logo" width={28} height={28} />
-            </div>
-            <span className="font-bold pl-1 xl:text-2xl tracking-tight flex text-foreground">
-              NursePrep <span className="hidden xl:block md:ml-1">Pro</span>
-            </span>
+            <Image src="/images/logo.png" alt="Logo" width={160} height={200} />
           </Link>
 
           {/* Search Bar */}
@@ -81,7 +76,7 @@ export default function AdminDashboardHeader( { isBillingPage }: {isBillingPage:
 
           {/* Right Side */}
           <div className="flex items-center gap-4">
-            
+
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center gap-7 text-sm font-medium">
               {navLinks.map((link) => {
@@ -91,11 +86,10 @@ export default function AdminDashboardHeader( { isBillingPage }: {isBillingPage:
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`transition-colors relative ${
-                      isActive
-                        ? "text-primary font-semibold"
-                        : "text-gray-600 hover:text-gray-900"
-                    }`}
+                    className={`transition-colors relative ${isActive
+                      ? "text-primary font-semibold"
+                      : "text-gray-600 hover:text-gray-900"
+                      }`}
                   >
                     {link.label}
 
@@ -157,7 +151,7 @@ export default function AdminDashboardHeader( { isBillingPage }: {isBillingPage:
                         onClick={() => setOpen(false)}
                       >
                         <UserIcon size={16} />
-                        Profile 
+                        Profile
                       </Link>
 
                       <button
@@ -198,11 +192,10 @@ export default function AdminDashboardHeader( { isBillingPage }: {isBillingPage:
                     key={link.href}
                     href={link.href}
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className={`px-4 py-3 rounded-xl font-medium transition-colors ${
-                      isActive
-                        ? "bg-primary text-white"
-                        : "text-gray-700 hover:bg-gray-100"
-                    }`}
+                    className={`px-4 py-3 rounded-xl font-medium transition-colors ${isActive
+                      ? "bg-primary text-white"
+                      : "text-gray-700 hover:bg-gray-100"
+                      }`}
                   >
                     {link.label}
                   </Link>

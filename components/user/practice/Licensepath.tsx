@@ -10,13 +10,13 @@ const PATHS = [
     id: "rn",
     label: "RN Candidate",
     sub: "Registered Nurse NCLEX-RN curriculum",
-    
+
   },
   {
     id: "lpn",
     label: "LPN Candidate",
     sub: "Licensed Practical Nurse NCLEX-PN curriculum",
-    
+
   },
 ];
 
@@ -73,20 +73,17 @@ export default function LicensePath() {
               key={id}
               onClick={() => setSelected(id as "rn" | "lpn")}
               className={`w-full flex items-center gap-4 px-6 py-5 rounded-2xl border-2 cursor-pointer transition-all text-left group
-                ${
-                  isActive
-                    ? " border-primary shadow-sm bg-blue-50"
-                    : "bg-white border-gray-200 hover:border-gray-300 hover:shadow-sm"
+                ${isActive
+                  ? " border-primary shadow-sm bg-blue-50"
+                  : "bg-white border-gray-200 hover:border-gray-300 hover:shadow-sm"
                 }`}
             >
               {/* Icon */}
               <div
-          className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary text-white shrink-0"
-        >
-          <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
-            <Image src="/images/logo.svg" alt="Logo" width={28} height={28} />
-          </div>
-        </div>
+                className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary text-white shrink-0"
+              >
+                <Image src="/images/logo.png" alt="Logo" width={160} height={200} />
+              </div>
 
               {/* Content */}
               <div className="flex-1 min-w-0">
@@ -105,10 +102,9 @@ export default function LicensePath() {
               {/* Radio Indicator */}
               <div
                 className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all
-                  ${
-                    isActive
-                      ? "border-white bg-white"
-                      : "border-gray-300 group-hover:border-gray-400"
+                  ${isActive
+                    ? "border-white bg-white"
+                    : "border-gray-300 group-hover:border-gray-400"
                   }`}
               >
                 {isActive && (
@@ -125,10 +121,9 @@ export default function LicensePath() {
         onClick={handleConfirm}
         disabled={isUpdating}
         className={`w-full cursor-pointer py-4 rounded-2xl text-base font-semibold flex items-center justify-center gap-3 transition-all
-          ${
-            isUpdated
-              ? "bg-emerald-500 hover:bg-emerald-600 text-white"
-              : "bg-primary hover:bg-blue-700 text-white"
+          ${isUpdated
+            ? "bg-emerald-500 hover:bg-emerald-600 text-white"
+            : "bg-primary hover:bg-blue-700 text-white"
           } disabled:opacity-70 disabled:cursor-not-allowed`}
       >
         {isUpdating ? (

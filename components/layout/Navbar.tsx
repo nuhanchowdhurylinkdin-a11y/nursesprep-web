@@ -62,12 +62,7 @@ const Navbar = () => {
       <div className="md:max-w-[80vw] mx-auto px-4 md:px-6 py-4 flex items-center justify-between gap-4">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2 shrink-0">
-          <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
-            <Image src="/images/logo.svg" alt="Logo" width={28} height={28} />
-          </div>
-          <span className="font-bold pl-1 xl:text-2xl tracking-tight flex text-foreground">
-            NursePrep <span className="hidden xl:block md:ml-1"> Pro</span>
-          </span>
+            <Image src="/images/logo.png" alt="Logo" width={160} height={200} />
         </Link>
 
         {/* Desktop Menu */}
@@ -245,19 +240,9 @@ const Navbar = () => {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-[100] bg-black/40 flex">
           <div className="w-4/5 max-w-xs bg-white h-full shadow-lg p-6 flex flex-col gap-8 animate-slide-in-left">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
-                  <Image
-                    src="/images/logo.svg"
-                    alt="Logo"
-                    width={28}
-                    height={28}
-                  />
-                </div>
-                <span className="font-bold text-lg text-foreground">
-                  NursePrep
-                </span>
+                <Image src="/images/logo.png" alt="Logo" width={120} height={150} />
               </div>
               <button
                 className="p-2 rounded-lg hover:bg-muted focus:outline-none"

@@ -8,16 +8,11 @@ const Footer = () => {
         {/* Logo + Description */}
         <div className="col-span-2 md:col-span-1">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-9 h-9 bg-primary rounded-2xl flex items-center justify-center">
-              <span className="text-white font-bold text-2xl">N</span>
-            </div>
-            <span className="font-bold text-2xl tracking-tight text-foreground">
-              NursePrep Pro
-            </span>
+            <Image src="/images/logo.png" alt="Logo" width={160} height={200} />
           </div>
           <p className="text-muted-foreground text-sm  max-w-xs">
-            The ultimate NCLEX preparation platform built by educators and
-            professional nurses to ensure your success.
+            Your All-in-One LPN and RN Exam Preparation Platform
+            Practice. Test. Review. Pass
           </p>
         </div>
 

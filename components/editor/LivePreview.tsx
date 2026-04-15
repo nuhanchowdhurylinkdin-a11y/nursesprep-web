@@ -9,17 +9,17 @@ interface LivePreviewProps {
   isEmail?: boolean;
 }
 
-export default function LivePreview({ 
-  mobile = false, 
-  content, 
-  showHeader = true, 
+export default function LivePreview({
+  mobile = false,
+  content,
+  showHeader = true,
   showFooter = true,
   className = "",
   isEmail = false
 }: LivePreviewProps) {
-  
+
   let renderedContent = content;
-  
+
   if (isEmail) {
     renderedContent = renderedContent
       .replace(/<span class="variable-tag">{{user_name}}<\/span>|{{user_name}}/g, 'Sarah Miller')
@@ -30,7 +30,7 @@ export default function LivePreview({
 
   // Handle line breaks if content is plain text
   if (!content.includes('<p>') && !content.includes('<br')) {
-      renderedContent = renderedContent.replace(/\n/g, '<br />');
+    renderedContent = renderedContent.replace(/\n/g, '<br />');
   }
 
   return (
@@ -39,16 +39,13 @@ export default function LivePreview({
       {showHeader && (
         <div className="bg-primary px-6 py-4 text-center">
           <div className="flex items-center justify-center gap-2">
-            <div className="w-9 h-9 shadow-md bg-white rounded-xl flex items-center justify-center">
-              <Image src="/images/logo.svg" alt="Logo" width={28} height={28} />
-            </div>
-            <span className="text-white text-sm font-bold">NursePrep Pro</span>
+            <Image src="/images/logo.png" alt="Logo" width={160} height={200} />
           </div>
         </div>
       )}
 
       {/* Body */}
-      <div 
+      <div
         className={`px-6 py-8 text-sm text-slate-700 leading-normal 
           [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:mb-4 [&_h1]:mt-6
           [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mb-3 [&_h2]:mt-5
@@ -58,7 +55,7 @@ export default function LivePreview({
           [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-4 
           [&_li]:mb-2
           [&_button]:inline-flex [&_button]:items-center [&_button]:justify-center [&_button]:text-center [&_button]:w-fit [&_button]:h-auto
-          [&_a]:inline-flex [&_a]:items-center [&_a]:justify-center [&_a]:leading-normal [&_a]:text-primary [&_a]:underline`} 
+          [&_a]:inline-flex [&_a]:items-center [&_a]:justify-center [&_a]:leading-normal [&_a]:text-primary [&_a]:underline`}
         dangerouslySetInnerHTML={{ __html: renderedContent }}
       />
 

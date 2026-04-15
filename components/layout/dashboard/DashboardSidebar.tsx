@@ -58,14 +58,14 @@ const SidebarContent = ({
   const resumeSessionId = resumeResponse?.data?.resume_session?.session_id;
 
   const handleLogout = () => {
-     dispatch(clearAuth());
-     dispatch(baseApi.util.resetApiState());
-     setCookie("accessToken", "");
-     setCookie("refreshToken", "");
-     deleteCookie("accessToken");
-     deleteCookie("refreshToken");
-     toast.success("Logged out successfully");
-     router.push("/login");
+    dispatch(clearAuth());
+    dispatch(baseApi.util.resetApiState());
+    setCookie("accessToken", "");
+    setCookie("refreshToken", "");
+    deleteCookie("accessToken");
+    deleteCookie("refreshToken");
+    toast.success("Logged out successfully");
+    router.push("/login");
   };
 
   return (
@@ -77,7 +77,7 @@ const SidebarContent = ({
           className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary text-white shrink-0"
         >
           <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
-            <Image src="/images/logo.svg" alt="Logo" width={28} height={28} />
+            <Image src="/images/logo.png" alt="Logo" width={160} height={200} />
           </div>
         </Link>
 
@@ -100,19 +100,17 @@ const SidebarContent = ({
               href={href}
               onClick={() => setMobileOpen(false)}
               className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm  font-medium transition-all duration-150 group
-                ${
-                  isActive
-                    ? "bg-[#0F49BD1A] text-primary font-bold shadow-sm"
-                    : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                ${isActive
+                  ? "bg-[#0F49BD1A] text-primary font-bold shadow-sm"
+                  : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"
                 }`}
             >
               {Icon ? (
                 <Icon
-                  className={`w-6 h-6 shrink-0 ${
-                    isActive
+                  className={`w-6 h-6 shrink-0 ${isActive
                       ? "text-primary "
                       : "text-slate-400 group-hover:text-slate-600"
-                  }`}
+                    }`}
                 />
               ) : (
                 <Image
@@ -120,11 +118,10 @@ const SidebarContent = ({
                   alt={label}
                   width={20}
                   height={20}
-                  className={`shrink-0  ${
-                    isActive
+                  className={`shrink-0  ${isActive
                       ? "opacity-100 text-primary fill-blue-500"
                       : "opacity-60 group-hover:opacity-100"
-                  }`}
+                    }`}
                 />
               )}
               {label}
@@ -133,7 +130,7 @@ const SidebarContent = ({
         })}
         <button
           onClick={() => {
-           handleLogout()
+            handleLogout()
           }}
           className="flex items-center gap-3 px-4 py-2.5 rounded-xl w-full cursor-pointer text-sm  font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-all"
         >

@@ -264,12 +264,7 @@ const ForgotPasswordPage = () => {
       <div className="flex justify-between fixed top-0 items-center mb-10">
         <div className="flex items-center justify-between px-6 w-screen gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
-              <Image src="/images/logo.svg" alt="Logo" width={28} height={28} />
-            </div>
-            <span className="font-bold pl-1 xl:text-2xl tracking-tight flex text-foreground">
-              NursePrep <span className="hidden xl:block md:ml-1"> Pro</span>
-            </span>
+           <Image src="/images/logo.png" alt="Logo" width={160} height={200} />
           </div>
           <div className="flex gap-3 items-center">
             <p className="text-[#4C669A] hidden md:block">Already have an account?</p>
@@ -323,7 +318,7 @@ const ForgotPasswordPage = () => {
       </div>
 
       <div className="fixed bottom-0 h-12 right-0 left-0 w-full flex justify-center pb-4">
-        <p className="text-sm text-muted-foreground">© 2024 NursePrep Pro. All rights reserved.</p>
+        <p className="text-sm text-muted-foreground mt-2">© 2026 Nurse Prep. All rights reserved.</p>
       </div>
     </div>
   );

@@ -74,19 +74,10 @@ const SidebarContent = ({
       <div className="flex items-center gap-3 px-5 py-6 border-b border-slate-100">
         <Link
           href="/"
-          className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary text-white shrink-0"
+          className=""
         >
-          <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
-            <Image src="/images/logo.png" alt="Logo" width={160} height={200} />
-          </div>
+          <Image src="/images/logo.png" alt="Logo" width={160} height={200} />
         </Link>
-
-        <div>
-          <p className="text-sm  font-bold text-slate-800 leading-tight">
-            NursePrep Pro
-          </p>
-          <p className="text-xs text-slate-400">RN Candidate</p>
-        </div>
       </div>
 
       {/* Navigation */}
@@ -108,8 +99,8 @@ const SidebarContent = ({
               {Icon ? (
                 <Icon
                   className={`w-6 h-6 shrink-0 ${isActive
-                      ? "text-primary "
-                      : "text-slate-400 group-hover:text-slate-600"
+                    ? "text-primary "
+                    : "text-slate-400 group-hover:text-slate-600"
                     }`}
                 />
               ) : (
@@ -119,8 +110,8 @@ const SidebarContent = ({
                   width={20}
                   height={20}
                   className={`shrink-0  ${isActive
-                      ? "opacity-100 text-primary fill-blue-500"
-                      : "opacity-60 group-hover:opacity-100"
+                    ? "opacity-100 text-primary fill-blue-500"
+                    : "opacity-60 group-hover:opacity-100"
                     }`}
                 />
               )}

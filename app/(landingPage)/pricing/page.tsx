@@ -4,7 +4,7 @@ import Pricing from "@/components/pricing/Pricing";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Pricing - NursePrep Pro ",
+  title: "Pricing - Nurse Prep ",
   description:
     "Welcome to our Next.js 16 template with TypeScript and Tailwind CSS",
 };

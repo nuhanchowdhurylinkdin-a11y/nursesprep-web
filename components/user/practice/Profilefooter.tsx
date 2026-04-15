@@ -9,10 +9,10 @@ export default function ProfileFooter() {
         </button> */}
       <div className="text-center">
         <p className="text-[10px] text-slate-300">
-          NursePrep Pro v2.4.1 Build 2025
+          Nurse Prep v2.4.1 Build 2025
         </p>
         <p className="text-[10px] text-slate-300">
-          © 2024 NursePrep Pro. All rights reserved.
+          © 2024 Nurse Prep. All rights reserved.
         </p>
       </div>
     </div>

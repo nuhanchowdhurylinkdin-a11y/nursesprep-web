@@ -115,7 +115,7 @@ export default function BillingIssuesPage() {
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <h1 className="text-2xl font-bold text-slate-800">Billing Issues</h1>
-            <p className="text-sm text-slate-400 mt-0.5">Resolve payment failures and manage refund requests for NursePrep Pro.</p>
+            <p className="text-sm text-slate-400 mt-0.5">Resolve payment failures and manage refund requests for Nurse Prep.</p>
           </div>
           <button className="text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-3.5 py-2 rounded-xl hover:border-blue-300 transition-all">
             Active Issues

@@ -49,7 +49,7 @@ export default function SystemOverviewPage() {
       {/* ── Page Header ── */}
       <div>
         <h1 className="text-2xl md:text-3xl font-bold text-slate-800">System Overview</h1>
-        <p className="text-sm md:text-base text-slate-400 mt-0.5">Real-time alerts and activity monitoring for NursePrep Pro.</p>
+        <p className="text-sm md:text-base text-slate-400 mt-0.5">Real-time alerts and activity monitoring for Nurse Prep.</p>
       </div>
 
       {/* ── Two-column layout ── */}

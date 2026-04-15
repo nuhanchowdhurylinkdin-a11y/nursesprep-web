@@ -125,7 +125,7 @@ export default function UploadNewPDFPage() {
 						Upload New PDF to Library
 					</h1>
 					<p className="mt-1 text-sm text-slate-500">
-						NursePrep Pro Admin Portal • Medical SaaS Asset Management
+						Nurse Prep Admin Portal • Medical SaaS Asset Management
 					</p>
 				</div>
 

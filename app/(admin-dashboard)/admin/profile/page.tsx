@@ -360,9 +360,9 @@ export default function AdminSettingsPage() {
       <div className="text-center py-4 border-t border-slate-100">
         <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400 mb-0.5">
           <ShieldCheck size={12} className="text-slate-300" />
-          NursePrep Pro Secure Portal
+          Nurse Prep Secure Portal
         </div>
-        <p className="text-[11px] text-slate-300">© 2024 NursePrep Pro Administrative Console. All rights reserved.</p>
+        <p className="text-[11px] text-slate-300">© 2024 Nurse Prep Administrative Console. All rights reserved.</p>
       </div>
 
       {/* Modals */}

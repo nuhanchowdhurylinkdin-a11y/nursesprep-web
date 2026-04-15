@@ -167,7 +167,7 @@ const Footer = () => {
 
       {/* Bottom Bar */}
       <div className="mt-16 pt-8 w-full flex flex-col md:flex-row items-center justify-between gap-6 text-sm  text-muted-foreground">
-        <div>© 2024 NursePrep Pro. All rights reserved.</div>
+        <div>© 2024 Nurse Prep. All rights reserved.</div>
 
         <div className="flex items-center gap-6">
           <a

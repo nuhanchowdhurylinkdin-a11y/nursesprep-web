@@ -197,7 +197,7 @@ function VerifyOTPContent() {
               </div>
               <div className="cursor-pointer hover:underline">Contact Support</div>
             </div>
-            <p className="mx-auto md:mx-0">NursePrep Pro © 2024</p>
+            <p className="mx-auto md:mx-0">Nurse Prep © 2024</p>
           </div>
         </div>
       </div>

@@ -13,12 +13,12 @@ const BottomFooter = () => {
             width={20}
             height={20}
           />
-          <span className="font-bold text-foreground">NursePrep Pro</span>
+          <span className="font-bold text-foreground">Nurse Prep</span>
         </div>
 
         {/* Center: Copyright */}
         <div className="text-center md:text-left">
-          © 2024 NursePrep Pro. All rights reserved.
+          © 2024 Nurse Prep. All rights reserved.
           <span className="hidden md:inline">
             {" "}
             NCLEX-RN® is a registered trademark of NCSBN.

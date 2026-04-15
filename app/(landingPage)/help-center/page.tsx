@@ -3,8 +3,8 @@ import Link from "next/link";
 import Footer from "@/components/layout/Footer";
 
 export const metadata: Metadata = {
-	title: "Help Center - NursePrep Pro",
-	description: "Support, subscriptions, troubleshooting, and FAQs for NursePrep Pro.",
+	title: "Help Center - Nurse Prep",
+	description: "Support, troubleshooting, and FAQs for Nurse Prep.",
 };
 
 export default function HelpCenterPage() {
@@ -16,7 +16,7 @@ export default function HelpCenterPage() {
 						Help Center
 					</h1>
 					<p className="text-slate-500 text-lg">
-						Quick answers for accounts, subscriptions, and common issues.
+						Quick answers for accounts and common issues.
 					</p>
 				</header>
 

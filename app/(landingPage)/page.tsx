@@ -7,7 +7,7 @@ import Footer from "@/components/layout/Footer";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Home - NursePrep Pro ",
+  title: "Home - Nurse Prep ",
   description:
     "Welcome to our Next.js 16 template with TypeScript and Tailwind CSS",
 };

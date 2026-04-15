@@ -132,7 +132,7 @@ export default function EmailTemplatesPage() {
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-slate-800">Email Templates</h1>
             <p className="text-sm md:text-base text-gray-600 mt-0.5 max-w-2xl">
-              Create, edit, and manage automated transactional emails sent to NursePrep Pro users.
+              Create, edit, and manage automated transactional emails sent to Nurse Prep users.
               Use dynamic variables to personalize communications.
             </p>
           </div>

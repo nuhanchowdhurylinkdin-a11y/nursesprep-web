@@ -121,7 +121,7 @@ export default function AdminAnalyticsPage() {
 
       {/* Footer */}
       <p className="text-center text-[11px] text-slate-300 pb-2">
-        © 2024 NursePrep Pro Medical SaaS · Admin Console v2.4.5
+        © 2024 Nurse Prep Medical SaaS · Admin Console v2.4.5
       </p>
     </div>
   );

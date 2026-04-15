@@ -46,7 +46,7 @@ const StatsAndTestimonials = () => {
     },
     {
       quote:
-        "I failed twice using other platforms. NursePrep Pro helped me pass on my first try with their NGN style questions.",
+        "I failed twice using other platforms. Nurse Prep helped me pass on my first try with their NGN style questions.",
       name: "Michael Rivera",
       role: "LPN, Licensed 2024",
       avatar: "/avatars/testimonial2.svg",

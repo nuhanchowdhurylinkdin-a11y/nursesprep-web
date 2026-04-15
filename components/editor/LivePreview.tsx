@@ -62,7 +62,7 @@ export default function LivePreview({
       {/* Footer */}
       {showFooter && (
         <div className="bg-slate-50 border-t border-slate-100 px-6 py-4 text-center">
-          <p className="text-[10px] text-slate-400">© {new Date().getFullYear()} NursePrep Pro. All rights reserved.</p>
+          <p className="text-[10px] text-slate-400">© {new Date().getFullYear()} Nurse Prep. All rights reserved.</p>
           <div className="flex items-center justify-center gap-4 mt-2">
             {["Terms", "Privacy", "Contact"].map((l) => (
               <span key={l} className="text-[10px] text-slate-500 hover:text-primary cursor-pointer transition-colors">{l}</span>

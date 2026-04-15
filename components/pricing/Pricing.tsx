@@ -20,7 +20,7 @@ const Pricing = () => {
         {/* Header */}
         <div className="text-center mb-12">
           <h2 className="text-4xl font-bold tracking-tight text-foreground mb-3">
-            NursePrep Pro Pricing Plans
+            Nurse Prep Pricing Plans
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
             Choose the plan that fits your nursing career goals. Trusted by

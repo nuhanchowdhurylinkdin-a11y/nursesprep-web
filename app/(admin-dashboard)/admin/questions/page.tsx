@@ -249,7 +249,7 @@ export default function QuestionLibraryPage() {
 
       {/* Page footer */}
       <footer className="flex items-center justify-between pt-2 flex-wrap gap-3 border-t border-slate-100">
-        <p className="text-[11px] text-slate-300">© 2024 NursePrep Pro Admin Panel. Medical SaaS Question Management System.</p>
+        <p className="text-[11px] text-slate-300">© 2024 Nurse Prep Admin Panel. Medical SaaS Question Management System.</p>
         <div className="flex items-center gap-4">
           {["System Logs", "API Documentation", "Help Desk"].map((l) => (
             <a key={l} href="#" className="text-[11px] text-slate-400 hover:text-primary transition-colors">{l}</a>

@@ -43,7 +43,7 @@ export default function RevenueOverviewPage() {
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-slate-800">Revenue &amp; Growth Reports</h1>
-            <p className="text-sm text-slate-400 mt-0.5">Detailed insights into subscription trends and financial health for NursePrep Pro.</p>
+            <p className="text-sm text-slate-400 mt-0.5">Detailed insights into subscription trends and financial health for Nurse Prep.</p>
           </div>
         </div>
 

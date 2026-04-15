@@ -18,13 +18,13 @@ const TAB_TO_ID: Record<"Terms of Service" | "Privacy Policy", LegalType> = {
   "Privacy Policy": "privacy-policy",
 };
 
-const TERMS_OF_SERVICE = `# Terms of Service for NursePrep Pro
+const TERMS_OF_SERVICE = `# Terms of Service for Nurse Prep
 
 ## 1. Acceptance of Terms
-By accessing the NursePrep Pro Medical SaaS platform, you agree to be bound by these Terms of Service and all applicable laws and regulations.
+By accessing the Nurse Prep Medical SaaS platform, you agree to be bound by these Terms of Service and all applicable laws and regulations.
 
 ## 2. Professional Disclaimer
-The content provided on NursePrep Pro is for educational and study preparation purposes only. It does not constitute medical advice or certification to practice. Users must verify all clinical data with official medical textbooks and institutional protocols.
+The content provided on Nurse Prep is for educational and study preparation purposes only. It does not constitute medical advice or certification to practice. Users must verify all clinical data with official medical textbooks and institutional protocols.
 
 ## 3. Account Security
 You are responsible for maintaining the confidentiality of your account credentials. Any suspicious activity must be reported to support@nursepreppro.com immediately.

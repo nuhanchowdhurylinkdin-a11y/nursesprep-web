@@ -256,7 +256,7 @@ export default function CreateSubscriptionPlanPage() {
 
       {/* Footer */}
       <p className="text-center text-[11px] text-slate-300 pt-2 border-t border-slate-100">
-        © 2024 NursePrep Pro. All administrative actions are logged.
+        © 2024 Nurse Prep. All administrative actions are logged.
       </p>
     </div>
   );

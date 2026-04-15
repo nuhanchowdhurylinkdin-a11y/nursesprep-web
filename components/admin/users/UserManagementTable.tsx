@@ -763,7 +763,7 @@ export default function UserManagementTable() {
 
       {/* ── Footer ── */}
       <p className="text-center text-[11px] text-slate-300 pb-2">
-        © 2024 NursePrep Pro Medical SaaS. All rights reserved.
+        © 2024 Nurse Prep Medical SaaS. All rights reserved.
       </p>
     </div>
   );

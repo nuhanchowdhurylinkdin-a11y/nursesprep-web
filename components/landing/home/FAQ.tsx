@@ -21,7 +21,7 @@ const FAQ = () => {
     {
       question: "Is there a mobile app?",
       answer:
-        "Yes, NursePrep Pro is fully optimized for mobile browsers. A native mobile app is currently in development and will be available soon.",
+        "Yes, Nurse Prep is fully optimized for mobile browsers. A native mobile app is currently in development and will be available soon.",
     },
     {
       question: "What is the 'Pass Guarantee'?",
@@ -43,7 +43,7 @@ const FAQ = () => {
             Frequently Asked Questions
           </h2>
           <p className="text-muted-foreground text-lg">
-            Everything you need to know about preparing with NursePrep Pro.
+            Everything you need to know about preparing with Nurse Prep.
           </p>
         </div>
 
@@ -88,7 +88,7 @@ const FAQ = () => {
           </h2>
           <p className="text-gray-400 text-sm  lg:text-xl max-w-2xl mx-auto mb-10">
             Join thousands of students who have mastered the NCLEX with
-            NursePrep Pro. Start your journey today.
+            Nurse Prep. Start your journey today.
           </p>
 
           <div className="flex flex-col items-center gap-4">

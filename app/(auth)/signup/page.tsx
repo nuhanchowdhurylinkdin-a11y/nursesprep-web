@@ -163,7 +163,7 @@ const SignupPage = () => {
           </div>
 
           {/* Social Login */}
-          <div className="grid grid-cols-2 gap-4 mb-4">
+          {/* <div className="grid grid-cols-2 gap-4 mb-4">
             <button
               onClick={handleGoogleSignup}
               className="flex items-center cursor-pointer justify-center gap-3 border border-gray-300 hover:border-gray-400 py-3 rounded-2xl font-medium transition-all active:scale-[0.985]"
@@ -202,7 +202,7 @@ const SignupPage = () => {
               </span>
             </div>
           </div>
-
+ */}
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <Input
               label="Full Name"

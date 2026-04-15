@@ -181,7 +181,7 @@ const LoginPage = () => {
           </div>
 
           {/* Social Login */}
-          <div className="grid grid-cols-2 gap-4 mb-8">
+         {/*  <div className="grid grid-cols-2 gap-4 mb-8">
             <button
               onClick={handleGoogleLogin}
               className="flex items-center justify-center gap-3 border border-gray-300 hover:border-gray-400 py-3.5 rounded-2xl font-medium transition-all active:scale-[0.985]"
@@ -218,7 +218,7 @@ const LoginPage = () => {
             <div className="relative flex justify-center text-sm ">
               <span className="bg-white px-4 text-primary">Or email login</span>
             </div>
-          </div>
+          </div> */}
 
           {/* Login Form */}
           <form

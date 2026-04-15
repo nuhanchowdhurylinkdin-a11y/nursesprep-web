@@ -85,16 +85,57 @@ const SidebarContent = ({
         {navItems.map(({ label, href, icon: Icon, image }) => {
           const isActive = pathname === href;
 
+          const className = `flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm  font-medium transition-all duration-150 group
+                ${isActive
+                  ? "bg-[#0F49BD1A] text-primary font-bold shadow-sm"
+                  : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                }`;
+
+          // Workaround: avoid App Router client cache issues for Practice on Vercel.
+          if (href === "/user/practice") {
+            return (
+              <button
+                key={href}
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  if (typeof window !== "undefined") {
+                    window.location.assign(href);
+                  }
+                }}
+                className={className}
+              >
+                {Icon ? (
+                  <Icon
+                    className={`w-6 h-6 shrink-0 ${isActive
+                      ? "text-primary "
+                      : "text-slate-400 group-hover:text-slate-600"
+                      }`}
+                  />
+                ) : (
+                  <Image
+                    src={image}
+                    alt={label}
+                    width={20}
+                    height={20}
+                    className={`shrink-0  ${isActive
+                      ? "opacity-100 text-primary fill-blue-500"
+                      : "opacity-60 group-hover:opacity-100"
+                      }`}
+                  />
+                )}
+                {label}
+              </button>
+            );
+          }
+
           return (
             <Link
               key={href}
               href={href}
+              prefetch={false}
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm  font-medium transition-all duration-150 group
-                ${isActive
-                  ? "bg-[#0F49BD1A] text-primary font-bold shadow-sm"
-                  : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-                }`}
+              className={className}
             >
               {Icon ? (
                 <Icon

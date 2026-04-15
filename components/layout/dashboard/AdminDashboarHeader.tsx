@@ -8,7 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useGetProfileQuery } from "@/redux/features/api/auth/authApi";
 import { useDispatch } from "react-redux";
 import { clearAuth } from "@/redux/features/slice/authSlice";
-import { deleteCookie } from "@/utils/cookie";
+import { deleteCookie, getCookie } from "@/utils/cookie";
 import { baseApi } from "@/redux/features/api/baseApi";
 
 
@@ -30,7 +30,10 @@ export default function AdminDashboardHeader({ isBillingPage }: { isBillingPage:
   const router = useRouter();
   const dispatch = useDispatch();
 
-  const { data: profileResponse } = useGetProfileQuery();
+  const token = getCookie("accessToken");
+  const { data: profileResponse } = useGetProfileQuery(undefined, {
+    skip: !token,
+  });
   const user = profileResponse?.data;
 
   const handleLogout = () => {

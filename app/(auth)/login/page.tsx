@@ -75,8 +75,25 @@ const LoginPage = () => {
       toast.success("Welcome back! Redirecting to dashboard...");
 
       setIsLoading(false);
+      const rawCallbackUrl =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("callbackUrl")
+          : null;
+      const safeCallbackUrl =
+        rawCallbackUrl && rawCallbackUrl.startsWith("/") && !rawCallbackUrl.startsWith("//")
+          ? rawCallbackUrl
+          : null;
+
+      const role = (user as any)?.role as string | undefined;
+      const defaultDashboard = role === "super_admin" ? "/admin" : "/user";
+
       setTimeout(() => {
-        router.push("/");
+        // Use full navigation so edge middleware consistently receives cookies.
+        if (typeof window !== "undefined") {
+          window.location.assign(safeCallbackUrl || defaultDashboard);
+          return;
+        }
+        router.push(safeCallbackUrl || defaultDashboard);
       }, 1200);
 
       reset();

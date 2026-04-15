@@ -16,7 +16,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useGetProfileQuery } from "@/redux/features/api/auth/authApi";
 import { useAppDispatch } from "@/redux/store/hooks";
 import { clearAuth } from "@/redux/features/slice/authSlice";
-import { deleteCookie } from "@/utils/cookie";
+import { deleteCookie, getCookie } from "@/utils/cookie";
 import { baseApi } from "@/redux/features/api/baseApi";
 
 const Navbar = () => {
@@ -26,7 +26,10 @@ const Navbar = () => {
   const router = useRouter();
   const dispatch = useAppDispatch();
 
-  const { data: profileResponse, isLoading } = useGetProfileQuery();
+  const token = getCookie("accessToken");
+  const { data: profileResponse, isLoading } = useGetProfileQuery(undefined, {
+    skip: !token,
+  });
   const user = profileResponse?.data;
   const isLoggedIn = !!user && profileResponse.success;
 

@@ -8,14 +8,17 @@ import { useDispatch } from "react-redux";
 import { useGetProfileQuery } from "@/redux/features/api/auth/authApi";
 import { baseApi } from "@/redux/features/api/baseApi";
 import { clearAuth } from "@/redux/features/slice/authSlice";
-import { deleteCookie } from "@/utils/cookie";
+import { deleteCookie, getCookie } from "@/utils/cookie";
 import { Bell, ChevronDown, LogOut, User as UserIcon } from "lucide-react";
 
 export default function DashboardHeader() {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const dispatch = useDispatch();
-  const { data: profileResponse } = useGetProfileQuery();
+  const token = getCookie("accessToken");
+  const { data: profileResponse } = useGetProfileQuery(undefined, {
+    skip: !token,
+  });
   const user = profileResponse?.data;
 
   const handleLogout = () => {

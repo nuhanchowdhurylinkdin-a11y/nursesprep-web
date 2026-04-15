@@ -61,7 +61,16 @@ function VerifyOTPContent() {
           }),
         );
 
-        setTimeout(() => router.push("/user"), 1000);
+        const role = (user as any)?.role as string | undefined;
+        const defaultDashboard = role === "super_admin" ? "/admin" : "/user";
+
+        setTimeout(() => {
+          if (typeof window !== "undefined") {
+            window.location.assign(defaultDashboard);
+            return;
+          }
+          router.push(defaultDashboard);
+        }, 1000);
       }
     } catch (err: any) {
       toast.error(err?.data?.message || "Invalid code. Please try again.");

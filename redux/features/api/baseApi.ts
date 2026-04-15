@@ -16,6 +16,11 @@ type ApiResponse<T = unknown> = {
   data: T;
 };
 
+type RefreshResponseData = {
+  access_token: string;
+  refresh_token?: string;
+};
+
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: process.env.NEXT_PUBLIC_BASE_URL,
@@ -37,11 +42,13 @@ const rawBaseQueryWithoutAuth = fetchBaseQuery({
 });
 
 
+let refreshInFlight: Promise<RefreshResponseData | null> | null = null;
+
+
 const handleLogout = (api: any) => {
   deleteCookie("refreshToken");
   deleteCookie("accessToken");
   api.dispatch(clearAuth());
-  api.dispatch(baseApi.util.resetApiState());
 };
 
 const baseQueryWithReauth: BaseQueryFn<
@@ -58,58 +65,63 @@ const baseQueryWithReauth: BaseQueryFn<
     (data?.success === false && data?.error_code === 401);
 
   if (isUnauthorized) {
-    console.log("Access token expired. Trying refresh...");
-
     const refreshToken = getCookie("refreshToken");
 
-    // if (!refreshToken) {
-    //   handleLogout(api);
-    //   return result;
-    // }
+    if (!refreshToken) {
+      handleLogout(api);
+      return result;
+    }
 
-    const refreshResult = await rawBaseQueryWithoutAuth(
+    if (!refreshInFlight) {
+      refreshInFlight = (async () => {
+        const refreshResult = await rawBaseQueryWithoutAuth(
+          {
+            url: "/auth/refresh",
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${refreshToken}`,
+            },
+          },
+          api,
+          extraOptions
+        );
+
+        const refreshData = refreshResult.data as ApiResponse<RefreshResponseData> | undefined;
+        if (refreshData?.success && refreshData.data?.access_token) {
+          return refreshData.data;
+        }
+
+        return null;
+      })().finally(() => {
+        refreshInFlight = null;
+      });
+    }
+
+    const refreshed = await refreshInFlight;
+
+    if (!refreshed?.access_token) {
+      handleLogout(api);
+      return result;
+    }
+
+    const { access_token, refresh_token } = refreshed;
+    setCookie("accessToken", access_token);
+    api.dispatch(updateToken(access_token));
+    if (refresh_token) {
+      setCookie("refreshToken", refresh_token);
+    }
+
+    result = await rawBaseQuery(
       {
-        url: "/auth/refresh",
-        method: "POST",
+        ...(typeof args === "string" ? { url: args } : args),
         headers: {
-          Authorization: `Bearer ${refreshToken}`,
+          ...(typeof args !== "string" ? args.headers : {}),
+          Authorization: `Bearer ${access_token}`,
         },
       },
       api,
       extraOptions
     );
-
-    const refreshData = refreshResult.data as ApiResponse<{
-      access_token: string;
-      refresh_token?: string;
-    }> | undefined;
-
-    if (refreshData?.success && refreshData.data?.access_token) {
-      const { access_token, refresh_token } = refreshData.data;
-
-      // Save new tokens
-      setCookie("accessToken", access_token);
-      api.dispatch(updateToken(access_token));
-
-      if (refresh_token) {
-        setCookie("refreshToken", refresh_token);
-      }
-
-      result = await rawBaseQuery(
-        {
-          ...(typeof args === "string" ? { url: args } : args),
-          headers: {
-            ...(typeof args !== "string" ? args.headers : {}),
-            Authorization: `Bearer ${access_token}`,
-          },
-        },
-        api,
-        extraOptions
-      );
-    } 
-    // else {
-    //   handleLogout(api);
-    // }
   }
 
   return result;

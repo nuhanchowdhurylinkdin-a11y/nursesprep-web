@@ -29,9 +29,7 @@ const HeroSection = () => {
           </div>
 
           <p className=" mx-auto lg:mx-0 lg:text-xl text-muted-foreground max-w-lg">
-            Practice real NCLEX-style questions with adaptive learning
-            technology designed to identify your weaknesses and turn them into
-            strengths.
+            Your All-in-One LPN and RN Exam Preparation Platform Practice. Test. Review. Pass
           </p>
 
           {/* Buttons */}

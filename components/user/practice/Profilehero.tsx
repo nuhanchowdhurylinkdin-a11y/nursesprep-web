@@ -56,9 +56,9 @@ export default function ProfileHero({ user }: ProfileHeroProps) {
             </div>
 
             {/* Edit Avatar Button */}
-            <button className="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-primary/90 cursor-pointer border-2 border-white  shadow-md flex items-center justify-center hover:bg-primary active:scale-95">
+            {/* <button className="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-primary/90 cursor-pointer border-2 border-white  shadow-md flex items-center justify-center hover:bg-primary active:scale-95">
               <Camera size={16} className="text-white" />
-            </button>
+            </button> */}
           </div>
         </div>
       </div>

@@ -13,12 +13,12 @@ export interface IProtectedRoute {
 }
 
 export default function ProtectedRoute({ children , allowedUserType }: IProtectedRoute) {
-        const token = getCookie("accessToken");
-        const { data : user, isLoading, isFetching, error, refetch } = useGetProfileQuery(undefined, {
-            skip: !token,
-            refetchOnFocus: true,
-            refetchOnReconnect: true,
-        });
+    const token = getCookie("accessToken");
+    const { data : user, isLoading, isFetching, error, refetch } = useGetProfileQuery(undefined, {
+        skip: !token,
+        refetchOnFocus: true,
+        refetchOnReconnect: true,
+    });
     const router = useRouter();
     const hasRetriedRef = useRef(false);
 

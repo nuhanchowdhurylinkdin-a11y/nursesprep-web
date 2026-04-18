@@ -13,6 +13,7 @@ import {
 import Image from "next/image";
 import ProfileOtpModal from "../profile/ProfileOtpModal";
 import ProfileEmailChangeModal from "../profile/ProfileEmailChangeModal";
+import { useCreateCheckoutSessionMutation } from "@/redux/features/api/user/paymentApi";
 
 const LICENSE_OPTIONS = [
   { id: "c94a1cde-c0f1-4b0c-84fc-391ed37a590a", label: "Registered Nurse (RN)" },
@@ -30,6 +31,22 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
     licenseId: user?.license_type?.id || "",
     is_2fa_enabled: user?.is_2fa_enabled || false,
   });
+
+  // usage example
+
+const [createCheckoutSession, { isLoading: isCheckoutLoading }] = useCreateCheckoutSessionMutation();
+
+const handleCheckout = async (planId: string) => {
+  try {
+    const res = await createCheckoutSession({ planId }).unwrap();
+
+    if (res.success) {
+      window.location.href = res.data.checkout_url;
+    }
+  } catch (error) {
+    console.error("Checkout session failed", error);
+  }
+};
 
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -304,7 +321,6 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
       {/* OTP Verification Modal */}
       {showOtpModal && (
         < ProfileOtpModal  setShowOtpModal={setShowOtpModal} newEmail={newEmail} handleVerifyEmail={handleVerifyEmail} otp={otp} setOtp={setOtp} isVerifyingEmail={isVerifyingEmail} setShowEmailModal={setShowEmailModal}  />
- 
       )}
     </div>
   );

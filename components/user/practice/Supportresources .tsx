@@ -5,40 +5,30 @@ import {
   HelpCircle,
   CreditCard,
   BookMarked,
-  ChevronRight,
-  MessageCircle,
+  ChevronRight
 } from "lucide-react";
 import Link from "next/link";
 import toast from "react-hot-toast";
-import Button from "@/components/ui/Button";
 
 const LINKS = [
   {
     icon: HelpCircle,
     label: "Help & Support Center",
-    href: "/support",
+    href: "/help-center",
   },
   {
     icon: CreditCard,
-    label: "Contact Billing Support",
-    href: "/support/billing",
+    label: "Contact Us",
+    href: "/contact",
   },
-  {
-    icon: BookMarked,
-    label: "Knowledge Base & FAQs",
-    href: "/library/knowledge-base",
-  },
+  // {
+  //   icon: BookMarked,
+  //   label: "Knowledge Base & FAQs",
+  //   href: "/library/knowledge-base",
+  // },
 ];
 
 export default function SupportResources() {
-  const handleChatSupport = () => {
-    toast.success("Connecting you to live support...", {
-      icon: "💬",
-      duration: 2500,
-    });
-    // In real app, this would open Intercom / Crisp / custom chat widget
-  };
-
   return (
     <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-8">
       {/* Header */}
@@ -82,8 +72,6 @@ export default function SupportResources() {
           </Link>
         ))}
       </div>
-
-    
     </div>
   );
 }

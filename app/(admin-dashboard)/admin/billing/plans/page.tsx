@@ -106,7 +106,7 @@ export default function SubscriptionPlansPage() {
           </div>
           <div className="flex items-center gap-3">
             <Link href="/admin/billing/plans/create"
-              className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors shadow-sm">
+              className="flex items-center cursor-pointer gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors shadow-sm">
               <Plus size={14} /> Create New Plan
             </Link>
           </div>
@@ -116,13 +116,13 @@ export default function SubscriptionPlansPage() {
         <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl w-fit">
           <button 
             onClick={() => setView("active")}
-            className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-all ${view === "active" ? "bg-white text-primary shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
+            className={`px-4 py-1.5 text-xs cursor-pointer font-bold rounded-lg transition-all ${view === "active" ? "bg-white text-primary shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
           >
             Active ({activePlansRes?.data?.length || 0})
           </button>
           <button 
             onClick={() => setView("archived")}
-            className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-all ${view === "archived" ? "bg-white text-primary shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
+            className={`px-4 py-1.5 text-xs font-bold cursor-pointer rounded-lg transition-all ${view === "archived" ? "bg-white text-primary shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
           >
             Archived ({archivedPlansRes?.data?.length || 0})
           </button>

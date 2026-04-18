@@ -13,12 +13,12 @@ import {
 import Image from "next/image";
 import ProfileOtpModal from "../profile/ProfileOtpModal";
 import ProfileEmailChangeModal from "../profile/ProfileEmailChangeModal";
+import { useGetCategoriesTopicsQuery } from "@/redux/features/api/admin/adminQuestionsApi";
 import { useCreateCheckoutSessionMutation } from "@/redux/features/api/user/paymentApi";
+import { useGetActivePlansQuery } from "@/redux/features/api/admin/adminSubscriptonApi";
 
-const LICENSE_OPTIONS = [
-  { id: "c94a1cde-c0f1-4b0c-84fc-391ed37a590a", label: "Registered Nurse (RN)" },
-  { id: "lpn-id-here", label: "Licensed Practical Nurse (LPN)" },
-];
+
+
 
 interface EditProfileFormProps {
   user?: User;
@@ -34,7 +34,11 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
 
   // usage example
 
-const [createCheckoutSession, { isLoading: isCheckoutLoading }] = useCreateCheckoutSessionMutation();
+  const { data: categoriesTopics } = useGetCategoriesTopicsQuery();
+  const licenses = categoriesTopics?.data?.licenses || [];
+
+  const [createCheckoutSession, { isLoading: isCheckoutLoading }] = useCreateCheckoutSessionMutation();
+
 
 const handleCheckout = async (planId: string) => {
   try {
@@ -261,9 +265,10 @@ const handleCheckout = async (planId: string) => {
               className="w-full pl-12 pr-10 py-3.5 text-gray-800 bg-white border border-gray-200 rounded-2xl appearance-none focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
             >
               <option value="">Select License</option>
-              {LICENSE_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id}>{opt.label}</option>
+              {licenses.map((opt) => (
+                <option key={opt.id} value={opt.id}>{opt.license_name}</option>
               ))}
+
             </select>
             <div className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 text-gray-400">▼</div>
           </div>

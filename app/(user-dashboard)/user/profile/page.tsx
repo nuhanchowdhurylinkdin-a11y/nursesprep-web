@@ -39,7 +39,6 @@ export default function ProfilePage() {
       </div>
 
       <SupportResources />
-
       {/* Footer — logout + version */}
       <ProfileFooter />
     </div>

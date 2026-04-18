@@ -30,11 +30,12 @@ export default function PerformanceSummary() {
   const streak = dailyProgressData?.streak;
   const weeklyPerformance = dailyProgressData?.weekly_performance;
   const smartRecommendation = todaysFocusResponse?.data?.smart_recommendation;
-  const accuracy = dashboard?.performance_summary.accuracy;
-  const examsTotal = dashboard?.performance_summary.exams_total;
-  const focusTitle = dashboard?.performance_summary.focus_needed.title;
+  const accuracy = dashboard?.performance_summary?.accuracy;
+  const examsTotal = dashboard?.performance_summary?.exams_total;
+  const focusTitle = dashboard?.performance_summary?.focus_needed?.title;
   const focusAverageScore =
-    dashboard?.performance_summary.focus_needed.average_score;
+    dashboard?.performance_summary?.focus_needed?.average_score;
+
   const examReadinessPercentage = examReadiness?.percentage;
   const examReadinessChange = examReadiness?.change_percentage;
   const isExamReadinessUp =

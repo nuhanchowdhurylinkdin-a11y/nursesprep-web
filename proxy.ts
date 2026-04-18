@@ -17,7 +17,6 @@ const PUBLIC_ROUTES = [
   "/faqs",
   "/pricing",
   "/help-center",
-
 ];
 
 const isPublicRoute = (pathname: string) => {

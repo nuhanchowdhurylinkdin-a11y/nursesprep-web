@@ -131,13 +131,14 @@ const ProgressSection = ({ chartTab, setChartTab }: ProgressSectionProps) => {
   const completionPercentage = dailyProgress?.completion_percentage ?? 0;
   const answeredQuestions = dailyProgress?.answered_questions;
   const targetQuestions = dailyProgress?.target_questions;
-  const overallAccuracy = performanceDetails?.overview.overall_accuracy as
+  const overallAccuracy = performanceDetails?.overview?.overall_accuracy as
     | PerformanceOverview["overall_accuracy"]
     | undefined;
   const overallAccuracyChange = performanceDetails?.overview
-    .overall_accuracy_change as
+    ?.overall_accuracy_change as
     | PerformanceOverview["overall_accuracy_change"]
     | undefined;
+
   const isAccuracyUp =
     typeof overallAccuracyChange === "number"
       ? overallAccuracyChange >= 0

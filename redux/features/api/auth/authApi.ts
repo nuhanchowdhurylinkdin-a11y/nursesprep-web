@@ -146,6 +146,15 @@ export const authApi = baseApi.injectEndpoints({
       invalidatesTags: ["Profile"],
     }),
 
+    googleLogin: builder.mutation<LoginResponse, { idToken: string }>({
+      query: (body) => ({
+        url: "/auth/google",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Profile"],
+    }),
+
     refresh: builder.mutation({
       query: (body) => ({
         url: "/auth/refresh",
@@ -182,6 +191,7 @@ export const {
   useVerifyForgotOtpMutation,
   useResetPasswordMutation,
   useLoginMutation,
+  useGoogleLoginMutation,
   useRefreshMutation,
   useGetProfileQuery,
   useUpdateProfileMutation,

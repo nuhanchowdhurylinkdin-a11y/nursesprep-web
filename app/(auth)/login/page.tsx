@@ -20,10 +20,12 @@ import Image from "next/image";
 import Button from "@/components/ui/Button";
 import { useRouter } from "next/navigation";
 import { setCookie } from "@/utils/cookie";
-import { useLoginMutation } from "@/redux/features/api/auth/authApi";
+import { useGoogleLoginMutation, useLoginMutation } from "@/redux/features/api/auth/authApi";
 import { useAppDispatch } from "@/redux/store/hooks";
 import { setAuth } from "@/redux/features/slice/authSlice";
 import { requestNotificationPermission } from "@/hooks/useNotifications";
+import { auth, googleProvider } from "@/lib/firebase";
+import { signInWithPopup } from "firebase/auth";
 
 const loginSchema = z.object({
   email: z
@@ -40,6 +42,7 @@ const LoginPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const [login, { isLoading: isLoginLoading }] = useLoginMutation();
+  const [googleLogin, { isLoading: isGoogleLoginLoading }] = useGoogleLoginMutation();
   const dispatch = useAppDispatch();
 
   const {
@@ -108,12 +111,56 @@ const LoginPage = () => {
   };
 
   const handleGoogleLogin = () => {
-    toast.loading("Connecting to Google...", { id: "google" });
-    setIsLoading(false);
-    setTimeout(() => {
-      toast.success("Logged in with Google successfully!", { id: "google" });
-      setTimeout(() => router.push("/user"), 800);
-    }, 1200);
+    (async () => {
+      if (isLoading || isLoginLoading || isGoogleLoginLoading) return;
+
+      toast.loading("Connecting to Google...", { id: "google" });
+      setIsLoading(true);
+
+      try {
+        const result = await signInWithPopup(auth, googleProvider);
+        const idToken = await result.user.getIdToken();
+
+        const res = await googleLogin({ idToken }).unwrap();
+        const { access_token, refresh_token, ...user } = res.data;
+
+        setCookie("accessToken", access_token);
+        setCookie("refreshToken", refresh_token);
+
+        dispatch(setAuth({ accessToken: access_token }));
+
+        await requestNotificationPermission(access_token);
+
+        const rawCallbackUrl =
+          typeof window !== "undefined"
+            ? new URLSearchParams(window.location.search).get("callbackUrl")
+            : null;
+        const safeCallbackUrl =
+          rawCallbackUrl && rawCallbackUrl.startsWith("/") && !rawCallbackUrl.startsWith("//")
+            ? rawCallbackUrl
+            : null;
+
+        const role = (user as any)?.role as string | undefined;
+        const defaultDashboard = role === "super_admin" ? "/admin" : "/user";
+
+        toast.success("Logged in with Google successfully!", { id: "google" });
+
+        // Use full navigation so edge middleware consistently receives cookies.
+        if (typeof window !== "undefined") {
+          window.location.assign(safeCallbackUrl || defaultDashboard);
+          return;
+        }
+        router.push(safeCallbackUrl || defaultDashboard);
+      } catch (error: any) {
+        const message =
+          error?.data?.message ||
+          error?.message ||
+          "Google login failed. Please try again.";
+        toast.error(message, { id: "google" });
+      } finally {
+        setIsLoading(false);
+      }
+    })();
   };
 
   const handleAppleLogin = () => {
@@ -201,9 +248,11 @@ const LoginPage = () => {
           </div>
 
           {/* Social Login */}
-         {/*  <div className="grid grid-cols-2 gap-4 mb-8">
+          <div className="grid grid-cols-2 gap-4 mb-8">
             <button
               onClick={handleGoogleLogin}
+              type="button"
+              disabled={isLoading || isLoginLoading || isGoogleLoginLoading}
               className="flex items-center justify-center gap-3 border border-gray-300 hover:border-gray-400 py-3.5 rounded-2xl font-medium transition-all active:scale-[0.985]"
             >
               <Image
@@ -216,7 +265,7 @@ const LoginPage = () => {
               Google
             </button>
 
-            <button
+            {/* <button
               onClick={handleAppleLogin}
               className="flex items-center justify-center gap-3 border border-gray-300 hover:border-gray-400 py-3.5 rounded-2xl font-medium transition-all active:scale-[0.985]"
             >
@@ -228,7 +277,7 @@ const LoginPage = () => {
                 className="h-5"
               />
               Apple
-            </button>
+            </button> */}
           </div>
 
           <div className="relative my-8">
@@ -238,7 +287,7 @@ const LoginPage = () => {
             <div className="relative flex justify-center text-sm ">
               <span className="bg-white px-4 text-primary">Or email login</span>
             </div>
-          </div> */}
+          </div>
 
           {/* Login Form */}
           <form

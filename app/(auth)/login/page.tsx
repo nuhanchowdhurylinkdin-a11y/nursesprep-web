@@ -23,6 +23,7 @@ import { setCookie } from "@/utils/cookie";
 import { useLoginMutation } from "@/redux/features/api/auth/authApi";
 import { useAppDispatch } from "@/redux/store/hooks";
 import { setAuth } from "@/redux/features/slice/authSlice";
+import { requestNotificationPermission } from "@/hooks/useNotifications";
 
 const loginSchema = z.object({
   email: z
@@ -70,6 +71,8 @@ const LoginPage = () => {
           accessToken: access_token,
         }),
       );
+
+      await requestNotificationPermission(access_token)
 
       // Success case
       toast.success("Welcome back! Redirecting to dashboard...");

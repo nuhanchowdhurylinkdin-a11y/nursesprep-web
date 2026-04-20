@@ -118,7 +118,7 @@ export default function SubscriptionManagement({ user }: SubscriptionManagementP
         </div>
 
         {/* Cancel Subscription */}
-        <div className="pt-6  flex justify-center items-center flex-col">
+        {/* <div className="pt-6  flex justify-center items-center flex-col">
           <button
             onClick={handleCancelSubscription}
             className="flex justify-center text-center items-center gap-2 text-red-600 hover:text-red-700 font-medium text-sm transition-colors group"
@@ -130,7 +130,7 @@ export default function SubscriptionManagement({ user }: SubscriptionManagementP
             billing period. No refunds will be issued for partial
             months.
           </p>
-        </div>
+        </div> */}
       </div>
 
       {/* License Modal */}

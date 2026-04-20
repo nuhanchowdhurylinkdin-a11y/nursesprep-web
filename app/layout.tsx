@@ -3,6 +3,8 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import { ReduxProvider } from "@/redux/store/ReduxProvider";
+import NotificationListener from "@/components/common/NotificationListener";
+
 
 const inter = Inter({
   variable: "--font-inter",
@@ -25,7 +27,9 @@ export default function RootLayout({
       <body className={`${inter.variable} font-sans antialiased`} suppressHydrationWarning>
         <ReduxProvider>
           {children}
+          <NotificationListener />
           <Toaster
+
             position="top-center"
             toastOptions={{
               duration: 4000,

@@ -9,16 +9,25 @@ import { useGetProfileQuery } from "@/redux/features/api/auth/authApi";
 import { baseApi } from "@/redux/features/api/baseApi";
 import { clearAuth } from "@/redux/features/slice/authSlice";
 import { deleteCookie, getCookie } from "@/utils/cookie";
+import { useGetUnreadCountQuery } from "@/redux/features/api/user/notificationApi";
 import { Bell, ChevronDown, LogOut, User as UserIcon } from "lucide-react";
+import NotificationDropdown from "./NotificationDropdown";
 
 export default function DashboardHeader() {
   const [open, setOpen] = useState(false);
+  const [notificationOpen, setNotificationOpen] = useState(false);
   const router = useRouter();
+
   const dispatch = useDispatch();
   const token = getCookie("accessToken");
   const { data: profileResponse } = useGetProfileQuery(undefined, {
     skip: !token,
   });
+  const { data: unreadRes } = useGetUnreadCountQuery(undefined, {
+    skip: !token,
+    pollingInterval: 30000, // Poll every 30 seconds
+  });
+  const unreadCount = unreadRes?.data?.count || 0;
   const user = profileResponse?.data;
 
   const handleLogout = () => {
@@ -43,11 +52,24 @@ export default function DashboardHeader() {
         {/* Right: Notification + Avatar */}
         <div className="flex items-center gap-3">
           {/* Notification Bell */}
-          <button className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors">
-            <Bell size={18} />
-            {/* Notification dot */}
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-primary rounded-full border-2 border-white" />
-          </button>
+          <div className="relative">
+            <button
+              onClick={() => setNotificationOpen(!notificationOpen)}
+              className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
+            >
+              <Bell size={18} />
+              {/* Notification dot */}
+              {unreadCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold flex items-center justify-center rounded-full border-2 border-white px-1">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              )}
+            </button>
+
+            {notificationOpen && (
+              <NotificationDropdown onClose={() => setNotificationOpen(false)} />
+            )}
+          </div>
 
           {/* User Avatar Dropdown */}
           <div className="relative">

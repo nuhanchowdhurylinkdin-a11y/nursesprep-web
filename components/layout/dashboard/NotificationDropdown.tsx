@@ -10,12 +10,14 @@ import {
 import { Bell, CheckCheck, Trash2, X, Clock, AlertCircle, Info, CheckCircle2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import toast from "react-hot-toast";
+import NotificationModal from "./NotificationModal";
 
 export default function NotificationDropdown({ onClose }: { onClose: () => void }) {
   const { data: notificationsRes, isLoading } = useGetNotificationsQuery();
   const [markAsRead] = useMarkAsReadMutation();
   const [markAllAsRead] = useMarkAllAsReadMutation();
   const [clearAll] = useClearAllNotificationsMutation();
+  const [selectedNotification, setSelectedNotification] = useState<any | null>(null);
 
   const notifications = notificationsRes?.data || [];
 
@@ -24,6 +26,13 @@ export default function NotificationDropdown({ onClose }: { onClose: () => void 
       await markAsRead(id).unwrap();
     } catch (err) {
       console.error("Failed to mark notification as read:", err);
+    }
+  };
+
+  const handleNotificationClick = async (notification: any) => {
+    setSelectedNotification(notification);
+    if (!notification.read) {
+      await handleMarkAsRead(notification.id);
     }
   };
 
@@ -116,7 +125,7 @@ export default function NotificationDropdown({ onClose }: { onClose: () => void 
                 <div 
                   key={n.id} 
                   className={`px-5 py-4 flex gap-3 transition-colors cursor-pointer hover:bg-slate-50/80 ${!n.read ? "bg-blue-50/30" : ""}`}
-                  onClick={() => !n.read && handleMarkAsRead(n.id)}
+                  onClick={() => handleNotificationClick(n)}
                 >
                   <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${getIconBg(n.type)}`}>
                     {getIcon(n.type)}
@@ -151,6 +160,12 @@ export default function NotificationDropdown({ onClose }: { onClose: () => void 
           </div>
         )}
       </div>
+      {selectedNotification && (
+        <NotificationModal
+          notification={selectedNotification}
+          onClose={() => setSelectedNotification(null)}
+        />
+      )}
     </>
   );
 }

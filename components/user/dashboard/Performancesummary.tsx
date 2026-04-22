@@ -10,17 +10,26 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import { TodaysFocus, UserDashboard } from "@/types/user/userDashboardTypes";
 import {
   useGetTodaysFocusQuery,
   useGetDailyProgressQuery,
   useGetUserDashboardQuery,
 } from "@/redux/features/api/user/userDashboardApi";
+import { useCreatePracticeSessionMutation } from "@/redux/features/api/user/practiceSessionApi";
+
+const PENDING_SESSION_STORAGE_KEY = "hyzee.pendingPracticeSession";
 
 export default function PerformanceSummary() {
+  const router = useRouter();
   const { data: dashboardResponse } = useGetUserDashboardQuery();
   const { data: todaysFocusResponse } = useGetTodaysFocusQuery();
   const { data: dailyProgressResponse } = useGetDailyProgressQuery();
+
+  const [createPracticeSession, { isLoading: isStartingRecommendation }] =
+    useCreatePracticeSessionMutation();
 
   const dashboard = dashboardResponse?.data as UserDashboard | undefined;
   const examReadiness = todaysFocusResponse?.data?.exam_readiness as
@@ -75,6 +84,44 @@ export default function PerformanceSummary() {
     smartRecommendation?.action?.question_count ??
     smartRecommendation?.question_count ??
     20;
+
+  const licenseType = (dashboard as any)?.welcome?.license_type || "RN";
+
+  const handleStartRecommendation = async () => {
+    const action = smartRecommendation?.action;
+
+    if (!action?.category_id || !action?.topic_id) {
+      toast.error("Recommendation data is missing. Please try again.");
+      return;
+    }
+
+    try {
+      const mode = action.mode === "exam" ? "exam" : "practice";
+
+      const response = await createPracticeSession({
+        mode,
+        category_id: action.category_id,
+        topic_id: action.topic_id,
+        license_type: licenseType,
+        question_count: String(action.question_count ?? recommendationQuestionCount),
+        randomize: Boolean(action.randomize),
+      }).unwrap();
+
+      if (!response?.data?.questions || response.data.questions.length === 0) {
+        toast.error("No questions found for this recommendation.");
+        return;
+      }
+
+      sessionStorage.setItem(
+        PENDING_SESSION_STORAGE_KEY,
+        JSON.stringify(response.data),
+      );
+
+      router.push("/user/practice");
+    } catch (error: any) {
+      toast.error(error?.data?.message || "Failed to start recommended quiz.");
+    }
+  };
 
   const stats = [
     {
@@ -292,7 +339,12 @@ export default function PerformanceSummary() {
           <p className="text-xs text-blue-100 mb-3 max-w-xs leading-relaxed">
             {recommendationDescription}
           </p>
-          <button className="inline-flex items-center gap-2 bg-white text-blue-700 text-xs font-semibold px-4 py-2 rounded-xl hover:bg-blue-50 transition-colors">
+          <button
+            type="button"
+            onClick={handleStartRecommendation}
+            disabled={isStartingRecommendation}
+            className="inline-flex items-center gap-2 bg-white text-blue-700 text-xs font-semibold px-4 py-2 rounded-xl hover:bg-blue-50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          >
             <ArrowRight size={13} />
             Start {recommendationQuestionCount}-Question Quiz
           </button>

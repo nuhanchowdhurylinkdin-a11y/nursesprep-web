@@ -5,10 +5,13 @@ import { VAPID_KEY, messaging } from "@/lib/firebase";
 import { getToken, onMessage } from "firebase/messaging";
 import { useEffect } from "react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://your-api.com";
+const API_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
 export async function requestNotificationPermission(accessToken: string) {
   if (!messaging || typeof window === "undefined") return null;
+  if (!API_URL) {
+    console.warn("Missing NEXT_PUBLIC_BASE_URL; skipping FCM token save.");
+  }
 
   try {
     const permission = await Notification.requestPermission();
@@ -27,14 +30,16 @@ export async function requestNotificationPermission(accessToken: string) {
 
     if (!fcmToken) return null;
 
-    await fetch(`${API_URL}/users/fcm-token`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({ fcmToken }),
-    });
+    if (API_URL) {
+      await fetch(`${API_URL}/users/fcm-token`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ fcmToken }),
+      });
+    }
 
     console.log("FCM token saved successfully");
     return fcmToken;

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { AdminNotification, SendBulkPayload, SendToUserPayload } from "@/types/notification.types";
 import { baseApi } from "../baseApi";
 import { ApiResponse } from "@/types/response";
@@ -16,11 +17,23 @@ export const adminNotificationApi = baseApi.injectEndpoints({
       ApiResponse<{ message: string }>,
       SendToUserPayload
     >({
-      query: (body) => ({
-        url: "/notifications/send-to-user",
-        method: "POST",
-        body,
-      }),
+      async queryFn(arg, api, extraOptions, baseQuery) {
+        let result = await baseQuery({
+          url: "/notifications/admin/send-to-user",
+          method: "POST",
+          body: arg,
+        });
+
+        if (result.error && Number(result.error.status) === 404) {
+          result = await baseQuery({
+            url: "/notifications/send-to-user",
+            method: "POST",
+            body: arg,
+          });
+        }
+
+        return result as any;
+      },
       invalidatesTags: ["AdminNotifications"],
     }),
 
@@ -34,11 +47,23 @@ export const adminNotificationApi = baseApi.injectEndpoints({
       }>,
       SendBulkPayload
     >({
-      query: (body) => ({
-        url: "/notifications/send-bulk",
-        method: "POST",
-        body,
-      }),
+      async queryFn(arg, api, extraOptions, baseQuery) {
+        let result = await baseQuery({
+          url: "/notifications/admin/send-bulk",
+          method: "POST",
+          body: arg,
+        });
+
+        if (result.error && Number(result.error.status) === 404) {
+          result = await baseQuery({
+            url: "/notifications/send-bulk",
+            method: "POST",
+            body: arg,
+          });
+        }
+
+        return result as any;
+      },
       invalidatesTags: ["AdminNotifications"],
     }),
 

@@ -45,6 +45,7 @@ const rawBaseQueryWithoutAuth = fetchBaseQuery({
 let refreshInFlight: Promise<RefreshResponseData | null> | null = null;
 
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const handleLogout = (api: any) => {
   deleteCookie("refreshToken");
   deleteCookie("accessToken");
@@ -131,25 +132,26 @@ export const baseApi = createApi({
   reducerPath: "baseApi",
   baseQuery: baseQueryWithReauth,
   tagTypes: [
-    "Profile", 
-    "Reports", 
-    "AdminUsers", 
-    "Questions", 
-    "Exams", 
-    "Library", 
-    "ActivePlans", 
-    "AppSettings", 
-    "FeatureToggles", 
-    "Plans", 
-    "EmailTemplate", 
-    "SystemHealth", 
-    "Legal", 
-    "ArchivedPlans", 
-    "QuestionStats", 
-    "QuestionGraph", 
-    "EasiestQuestions", 
-    "Notifications", 
-    "ResumeSession"
+    "Profile",
+    "Reports",
+    "AdminUsers",
+    "Questions",
+    "Exams",
+    "Library",
+    "ActivePlans",
+    "AppSettings",
+    "FeatureToggles",
+    "Plans",
+    "EmailTemplate",
+    "SystemHealth",
+    "Legal",
+    "ArchivedPlans",
+    "QuestionStats",
+    "QuestionGraph",
+    "EasiestQuestions",
+    "Notifications",
+    "ResumeSession",
+    "AdminNotifications",
   ],
   endpoints: () => ({}),
 });

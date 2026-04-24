@@ -3,6 +3,11 @@
 import { AlertTriangle, History } from "lucide-react";
 import { SYSTEM_ALERTS, RECENT_ACTIVITY } from "@/lib/Admindata";
 import { useSendBulkMutation, useSendToUserMutation } from "@/redux/features/api/admin/adminNotificationApi";
+import { useEffect, useMemo, useState } from "react";
+import toast from "react-hot-toast";
+import type { NotificationType } from "@/types/notification.types";
+import { useGetAdminUsersQuery } from "@/redux/features/api/admin/adminUserManageApi";
+import type { AdminUserListItem } from "@/types/admin-user";
 
 
 // ─── Severity Badge ───────────────────────────────────────────────────────────
@@ -59,42 +64,131 @@ export default function SystemOverviewPage() {
   const activeIssues = criticalCount + warningCount;
 
   //  NEW: mutations
-  const [sendToUser] = useSendToUserMutation();
-  const [sendBulk] = useSendBulkMutation();
+  const [sendToUser, { isLoading: isSendingToUser }] = useSendToUserMutation();
+  const [sendBulk, { isLoading: isSendingBulk }] = useSendBulkMutation();
+
+  const notificationTypeOptions = useMemo<NotificationType[]>(() => {
+    return [
+      "promotion",
+      "trial_ending",
+      "payment_success",
+      "payment_failed",
+      "refund_processed",
+      "new_user",
+      null,
+    ];
+  }, []);
+
+  const [mode, setMode] = useState<"single" | "bulk">("single");
+  const [userId, setUserId] = useState("");
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [type, setType] = useState<NotificationType>("promotion");
+  const [planId, setPlanId] = useState("");
+
+  const [userSearch, setUserSearch] = useState("");
+  const [userPage, setUserPage] = useState(1);
+  const userLimit = 50;
+  const [users, setUsers] = useState<AdminUserListItem[]>([]);
+
+  const userQueryArgs = useMemo(() => {
+    return {
+      page: userPage,
+      limit: userLimit,
+      search: userSearch.trim() ? userSearch.trim() : undefined,
+    };
+  }, [userPage, userLimit, userSearch]);
+
+  const { data: adminUsersRes, isFetching: isFetchingUsers } =
+    useGetAdminUsersQuery(userQueryArgs, { skip: mode !== "single" });
+
+  const adminUsersPage = adminUsersRes?.data;
+  const fetchedUsers = adminUsersPage?.data ?? [];
+  const hasMoreUsers =
+    (adminUsersPage?.current_page ?? 1) < (adminUsersPage?.total_pages ?? 1);
+
+  useEffect(() => {
+    if (mode !== "single") return;
+
+    setUsers((prev) => {
+      if (userPage === 1) return fetchedUsers;
+
+      const existing = new Set(prev.map((u) => u.id));
+      const next = [...prev];
+      for (const u of fetchedUsers) {
+        if (!existing.has(u.id)) next.push(u);
+      }
+      return next;
+    });
+  }, [mode, userPage, fetchedUsers]);
+
+  useEffect(() => {
+    if (mode !== "single") {
+      setUserId("");
+      return;
+    }
+
+    // When searching, reset pagination so dropdown reflects the search result set.
+    setUserId("");
+    if (userPage !== 1) setUserPage(1);
+  }, [mode, userSearch]);
 
   //  NEW: handlers
   const handleSendToUser = async () => {
     try {
-      await sendToUser({
-        userId: "1e9827e2-45ad-451d-9910-10ebd9a0209b",
-        title: "Admin Alert",
-        body: "This is a test notification",
+      if (!userId.trim()) {
+        toast.error("User ID is required");
+        return;
+      }
+      if (!title.trim() || !body.trim()) {
+        toast.error("Title and body are required");
+        return;
+      }
+
+      const res = await sendToUser({
+        userId: userId.trim(),
+        title: title.trim(),
+        body: body.trim(),
         data: {
-          type: "promotion",
-          planId: "xxx",
+          type,
+          ...(planId.trim() ? { planId: planId.trim() } : {}),
         },
       }).unwrap();
 
-      console.log("Sent to single user");
+      toast.success(res?.message || "Notification sent");
     } catch (err) {
-      console.error(err);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const message = (err as any)?.data?.message || "Failed to send notification";
+      toast.error(message);
     }
   };
 
   const handleSendBulk = async () => {
     try {
-      await sendBulk({
-        title: "Bulk Offer",
-        body: "50% discount for everyone!",
+      if (!title.trim() || !body.trim()) {
+        toast.error("Title and body are required");
+        return;
+      }
+
+      const res = await sendBulk({
+        title: title.trim(),
+        body: body.trim(),
         data: {
-          type: "promotion",
-          planId: "xxx",
+          type,
+          ...(planId.trim() ? { planId: planId.trim() } : {}),
         },
       }).unwrap();
 
-      console.log("Bulk sent");
+      const meta = res?.data;
+      const summary =
+        meta && typeof meta === "object"
+          ? `Notified ${meta.notified}/${meta.totalUsers} (skipped ${meta.skipped})`
+          : "Bulk notification sent";
+      toast.success(res?.message || summary);
     } catch (err) {
-      console.error(err);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const message = (err as any)?.data?.message || "Failed to send bulk notification";
+      toast.error(message);
     }
   };
 
@@ -121,20 +215,144 @@ export default function SystemOverviewPage() {
           </p>
         </div>
 
-        <div className="flex gap-3">
-          <button
-            onClick={handleSendToUser}
-            className="text-xs md:text-sm font-semibold px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition"
-          >
-            Send to User
-          </button>
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-3 w-full md:max-w-[820px]">
+          <div className="md:col-span-1">
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+              Mode
+            </label>
+            <select
+              value={mode}
+              onChange={(e) => setMode(e.target.value as "single" | "bulk")}
+              className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-blue-200"
+            >
+              <option value="single">Single user</option>
+              <option value="bulk">All users</option>
+            </select>
+          </div>
 
-          <button
-            onClick={handleSendBulk}
-            className="text-xs md:text-sm font-semibold px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition"
-          >
-            Send Bulk
-          </button>
+          {mode === "single" && (
+            <div className="md:col-span-2">
+              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                User
+              </label>
+              <div className="flex flex-col gap-2">
+                <input
+                  value={userSearch}
+                  onChange={(e) => setUserSearch(e.target.value)}
+                  placeholder="Search users (name/email)"
+                  className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-blue-200"
+                />
+
+                <div className="flex gap-2">
+                  <select
+                    value={userId}
+                    onChange={(e) => setUserId(e.target.value)}
+                    className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-blue-200"
+                  >
+                    <option value="" disabled>
+                      {isFetchingUsers && users.length === 0
+                        ? "Loading users..."
+                        : users.length === 0
+                          ? "No users found"
+                          : "Select a user"}
+                    </option>
+                    {users.map((u) => (
+                      <option key={u.id} value={u.id}>
+                        {u.fullName} ({u.email})
+                      </option>
+                    ))}
+                  </select>
+
+                  {hasMoreUsers && (
+                    <button
+                      type="button"
+                      onClick={() => setUserPage((p) => p + 1)}
+                      disabled={isFetchingUsers}
+                      className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                      {isFetchingUsers ? "Loading..." : "More"}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="md:col-span-2">
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+              Type
+            </label>
+            <select
+              value={type === null ? "null" : type}
+              onChange={(e) => {
+                const v = e.target.value;
+                setType(v === "null" ? null : (v as NotificationType));
+              }}
+              className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-blue-200"
+            >
+              {notificationTypeOptions.map((t) => (
+                <option key={String(t)} value={t === null ? "null" : t}>
+                  {t ?? "general"}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="md:col-span-2">
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+              Plan ID (optional)
+            </label>
+            <input
+              value={planId}
+              onChange={(e) => setPlanId(e.target.value)}
+              placeholder="e.g. plan_123"
+              className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-blue-200"
+            />
+          </div>
+
+          <div className="md:col-span-3">
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+              Title
+            </label>
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Notification title"
+              className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-blue-200"
+            />
+          </div>
+
+          <div className="md:col-span-5">
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+              Body
+            </label>
+            <textarea
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              placeholder="Notification message"
+              className="w-full min-h-[80px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-blue-200"
+            />
+          </div>
+
+          <div className="md:col-span-5 flex gap-3 justify-end">
+            {mode === "single" ? (
+              <button
+                disabled={isSendingToUser}
+                onClick={handleSendToUser}
+                className="text-xs md:text-sm font-semibold px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {isSendingToUser ? "Sending..." : "Send to User"}
+              </button>
+            ) : (
+              <button
+                disabled={isSendingBulk}
+                onClick={handleSendBulk}
+                className="text-xs md:text-sm font-semibold px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {isSendingBulk ? "Sending..." : "Send Bulk"}
+              </button>
+            )}
+          </div>
         </div>
       </div>
 

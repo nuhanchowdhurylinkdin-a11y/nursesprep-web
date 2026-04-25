@@ -11,28 +11,45 @@ export async function GET() {
   };
 
   const script = `
-    importScripts("https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js");
-    importScripts("https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js");
+    (() => {
+      try {
+        importScripts("https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js");
+        importScripts("https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js");
 
-    const firebaseConfig = ${JSON.stringify(firebaseConfig)};
+        const firebaseConfig = ${JSON.stringify(firebaseConfig)};
+        const hasConfig =
+          firebaseConfig &&
+          firebaseConfig.apiKey &&
+          firebaseConfig.projectId &&
+          firebaseConfig.messagingSenderId &&
+          firebaseConfig.appId;
 
-    firebase.initializeApp(firebaseConfig);
+        if (!hasConfig) {
+          console.warn("[FCM SW] Missing firebase config; background messaging disabled.");
+          return;
+        }
 
-    const messaging = firebase.messaging();
+        firebase.initializeApp(firebaseConfig);
 
-    messaging.onBackgroundMessage((payload) => {
-      console.log("Received background message:", payload);
+        const messaging = firebase.messaging();
 
-      const notificationTitle = payload.notification?.title || "NursePrep";
-      const notificationOptions = {
-        body: payload.notification?.body || "You have a new notification",
-        icon: "/logo.png",        
-        badge: "/logo.png",
-        data: payload.data || {}
-      };
+        messaging.onBackgroundMessage((payload) => {
+          console.log("Received background message:", payload);
 
-      self.registration.showNotification(notificationTitle, notificationOptions);
-    });
+          const notificationTitle = payload.notification?.title || "NursePrep";
+          const notificationOptions = {
+            body: payload.notification?.body || "You have a new notification",
+            icon: "/logo.png",
+            badge: "/logo.png",
+            data: payload.data || {},
+          };
+
+          self.registration.showNotification(notificationTitle, notificationOptions);
+        });
+      } catch (err) {
+        console.warn("[FCM SW] Initialization error:", err);
+      }
+    })();
   `;
 
   return new NextResponse(script, {

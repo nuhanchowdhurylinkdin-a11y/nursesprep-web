@@ -21,4 +21,6 @@ export const appleProvider = new OAuthProvider("apple.com");
 
 export const messaging = typeof window !== "undefined" ? getMessaging(app) : null;
 
-export const VAPID_KEY = "BLznaFoxdZMxYTlkdRuGW7AE7X3eFO9vlxQIfhbiUcAwTcB5-u1dHMlEdRElrASpoS5ki_lyzBD2YESiHbeFmNQ";
+export const VAPID_KEY =
+  process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY ||
+  "BLznaFoxdZMxYTlkdRuGW7AE7X3eFO9vlxQIfhbiUcAwTcB5-u1dHMlEdRElrASpoS5ki_lyzBD2YESiHbeFmNQ";

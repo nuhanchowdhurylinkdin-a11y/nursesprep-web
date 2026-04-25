@@ -46,6 +46,7 @@ export interface SendToUserPayload {
   data: {
     type: NotificationType;
     planId?: string;
+    userId?: string;
   };
 }
 

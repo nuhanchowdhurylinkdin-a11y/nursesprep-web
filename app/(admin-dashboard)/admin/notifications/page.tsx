@@ -136,7 +136,8 @@ export default function SystemOverviewPage() {
   //  NEW: handlers
   const handleSendToUser = async () => {
     try {
-      if (!userId.trim()) {
+      const trimmedUserId = userId.trim();
+      if (!trimmedUserId) {
         toast.error("User ID is required");
         return;
       }
@@ -146,12 +147,13 @@ export default function SystemOverviewPage() {
       }
 
       const res = await sendToUser({
-        userId: userId.trim(),
+        userId: trimmedUserId,
         title: title.trim(),
         body: body.trim(),
         data: {
           type,
           ...(planId.trim() ? { planId: planId.trim() } : {}),
+          userId: trimmedUserId,
         },
       }).unwrap();
 

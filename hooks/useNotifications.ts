@@ -14,6 +14,27 @@ export async function requestNotificationPermission(accessToken: string) {
   }
 
   try {
+    if (!("Notification" in window)) {
+      console.warn("Notifications are not supported in this browser.");
+      return null;
+    }
+    if (!("serviceWorker" in navigator)) {
+      console.warn("Service workers are not supported in this browser.");
+      return null;
+    }
+    // Web Push (and FCM on the web) requires a secure context (HTTPS),
+    // except for `http://localhost` which browsers treat as secure.
+    if (!window.isSecureContext && window.location.hostname !== "localhost") {
+      console.warn(
+        `Insecure context (${window.location.origin}). Use HTTPS (or localhost) for push notifications.`,
+      );
+      return null;
+    }
+    if (!VAPID_KEY?.trim()) {
+      console.warn("Missing VAPID key; skipping FCM token request.");
+      return null;
+    }
+
     const permission = await Notification.requestPermission();
     if (permission !== "granted") {
       console.warn("Notification permission denied");
@@ -21,7 +42,12 @@ export async function requestNotificationPermission(accessToken: string) {
     }
 
     // Register service worker explicitly
-    const registration = await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+    const registration =
+      (await navigator.serviceWorker.getRegistration("/")) ??
+      (await navigator.serviceWorker.register("/firebase-messaging-sw.js", {
+        scope: "/",
+      }));
+    await navigator.serviceWorker.ready;
 
     const fcmToken = await getToken(messaging, {
       vapidKey: VAPID_KEY,

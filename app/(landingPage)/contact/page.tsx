@@ -32,9 +32,6 @@ export default function ContactPage() {
             <Button variant="outline" size="lg" href="/help-center" className="w-full sm:w-fit">
               Visit Help Center
             </Button>
-            <Button variant="primary" size="lg" href="/pricing" className="w-full sm:w-fit">
-              View Pricing
-            </Button>
           </div>
         </div>
       </section>

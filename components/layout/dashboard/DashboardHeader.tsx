@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useDispatch } from "react-redux";
+import toast from "react-hot-toast";
 import { useGetProfileQuery } from "@/redux/features/api/auth/authApi";
 import { baseApi } from "@/redux/features/api/baseApi";
 import { clearAuth } from "@/redux/features/slice/authSlice";
@@ -17,6 +18,8 @@ export default function DashboardHeader() {
   const [open, setOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
+  const licenseRedirectShown = useRef(false);
 
   const dispatch = useDispatch();
   const token = getCookie("accessToken");
@@ -29,6 +32,23 @@ export default function DashboardHeader() {
   });
   const unreadCount = unreadRes?.data?.count || 0;
   const user = profileResponse?.data;
+  const licenseTypeLabel = user?.license_type?.license_name || "N/A";
+
+  useEffect(() => {
+    const licenseType = user?.license_type;
+    const hasLicenseType = Boolean(licenseType?.id);
+
+    if (!token || !user || hasLicenseType || licenseRedirectShown.current) {
+      return;
+    }
+
+    licenseRedirectShown.current = true;
+    toast.error("Please update your License type first.");
+
+    if (pathname !== "/user/profile") {
+      router.replace("/user/profile");
+    }
+  }, [pathname, router, token, user]);
 
   const handleLogout = () => {
     dispatch(clearAuth());
@@ -46,7 +66,7 @@ export default function DashboardHeader() {
           <p className="text-xs text-slate-400 font-medium">
             Welcome, {user?.fullName || "Guest"}
           </p>
-          <p className="text-sm  text-slate-500">RN Candidate</p>
+          <p className="text-sm  text-slate-500">{licenseTypeLabel} Candidate</p>
         </div>
 
         {/* Right: Notification + Avatar */}

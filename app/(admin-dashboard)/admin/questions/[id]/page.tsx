@@ -17,7 +17,6 @@ import {
 import toast from "react-hot-toast";
 import { useParams } from "next/navigation";
 
-
 // ─── Answer option row ────────────────────────────────────────────────────────
 function AnswerOption({
   letter, text, isCorrect, onMarkCorrect, onChange,

@@ -2,20 +2,25 @@
 
 import { useState, useRef } from "react";
 import Link from "next/link";
-import {  Search, Pencil, FileUp, Loader2 } from "lucide-react";
+import {  Search, Pencil, FileUp, Loader2, Trash2, Settings } from "lucide-react";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { LicenseBadge } from "@/components/ui/badge/LicenseBadge";
 import { Pagination } from "@/components/ui/Pagination";
-
 import { DiffBadge } from "@/components/ui/badge/DiffBadge";
 import { 
   useGetQuestionsQuery, 
   useGetCategoriesTopicsQuery, 
   useUploadQuestionsMutation 
 } from "@/redux/features/api/admin/adminQuestionsApi";
+import {
+  useDeleteQuestionMutation,
+  useBulkDeleteQuestionsMutation,
+  useDeleteAllQuestionsMutation,
+} from "@/redux/features/api/admin/adminQuestionsDeleteApi";
 import toast from "react-hot-toast";
 import { getSocket } from "@/utils/socket";
 import { UploadProgressModal } from "@/components/ui/modal/UploadProgressModal";
+import { ConfirmationModal } from "@/components/ui/modal/ConfirmationModal";
 
 export default function QuestionLibraryPage() {
   const [search, setSearch] = useState("");
@@ -25,6 +30,20 @@ export default function QuestionLibraryPage() {
   const [page, setPage] = useState(1);
   const fileInputRef = useRef<HTMLInputElement>(null);
   
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [modalConfig, setModalConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => void;
+  }>({
+    isOpen: false,
+    title: "",
+    message: "",
+    onConfirm: () => {},
+  });
+  const closeModal = () => setModalConfig((prev) => ({ ...prev, isOpen: false }));
+
   const [uploadState, setUploadState] = useState<{
     isOpen: boolean;
     progress: number;
@@ -47,9 +66,86 @@ export default function QuestionLibraryPage() {
 
   const { data: filterData } = useGetCategoriesTopicsQuery();
   const [uploadQuestions, { isLoading: isUploading }] = useUploadQuestionsMutation();
+  const [deleteQuestion, { isLoading: isDeleting }] = useDeleteQuestionMutation();
+  const [bulkDeleteQuestions, { isLoading: isBulkDeleting }] = useBulkDeleteQuestionsMutation();
+  const [deleteAllQuestions, { isLoading: isDeletingAll }] = useDeleteAllQuestionsMutation();
 
   const questions = qData?.data || [];
   const meta = qData?.meta;
+
+  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.checked) {
+      setSelectedIds(questions.map((q) => q.id));
+    } else {
+      setSelectedIds([]);
+    }
+  };
+
+  const handleSelectOne = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+    );
+  };
+
+  const handleDeleteOne = (id: string) => {
+    setModalConfig({
+      isOpen: true,
+      title: "Delete Question",
+      message: "Are you sure you want to delete this question? This action cannot be undone.",
+      onConfirm: async () => {
+        try {
+          await deleteQuestion(id).unwrap();
+          toast.success("Question deleted successfully.");
+          setSelectedIds((prev) => prev.filter((i) => i !== id));
+          refetch();
+        } catch (error: any) {
+          toast.error(error?.data?.message || "Failed to delete question.");
+        } finally {
+          closeModal();
+        }
+      },
+    });
+  };
+
+  const handleBulkDelete = () => {
+    setModalConfig({
+      isOpen: true,
+      title: "Delete Selected",
+      message: `Are you sure you want to delete ${selectedIds.length} selected questions?`,
+      onConfirm: async () => {
+        try {
+          await bulkDeleteQuestions({ ids: selectedIds }).unwrap();
+          toast.success("Questions deleted successfully.");
+          setSelectedIds([]);
+          refetch();
+        } catch (error: any) {
+          toast.error(error?.data?.message || "Failed to delete questions.");
+        } finally {
+          closeModal();
+        }
+      },
+    });
+  };
+
+  const handleDeleteAll = () => {
+    setModalConfig({
+      isOpen: true,
+      title: "Delete All Questions",
+      message: "Are you sure you want to delete ALL questions? This action is irreversible and will empty your question bank.",
+      onConfirm: async () => {
+        try {
+          await deleteAllQuestions().unwrap();
+          toast.success("All questions have been deleted.");
+          setSelectedIds([]);
+          refetch();
+        } catch (error: any) {
+          toast.error(error?.data?.message || "Failed to delete all questions.");
+        } finally {
+          closeModal();
+        }
+      },
+    });
+  };
 
   const handleFileUpload = async (
   e: React.ChangeEvent<HTMLInputElement>
@@ -173,6 +269,14 @@ export default function QuestionLibraryPage() {
         status={uploadState.status}
         fileName={uploadState.fileName}
       />
+      <ConfirmationModal
+        isOpen={modalConfig.isOpen}
+        title={modalConfig.title}
+        message={modalConfig.message}
+        onConfirm={modalConfig.onConfirm}
+        onCancel={closeModal}
+        isLoading={isDeleting || isBulkDeleting || isDeletingAll}
+      />
       {/* ── Header ── */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
@@ -187,6 +291,31 @@ export default function QuestionLibraryPage() {
               accept=".csv" 
               onChange={handleFileUpload}
             />
+            {selectedIds.length > 0 && (
+              <button
+                onClick={handleBulkDelete}
+                disabled={isBulkDeleting}
+                className="flex items-center gap-2 text-sm font-semibold text-red-600 bg-red-50 border border-red-200 hover:bg-red-100 px-4 py-2.5 rounded-xl transition-all shadow-sm disabled:opacity-50"
+              >
+                {isBulkDeleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+                Delete Selected ({selectedIds.length})
+              </button>
+            )}
+            <button
+              onClick={handleDeleteAll}
+              disabled={isDeletingAll || questions.length === 0}
+              className="flex items-center gap-2 text-sm font-semibold text-white bg-red-500 hover:bg-red-600 px-4 py-2.5 rounded-xl transition-all shadow-sm disabled:opacity-50"
+            >
+              {isDeletingAll ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+              Delete All
+            </button>
+            <Link
+              href="/admin/questions-management"
+              className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:border-blue-300 hover:text-primary px-4 py-2.5 rounded-xl transition-all shadow-sm"
+            >
+              <Settings size={14} />
+              Questions Management
+            </Link>
             <button 
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploading}
@@ -239,7 +368,13 @@ export default function QuestionLibraryPage() {
          <div className="overflow-x-auto"> 
           <div className="min-w-[950px]">
           {/* Header */}
-        <div className="grid grid-cols-[1fr_0.7fr_1.8fr_1.2fr_1.2fr_auto] gap-3 px-5 py-3 border-b border-slate-100">
+        <div className="grid grid-cols-[auto_1fr_0.7fr_1.8fr_1.2fr_1.2fr_auto] gap-3 px-5 py-3 border-b border-slate-100 items-center">
+          <input
+            type="checkbox"
+            checked={questions.length > 0 && selectedIds.length === questions.length}
+            onChange={handleSelectAll}
+            className="rounded border-slate-300 w-3.5 h-3.5"
+          />
           {["Question ID", "License", "Category", "Topic", "Difficulty", "Actions"].map((h) => (
             <p key={h} className="text-xs font-bold text-blue-500 uppercase tracking-wider ">{h}</p>
           ))}
@@ -256,20 +391,34 @@ export default function QuestionLibraryPage() {
               return (
                 <div
                   key={q.id}
-                  className={`grid grid-cols-[1fr_0.7fr_1.8fr_1.2fr_1.2fr_auto] gap-3 items-center px-5 py-3.5 hover:bg-slate-50/60 transition-colors ${!q.status ? "opacity-50" : ""}`}
+                  className={`grid grid-cols-[auto_1fr_0.7fr_1.8fr_1.2fr_1.2fr_auto] gap-3 items-center px-5 py-3.5 hover:bg-slate-50/60 transition-colors ${!q.status ? "opacity-50" : ""}`}
                 >
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.includes(q.id)}
+                    onChange={() => handleSelectOne(q.id)}
+                    className="rounded border-slate-300 w-3.5 h-3.5"
+                  />
                   <span className="text-xs font-bold text-slate-800">{q.question_id}</span>
                   <LicenseBadge type={q.license.license_name} />
                   <span className="text-xs text-slate-600 truncate ">{q.category.category_name}</span>
                   <span className="text-xs text-slate-600">{q.topic.topic_name}</span>
                   <DiffBadge level={q.difficulty.level_name as any} />
                   {/* <AccuracyBar pct={75} /> Accuracy data not in API yet, fallback */}
-                  <Link
-                    href={`/admin/questions/${q.id}`}
-                    className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-blue-50 flex items-center justify-center text-slate-500 hover:text-primary transition-all"
-                  >
-                    <Pencil size={13} />
-                  </Link>
+                  <div className="flex items-center gap-1.5">
+                    <Link
+                      href={`/admin/questions/${q.id}`}
+                      className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-blue-50 flex items-center justify-center text-slate-500 hover:text-primary transition-all"
+                    >
+                      <Pencil size={13} />
+                    </Link>
+                    <button
+                      onClick={() => handleDeleteOne(q.id)}
+                      className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-red-50 flex items-center justify-center text-slate-500 hover:text-red-500 transition-all"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
                 </div>
               );
             })

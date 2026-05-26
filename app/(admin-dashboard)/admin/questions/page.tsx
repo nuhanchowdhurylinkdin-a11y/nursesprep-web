@@ -2,7 +2,7 @@
 
 import { useState, useRef } from "react";
 import Link from "next/link";
-import { Plus, Search, Pencil, FileUp, Loader2 } from "lucide-react";
+import {  Search, Pencil, FileUp, Loader2 } from "lucide-react";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { LicenseBadge } from "@/components/ui/badge/LicenseBadge";
 import { Pagination } from "@/components/ui/Pagination";
@@ -51,59 +51,118 @@ export default function QuestionLibraryPage() {
   const questions = qData?.data || [];
   const meta = qData?.meta;
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleFileUpload = async (
+  e: React.ChangeEvent<HTMLInputElement>
+) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
 
-    if (file.type !== "text/csv" && !file.name.endsWith(".csv")) {
-      toast.error("Please upload only CSV files.");
-      return;
-    }
-     
+  if (file.type !== "text/csv" && !file.name.endsWith(".csv")) {
+    toast.error("Please upload only CSV files.");
+    return;
+  }
 
+  // Open modal immediately
+  setUploadState({
+    isOpen: true,
+    progress: 0,
+    status: "uploading",
+    fileName: file.name,
+  });
+
+  const socket = getSocket();
+
+  try {
     const formData = new FormData();
     formData.append("file", file);
 
-    try {
-      const res = await uploadQuestions(formData).unwrap();
-      const userId = res?.data?.userId;
-      toast.success("Upload started. Processing...");
+    /**
+     * Create temporary unique listener
+     * before upload starts
+     */
 
-      setUploadState({
-      isOpen: true,
-      progress: 0,
-      status: "uploading",
-      fileName: file.name,
-      }); 
+    let uploadCompleted = false;
 
-      setUploadState(prev => ({ ...prev, status: "processing", progress: 10 }));
+    // Temporary generic listener
+    const tempListener = (data: any) => {
+      console.log("Temp progress:", data);
 
-      const socket = getSocket();
-      const eventName = `upload_progress_${userId}`;
-      
-      const onProgress = (progressData: any) => {
-        console.log("Progress:", progressData);
-        
-        setUploadState(prev => ({
+      uploadCompleted = true;
+
+      setUploadState((prev) => ({
+        ...prev,
+        progress: data.progress,
+        status:
+          data.progress === 100 ? "completed" : "processing",
+      }));
+    };
+
+    socket.on("upload_progress", tempListener);
+
+    const res = await uploadQuestions(formData).unwrap();
+
+    const userId = res?.data?.userId;
+
+    socket.off("upload_progress", tempListener);
+
+    const eventName = `upload_progress_${userId}`;
+
+    const onProgress = (progressData: any) => {
+      console.log("Progress:", progressData);
+
+      uploadCompleted = true;
+
+      setUploadState((prev) => ({
+        ...prev,
+        progress: progressData.progress,
+        status:
+          progressData.progress === 100
+            ? "completed"
+            : "processing",
+      }));
+
+      if (progressData.progress === 100) {
+        socket.off(eventName, onProgress);
+
+        refetch();
+      }
+    };
+
+    socket.on(eventName, onProgress);
+
+    /**
+     * Fallback for tiny files
+     * If no event arrives quickly,
+     * auto-complete UI
+     */
+    setTimeout(() => {
+      if (!uploadCompleted) {
+        setUploadState((prev) => ({
           ...prev,
-          progress: progressData.progress,
-          status: progressData.progress === 100 ? "completed" : "processing"
+          progress: 100,
+          status: "completed",
         }));
 
-        if (progressData.progress === 100) {
-          socket.off(eventName, onProgress);
-        }
-      };
+        refetch();
+      }
+    }, 1500);
 
-      socket.on(eventName, onProgress);
+    toast.success("Upload started successfully.");
 
-      if (fileInputRef.current) fileInputRef.current.value = "";
-      refetch();
-    } catch (err: any) {
-      setUploadState(prev => ({ ...prev, status: "error" }));
-      toast.error(err?.data?.message || "Failed to upload questions.");
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
     }
-  };
+  } catch (err: any) {
+    setUploadState((prev) => ({
+      ...prev,
+      status: "error",
+    }));
+
+    toast.error(
+      err?.data?.message || "Failed to upload questions."
+    );
+  }
+};
 
   return (
     <div className="mx-auto flex flex-col gap-5 pb-6">
@@ -228,24 +287,6 @@ export default function QuestionLibraryPage() {
           </div>
         </div>
       </div>
-
-      {/* ── Bottom stats ── */}
-      {/* <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[
-          { label: "Global Accuracy", value: "68.4%", sub: "+1.2%", subColor: "text-emerald-500" },
-          { label: "Active Database", value: meta?.total.toLocaleString() || "0", sub: "Questions", subColor: "text-slate-400" },
-          { label: "RN Coverage", value: "842", sub: null, subColor: "" },
-          { label: "LPN Coverage", value: "406", sub: null, subColor: "" },
-        ].map(({ label, value, sub, subColor }) => (
-          <div key={label} className="bg-white border border-slate-100 rounded-2xl shadow-sm px-5 py-4">
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">{label}</p>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-slate-800">{value}</span>
-              {sub && <span className={`text-xs font-semibold ${subColor}`}>{sub}</span>}
-            </div>
-          </div>
-        ))}
-      </div> */}
 
       {/* Page footer */}
       <footer className="flex items-center justify-between pt-2 flex-wrap gap-3 border-t border-slate-100">

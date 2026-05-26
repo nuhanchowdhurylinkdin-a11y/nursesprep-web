@@ -1,4 +1,4 @@
-export interface LicenseType {
+  export interface LicenseType {
   id: string;
   license_name: string;
   created_at: string;

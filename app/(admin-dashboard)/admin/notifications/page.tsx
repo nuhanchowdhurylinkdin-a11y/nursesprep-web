@@ -9,7 +9,6 @@ import type { NotificationType } from "@/types/notification.types";
 import { useGetAdminUsersQuery } from "@/redux/features/api/admin/adminUserManageApi";
 import type { AdminUserListItem } from "@/types/admin-user";
 
-
 // ─── Severity Badge ───────────────────────────────────────────────────────────
 function SeverityBadge({ severity }: { severity: string }) {
   const map: Record<string, string> = {

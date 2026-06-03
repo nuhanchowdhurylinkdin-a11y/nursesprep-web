@@ -35,12 +35,12 @@ function getLevelTone(level: "RN" | "LPN") {
 }
 
 function getShortCategoryLabel(label: string) {
-	const words = label.trim().split(/\s+/);
-	if (words.length > 1) {
+	const words = label?.trim()?.split(/\s+/);
+	if (words?.length > 1) {
 		return words[0];
 	}
 
-	return label.length > 12 ? `${label.slice(0, 12)}...` : label;
+	return label?.length > 12 ? `${label.slice(0, 12)}...` : label;
 }
 
 export default function AdminLibraryPage() {
@@ -354,7 +354,7 @@ export default function AdminLibraryPage() {
 												<span className="line-clamp-2">{item.title}</span>
 											</div>
 										</td>
-										<td className="px-4 py-4 text-sm text-slate-600">{item.category.category_name}</td>
+										<td className="px-4 py-4 text-sm text-slate-600">{item.category?.category_name}</td>
 										<td className="px-4 py-4 text-sm">
 											<span
 												className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold ${getLevelTone(

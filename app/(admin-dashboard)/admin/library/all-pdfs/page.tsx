@@ -348,7 +348,7 @@ export default function AllPDFsPage() {
 											</span>
 										</td>
 										<td className="px-4 py-4 text-sm text-slate-600">
-											{item.category.category_name}
+											{item?.category?.category_name}
 										</td>
 										<td className="px-4 py-4 text-sm text-slate-600">{item.topic.topic_name}</td>
 										<td className="px-4 py-4 text-sm text-slate-600">

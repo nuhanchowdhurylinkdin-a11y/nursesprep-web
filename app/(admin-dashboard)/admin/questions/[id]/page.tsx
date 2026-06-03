@@ -132,10 +132,10 @@ export default function EditQuestionPage() {
     if (qResult?.data) {
       const q = qResult.data;
       setIsActive(q.status);
-      setLicenseId(q.license.id);
-      setCategoryId(q.category.id);
-      setTopicId(q.topic.id);
-      setDifficultyId(q.difficulty.id);
+      setLicenseId(q.license?.id || "");
+      setCategoryId(q.category?.id || "");
+      setTopicId(q.topic?.id || "");
+      setDifficultyId(q.difficulty?.id || "");
       setScenario(q.question_text);
       setOptions([q.option_a, q.option_b, q.option_c, q.option_d]);
       setCorrectIdx(["A", "B", "C", "D"].indexOf(q.correct_answers[0]));

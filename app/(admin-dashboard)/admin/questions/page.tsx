@@ -400,10 +400,10 @@ export default function QuestionLibraryPage() {
                     className="rounded border-slate-300 w-3.5 h-3.5"
                   />
                   <span className="text-xs font-bold text-slate-800">{q.question_id}</span>
-                  <LicenseBadge type={q.license.license_name} />
-                  <span className="text-xs text-slate-600 truncate ">{q.category.category_name}</span>
-                  <span className="text-xs text-slate-600">{q.topic.topic_name}</span>
-                  <DiffBadge level={q.difficulty.level_name as any} />
+                  {q.license ? <LicenseBadge type={q.license.license_name} /> : <span className="text-xs text-slate-400">N/A</span>}
+                  <span className="text-xs text-slate-600 truncate ">{q.category?.category_name || "N/A"}</span>
+                  <span className="text-xs text-slate-600">{q.topic?.topic_name || "N/A"}</span>
+                  {q.difficulty ? <DiffBadge level={q.difficulty.level_name as any} /> : <span className="text-xs text-slate-400">N/A</span>}
                   {/* <AccuracyBar pct={75} /> Accuracy data not in API yet, fallback */}
                   <div className="flex items-center gap-1.5">
                     <Link
@@ -412,12 +412,6 @@ export default function QuestionLibraryPage() {
                     >
                       <Pencil size={13} />
                     </Link>
-                    <button
-                      onClick={() => handleDeleteOne(q.id)}
-                      className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-red-50 flex items-center justify-center text-slate-500 hover:text-red-500 transition-all"
-                    >
-                      <Trash2 size={13} />
-                    </button>
                   </div>
                 </div>
               );

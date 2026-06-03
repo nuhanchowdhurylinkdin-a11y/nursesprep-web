@@ -337,9 +337,7 @@ export default function AdminLibraryPage() {
 									<th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
 										Views
 									</th>
-									<th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
-										Actions
-									</th>
+									
 								</tr>
 							</thead>
 
@@ -354,7 +352,7 @@ export default function AdminLibraryPage() {
 												<span className="line-clamp-2">{item.title}</span>
 											</div>
 										</td>
-										<td className="px-4 py-4 text-sm text-slate-600">{item.category?.category_name}</td>
+										<td className="px-4 py-4 text-sm text-slate-600">{item.category?.category_name ? item.category.category_name : "N/A"}</td>
 										<td className="px-4 py-4 text-sm">
 											<span
 												className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold ${getLevelTone(
@@ -366,7 +364,7 @@ export default function AdminLibraryPage() {
 										</td>
 										<td className="px-4 py-4 text-sm text-slate-600">{formatDate(item.created_at)}</td>
 										<td className="px-4 py-4 text-sm font-semibold text-slate-700">{item.total_views}</td>
-										<td className="px-4 py-4 text-right text-xl leading-none text-slate-400">...</td>
+										
 									</tr>
 								))}
 							</tbody>

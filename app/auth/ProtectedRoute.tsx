@@ -59,7 +59,6 @@ export default function ProtectedRoute({ children , allowedUserType }: IProtecte
         }
 
         if(!error && user?.data?.role !== allowedUserType){
-            toast.error("You are not authorized to access this page");
             if (user?.data?.role === "super_admin") {
                 router.push("/admin");
             } else  {

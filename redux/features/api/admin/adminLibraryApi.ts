@@ -88,6 +88,13 @@ const adminLibraryApi = baseApi.injectEndpoints({
       }),
     }),
 
+    deleteAdminLibraryMaterial: builder.mutation<ApiResponse<unknown>, string>({
+      query: (id) => ({
+        url: `/library/${id}`,
+        method: "DELETE",
+      }),
+    }),
+
     uploadAdminLibraryMaterial: builder.mutation<ApiResponse<unknown>, FormData>({
       query: (body) => ({
         url: "/library/upload",
@@ -124,6 +131,7 @@ export const {
   useGetAdminLibraryOverviewQuery,
   useGetAdminLibraryMaterialByIdQuery,
   useUpdateAdminLibraryMaterialStatusMutation,
+  useDeleteAdminLibraryMaterialMutation,
   useUploadAdminLibraryMaterialMutation,
   useReplaceAdminLibraryMaterialVersionMutation,
   useRestoreAdminLibraryMaterialVersionMutation,

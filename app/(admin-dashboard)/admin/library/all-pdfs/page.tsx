@@ -4,18 +4,23 @@ import Link from "next/link";
 import {
 	Edit,
 	FileText,
+	Loader2,
 	Search,
+	Trash2,
 	Upload,
 	X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import toast from "react-hot-toast";
 import { useGetCategoriesTopicsQuery } from "@/redux/features/api/admin/adminQuestionsApi";
 import {
+	useDeleteAdminLibraryMaterialMutation,
 	useGetAdminLibraryMaterialsQuery,
 	useUpdateAdminLibraryMaterialStatusMutation,
 } from "@/redux/features/api/admin/adminLibraryApi";
 import type { AdminLibraryMaterial } from "@/types/admin/adminLibraryTypes";
 import { StatusToggle } from "@/components/ui/StatusToggle";
+import { ConfirmationModal } from "@/components/ui/modal/ConfirmationModal";
 
 function getLevelTone(level: "RN" | "LPN") {
 	if (level === "RN") {
@@ -32,6 +37,12 @@ interface FilterState {
 	status: string;
 }
 
+type MutationError = {
+	data?: {
+		message?: string;
+	};
+};
+
 const statusOptions = [
 	{ value: "all", label: "All Statuses" },
 	{ value: "active", label: "Active" },
@@ -42,6 +53,8 @@ export default function AllPDFsPage() {
 	const [currentPage, setCurrentPage] = useState(1);
 	const [searchTerm, setSearchTerm] = useState("");
 	const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
+	const [deletingMaterialId, setDeletingMaterialId] = useState<string | null>(null);
+	const [materialToDelete, setMaterialToDelete] = useState<AdminLibraryMaterial | null>(null);
 	const [filters, setFilters] = useState<FilterState>({
 		license: "all",
 		category: "all",
@@ -83,6 +96,7 @@ export default function AllPDFsPage() {
 		refetchOnMountOrArgChange: true,
 	});
     const [updateMaterialStatus] = useUpdateAdminLibraryMaterialStatusMutation();
+	const [deleteMaterial] = useDeleteAdminLibraryMaterialMutation();
 
 	const materials = materialsData?.data ?? [];
 	const meta = materialsData?.meta;
@@ -156,6 +170,26 @@ export default function AllPDFsPage() {
 		}
 	};
 
+	const handleDeleteMaterial = async () => {
+		if (!materialToDelete || updatingStatusId === materialToDelete.id) {
+			return;
+		}
+
+		try {
+			setDeletingMaterialId(materialToDelete.id);
+			await deleteMaterial(materialToDelete.id).unwrap();
+			toast.success("Material deleted successfully.");
+			await refetch();
+		} catch (error) {
+			const message =
+				(error as MutationError)?.data?.message || "Failed to delete material.";
+			toast.error(message);
+		} finally {
+			setDeletingMaterialId(null);
+			setMaterialToDelete(null);
+		}
+	};
+
 	const formatDate = (dateString: string) => {
 		const date = new Date(dateString);
 		return new Intl.DateTimeFormat("en-US", {
@@ -174,6 +208,24 @@ export default function AllPDFsPage() {
 
 	return (
 		<div className="space-y-5">
+			<ConfirmationModal
+				isOpen={Boolean(materialToDelete)}
+				title="Delete Material"
+				message={
+					materialToDelete
+						? `Are you sure you want to delete "${materialToDelete.current_version.file_name}"? This action cannot be undone.`
+						: ""
+				}
+				onConfirm={handleDeleteMaterial}
+				onCancel={() => {
+					if (!deletingMaterialId) {
+						setMaterialToDelete(null);
+					}
+				}}
+				isLoading={Boolean(deletingMaterialId)}
+				confirmText="Delete Material"
+			/>
+
 			<section className="flex flex-wrap items-start justify-between gap-4">
 				<div>
 					<h1 className="text-2xl font-bold text-slate-900">PDF Library</h1>
@@ -348,7 +400,7 @@ export default function AllPDFsPage() {
 											</span>
 										</td>
 										<td className="px-4 py-4 text-sm text-slate-600">
-											{item?.category?.category_name}
+											{item?.category?.category_name || "N/A"}
 										</td>
 										<td className="px-4 py-4 text-sm text-slate-600">{item.topic.topic_name}</td>
 										<td className="px-4 py-4 text-sm text-slate-600">
@@ -376,13 +428,28 @@ export default function AllPDFsPage() {
 											{item.total_views}
 										</td>
 										<td className="px-4 py-4 text-right">
-											<Link
-												href={`/admin/library/${item.id}`}
-												className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
-											>
-												<Edit className="h-3.5 w-3.5" />
-												Edit
-											</Link>
+											<div className="flex items-center justify-end gap-2">
+												<Link
+													href={`/admin/library/${item.id}`}
+													className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
+												>
+													<Edit className="h-3.5 w-3.5" />
+													Edit
+												</Link>
+												<button
+													type="button"
+													onClick={() => setMaterialToDelete(item)}
+													disabled={deletingMaterialId === item.id}
+													className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-60"
+												>
+													{deletingMaterialId === item.id ? (
+														<Loader2 className="h-3.5 w-3.5 animate-spin" />
+													) : (
+														<Trash2 className="h-3.5 w-3.5" />
+													)}
+													Delete
+												</button>
+											</div>
 										</td>
 									</tr>
 								))}

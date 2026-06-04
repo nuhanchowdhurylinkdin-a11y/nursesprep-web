@@ -15,6 +15,13 @@ import { toast } from "react-hot-toast";
 import Input from "@/components/ui/Input";
 import Image from "next/image";
 import Button from "@/components/ui/Button";
+import type { Question } from "@/types/questionsTypes";
+
+type MutationError = {
+  data?: {
+    message?: string;
+  };
+};
 
 // ─── Difficulty badge ─────────────────────────────────────────────────────────
 function DiffBadge({ level }: { level: string }) {
@@ -36,7 +43,7 @@ function QuestionRow({
   selected,
   onToggle,
 }: {
-  question: any;
+  question: Question;
   selected: boolean;
   onToggle: () => void;
 }) {
@@ -81,19 +88,18 @@ export default function CreateMockExamPage() {
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [submitMode, setSubmitMode] = useState<"create" | "auto" | null>(null);
   const [licenseType, setLicenseType] = useState("RN");
   const [totalQuestions, setTotalQuestions] = useState(75);
   const [timeLimit, setTimeLimit] = useState(120);
   const [passingScore, setPassingScore] = useState(70);
-  const [shuffleQ, setShuffleQ] = useState(true);
-  const [shuffleA, setShuffleA] = useState(true);
 
   const [qSearch, setQSearch] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [categoryName, setCategoryName] = useState("");
   const [topicId, setTopicId] = useState("");
   const [topicName, setTopicName] = useState("");
-  const [difficultyId, setDifficultyId] = useState("");
+  const difficultyId = "";
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   // Fetch filter data
@@ -110,7 +116,7 @@ export default function CreateMockExamPage() {
 
   const [createExam, { isLoading: isCreating }] = useCreateExamMutation();
 
-  const questions = qData?.data || [];
+  const questions = useMemo<Question[]>(() => qData?.data ?? [], [qData?.data]);
   
   const filteredQuestions = useMemo(() => {
     if (!qSearch) return questions;
@@ -135,30 +141,90 @@ export default function CreateMockExamPage() {
   };
 
   const selectedCount = selectedIds.size;
+  const hasValidTitle = Boolean(title.trim());
+  const hasValidRules = Number(totalQuestions) > 0 && Number(timeLimit) > 0 && Number(passingScore) > 0;
+  const canAutoPopulateExam = !isCreating && hasValidTitle && hasValidRules;
+  const canCreateExam =
+    canAutoPopulateExam &&
+    Boolean(licenseType) &&
+    Boolean(categoryId) &&
+    Boolean(topicId) &&
+    selectedCount > 0 &&
+    selectedCount === totalQuestions;
+
+  const buildExamPayload = (options: {
+    includeCategoryTopic: boolean;
+    includeQuestionIds: boolean;
+  }) => ({
+    title,
+    description,
+    licenseType,
+    ...(options.includeCategoryTopic
+      ? {
+          categoryId,
+          topicId,
+        }
+      : {}),
+    totalQuestions: Number(totalQuestions),
+    time_limit: Number(timeLimit),
+    passingScore: Number(passingScore),
+    ...(options.includeQuestionIds ? { questionIds: Array.from(selectedIds) } : {}),
+  });
 
   const handleCreateExam = async () => {
-    if (!title || selectedCount === 0 || !categoryId || !topicId) {
+    if (!hasValidTitle || !licenseType || selectedCount === 0 || !categoryId || !topicId) {
       toast.error("Please fill all required fields and select questions.");
       return;
     }
 
+    if (selectedCount !== totalQuestions) {
+      toast.error("Selected questions must match the total question count.");
+      return;
+    }
+
     try {
-      await createExam({
-        title,
-        description,
-        licenseType,
-        categoryId,
-        topicId,
-        totalQuestions: Number(totalQuestions),
-        time_limit: Number(timeLimit),
-        passingScore: Number(passingScore),
-        questionIds: Array.from(selectedIds),
-      }).unwrap();
+      setSubmitMode("create");
+      await createExam(
+        buildExamPayload({ includeCategoryTopic: true, includeQuestionIds: true }),
+      ).unwrap();
       
       toast.success("Exam created successfully!");
       router.push("/admin/exams");
-    } catch (err: any) {
-      toast.error(err?.data?.message || "Failed to create exam");
+    } catch (error) {
+      toast.error((error as MutationError)?.data?.message || "Failed to create exam");
+    } finally {
+      setSubmitMode(null);
+    }
+  };
+
+  const handleAutoPopulateExam = async () => {
+    if (!licenseType) {
+      toast.error("Please select a license type.");
+      return;
+    }
+
+    if (!hasValidTitle) {
+      toast.error("Please add an exam title.");
+      return;
+    }
+
+    if (!hasValidRules) {
+      toast.error("Please enter valid total questions, time limit, and passing score.");
+      return;
+    }
+
+    try {
+      setSubmitMode("auto");
+      await createExam(
+        buildExamPayload({ includeCategoryTopic: false, includeQuestionIds: false }),
+      ).unwrap();
+
+      toast.success("Exam auto populated successfully!");
+      router.push("/admin/exams");
+    } catch (error) {
+      toast.error((error as MutationError)?.data?.message || "Failed to auto populate exam");
+    } finally {
+      setSubmitMode(null);
     }
   };
 
@@ -364,11 +430,19 @@ export default function CreateMockExamPage() {
             {selectedCount} Questions Selected
           </div>
           <Button
+            onClick={handleAutoPopulateExam}
+            disabled={!canAutoPopulateExam}
+            variant="outline"
+            className="border-blue-200 text-primary"
+          >
+            {isCreating && submitMode === "auto" ? "Auto Populating..." : "Auto Populate"}
+          </Button>
+          <Button
             onClick={handleCreateExam}
-            disabled={isCreating || selectedCount === 0 || !title || selectedCount != totalQuestions}
+            disabled={!canCreateExam}
            
           >
-            {isCreating ? "Creating..." : "Create Exam"}
+            {isCreating && submitMode === "create" ? "Creating..." : "Create Exam"}
           </Button>
         </div>
       </div>

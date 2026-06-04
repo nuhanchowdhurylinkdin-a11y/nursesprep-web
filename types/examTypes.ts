@@ -88,12 +88,12 @@ export interface CreateExamPayload {
   title: string;
   description: string;
   licenseType: string;
-  categoryId: string;
-  topicId: string;
+  categoryId?: string;
+  topicId?: string;
   totalQuestions: number;
   time_limit: number;
   passingScore: number;
-  questionIds: string[];
+  questionIds?: string[];
 }
 
 /* ---------------- UPDATE EXAM DETAILS ---------------- */

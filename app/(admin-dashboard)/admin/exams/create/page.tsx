@@ -149,8 +149,7 @@ export default function CreateMockExamPage() {
     Boolean(licenseType) &&
     Boolean(categoryId) &&
     Boolean(topicId) &&
-    selectedCount > 0 &&
-    selectedCount === totalQuestions;
+    selectedCount > 0;
 
   const buildExamPayload = (options: {
     includeCategoryTopic: boolean;
@@ -165,7 +164,7 @@ export default function CreateMockExamPage() {
           topicId,
         }
       : {}),
-    totalQuestions: Number(totalQuestions),
+    totalQuestions: options.includeQuestionIds ? selectedCount : Number(totalQuestions),
     time_limit: Number(timeLimit),
     passingScore: Number(passingScore),
     ...(options.includeQuestionIds ? { questionIds: Array.from(selectedIds) } : {}),
@@ -174,11 +173,6 @@ export default function CreateMockExamPage() {
   const handleCreateExam = async () => {
     if (!hasValidTitle || !licenseType || selectedCount === 0 || !categoryId || !topicId) {
       toast.error("Please fill all required fields and select questions.");
-      return;
-    }
-
-    if (selectedCount !== totalQuestions) {
-      toast.error("Selected questions must match the total question count.");
       return;
     }
 

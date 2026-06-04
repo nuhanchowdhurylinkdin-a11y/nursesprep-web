@@ -36,9 +36,9 @@ function ActionButtons({ status, id }: { status: ExamStatus; id: string }) {
       >
         <Image src={editImage} alt="Edit" width={20} height={20} />
       </Link>
-      {/* <button className="w-6 h-6 rounded-lg cursor-pointer flex items-center justify-center text-primary fill-primary hover:text-red-500 transition-all" title="Archive">
-        <Image src={unarchiveImage} alt="Archive" width={20} height={20} />
-      </button> */}
+      <button className="w-6 h-6 rounded-lg cursor-pointer flex items-center justify-center text-primary fill-primary hover:text-red-500 transition-all" title="Delete">
+        <Image src={deleteImage} alt="Delete" width={20} height={20} />
+      </button>
     </div>
   );
 }

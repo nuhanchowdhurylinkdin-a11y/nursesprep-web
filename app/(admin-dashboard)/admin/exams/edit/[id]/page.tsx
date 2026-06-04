@@ -45,6 +45,8 @@ function QuestionRow({
   selected: boolean;
   onToggle: () => void;
 }) {
+  const difficultyLevel = question.difficulty?.level_name ?? "Unknown";
+
   return (
     <div
       onClick={onToggle}
@@ -66,7 +68,7 @@ function QuestionRow({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1.5">
             <span className="text-sm font-bold text-primary">ID: {question.question_id}</span>
-            <DiffBadge level={question.difficulty.level_name} />
+            <DiffBadge level={difficultyLevel} />
             <span className="flex items-center gap-1 text-sm text-slate-400">
               <Clock size={10} />
               Never Used

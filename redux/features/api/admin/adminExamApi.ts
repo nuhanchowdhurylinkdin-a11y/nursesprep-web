@@ -66,6 +66,15 @@ export const examApi = baseApi.injectEndpoints({
       invalidatesTags: ["Exams"],
     }),
 
+    /* ---------------- DELETE EXAM ---------------- */
+    deleteExam: builder.mutation<ApiResponse<unknown>, string>({
+      query: (id) => ({
+        url: `/exam/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Exams"],
+    }),
+
     /* ---------------- ADD QUESTIONS ---------------- */
     addQuestionsToExam: builder.mutation<
       ApiResponse<Exam>,
@@ -100,6 +109,7 @@ export const {
   useGetExamByIdQuery,
   useCreateExamMutation,
   useUpdateExamMutation,
+  useDeleteExamMutation,
   useAddQuestionsToExamMutation,
   useRemoveQuestionsFromExamMutation,
 } = examApi;

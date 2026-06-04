@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Plus, Search } from "lucide-react";
-import { useGetExamsQuery } from "@/redux/features/api/admin/adminExamApi";
+import toast from "react-hot-toast";
+import {
+  useDeleteExamMutation,
+  useGetExamsQuery,
+} from "@/redux/features/api/admin/adminExamApi";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { Pagination } from "@/components/ui/Pagination";
 import { type ExamStatus } from "@/lib/mockExamData";
@@ -12,16 +16,39 @@ import editImage from "@/public/icons/dashboard/exams/edit.svg";
 import deleteImage from "@/public/icons/dashboard/exams/delete.svg";
 import Image from "next/image";
 import { LicenseBadge } from "@/components/ui/badge/LicenseBadge";
+import { ConfirmationModal } from "@/components/ui/modal/ConfirmationModal";
+
+type MutationError = {
+  data?: {
+    message?: string;
+  };
+};
 
 // ─── Action buttons ───────────────────────────────────────────────────────────
-function ActionButtons({ status, id }: { status: ExamStatus; id: string }) {
+function ActionButtons({
+  status,
+  id,
+  onDelete,
+  isDeleting,
+}: {
+  status: ExamStatus;
+  id: string;
+  onDelete: () => void;
+  isDeleting: boolean;
+}) {
   if (status === "Archived") {
     return (
       <div className="flex items-center gap-5">
         <button className="w-6 h-6 rounded-lg cursor-pointer flex items-center justify-center text-primary fill-primary hover:text-primary transition-all" title="Restore">
           <Image src={archiveImage} alt="Archive" width={20} height={20} />
         </button>
-        <button className="w-6 h-6 rounded-lg cursor-pointer hover:bg-red-50 flex items-center justify-center text-primary fill-primary hover:text-red-500 transition-all" title="Delete">
+        <button
+          type="button"
+          onClick={onDelete}
+          disabled={isDeleting}
+          className="w-6 h-6 rounded-lg cursor-pointer hover:bg-red-50 flex items-center justify-center text-primary fill-primary hover:text-red-500 transition-all disabled:cursor-not-allowed disabled:opacity-50"
+          title="Delete"
+        >
           <Image src={deleteImage} alt="Delete" width={20} height={20} />
         </button>
       </div>
@@ -36,6 +63,15 @@ function ActionButtons({ status, id }: { status: ExamStatus; id: string }) {
       >
         <Image src={editImage} alt="Edit" width={20} height={20} />
       </Link>
+      <button
+        type="button"
+        onClick={onDelete}
+        disabled={isDeleting}
+        className="w-6 h-6 rounded-lg cursor-pointer hover:bg-red-50 flex items-center justify-center text-primary fill-primary hover:text-red-500 transition-all disabled:cursor-not-allowed disabled:opacity-50"
+        title="Delete"
+      >
+        <Image src={deleteImage} alt="Delete" width={20} height={20} />
+      </button>
       {/* <button className="w-6 h-6 rounded-lg cursor-pointer flex items-center justify-center text-primary fill-primary hover:text-red-500 transition-all" title="Archive">
         <Image src={unarchiveImage} alt="Archive" width={20} height={20} />
       </button> */}
@@ -48,17 +84,14 @@ export default function MockExamsPage() {
   const [licenseFilter, setLicenseFilter] = useState("All Types");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [mounted, setMounted] = useState(false);
+  const [examToDelete, setExamToDelete] = useState<{ id: string; title: string } | null>(null);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const { data, isLoading, isError } = useGetExamsQuery({
+  const { data, isLoading, isError, refetch } = useGetExamsQuery({
     page,
     limit: 10,
     licenseType: licenseFilter !== "All Types" ? licenseFilter : undefined,
   });
+  const [deleteExam, { isLoading: isDeletingExam }] = useDeleteExamMutation();
 
   const exams = data?.data || [];
   const meta = data?.meta;
@@ -67,13 +100,50 @@ export default function MockExamsPage() {
     return e.title.toLowerCase().includes(search.toLowerCase());
   });
 
-  const formatDate = (dateStr: string) => {
-    if (!mounted) return ""; // Return empty or a placeholder during SSR
-    return new Date(dateStr).toLocaleDateString();
+  const formatDate = (dateStr: string) =>
+    new Intl.DateTimeFormat("en-US", {
+      month: "2-digit",
+      day: "2-digit",
+      year: "numeric",
+    }).format(new Date(dateStr));
+
+  const handleConfirmDelete = async () => {
+    if (!examToDelete) {
+      return;
+    }
+
+    try {
+      await deleteExam(examToDelete.id).unwrap();
+      toast.success("Exam deleted successfully.");
+      setExamToDelete(null);
+      await refetch();
+    } catch (error) {
+      const message =
+        (error as MutationError)?.data?.message || "Failed to delete exam.";
+      toast.error(message);
+    }
   };
 
   return (
     <div className="mx-auto flex flex-col gap-5 pb-6">
+      <ConfirmationModal
+        isOpen={Boolean(examToDelete)}
+        title="Delete Exam"
+        message={
+          examToDelete
+            ? `Are you sure you want to delete "${examToDelete.title}"? This action cannot be undone.`
+            : ""
+        }
+        onConfirm={handleConfirmDelete}
+        onCancel={() => {
+          if (!isDeletingExam) {
+            setExamToDelete(null);
+          }
+        }}
+        isLoading={isDeletingExam}
+        confirmText="Delete Exam"
+      />
+
       {/* Header */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
@@ -156,11 +226,16 @@ export default function MockExamsPage() {
 
                     {/* Date */}
                     <span className="text-xs text-blue-500 font-medium ">
-                      {new Date(exam.created_at).toLocaleDateString()}
+                      {formatDate(exam.created_at)}
                     </span>                 
 
                     {/* Actions */}
-                    <ActionButtons id={exam.id} status="Published" />
+                    <ActionButtons
+                      id={exam.id}
+                      status="Published"
+                      isDeleting={isDeletingExam && examToDelete?.id === exam.id}
+                      onDelete={() => setExamToDelete({ id: exam.id, title: exam.title })}
+                    />
                   </div>
                 ))
               )}
@@ -174,7 +249,7 @@ export default function MockExamsPage() {
             <p className="text-[11px] text-slate-400">
               Showing {(page - 1) * 10 + 1} to {Math.min(page * 10, meta.total)} of {meta.total} exams
             </p>
-            <Pagination current={page} total={meta.last_page} />
+            <Pagination current={page} total={meta.last_page} onChange={setPage} />
           </div>
         )}
       </div>

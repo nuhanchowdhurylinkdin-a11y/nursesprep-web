@@ -12,9 +12,11 @@ import {
   Stethoscope,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { useGetProfileQuery } from "@/redux/features/api/auth/authApi";
 import { useGetCategoriesTopicsQuery } from "@/redux/features/api/admin/adminQuestionsApi";
 import { useCreatePracticeSessionMutation, useLazyGetPracticeSessionQuery, useSubmitAnswerMutation, useSubmitSessionMutation } from "@/redux/features/api/user/practiceSessionApi";
 import { PracticeSessionResponseData, SubmitSessionResponse } from "@/types/practiceSession";
+import { getCookie } from "@/utils/cookie";
 
 const categoryIcons = [Pill, Stethoscope, Heart, ShieldPlus];
 const topicIcons = [Heart, Beaker, Pill, ShieldPlus];
@@ -24,6 +26,7 @@ const RESUME_SESSION_STORAGE_KEY = "hyzee.resumePracticeSession";
 
 export default function UserPracticePage() {
   const router = useRouter();
+  const token = getCookie("accessToken");
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
   const [selectedTopicId, setSelectedTopicId] = useState("");
   const [isRandomized, setIsRandomized] = useState(true);
@@ -44,7 +47,11 @@ export default function UserPracticePage() {
   const [examAnalysisFilter, setExamAnalysisFilter] = useState<"all" | "incorrect" | "correct">("all");
   const [expandedAnalysisQuestionId, setExpandedAnalysisQuestionId] = useState<string | null>(null);
 
+  const { data: profileResponse } = useGetProfileQuery(undefined, {
+    skip: !token,
+  });
   const { data: categoriesTopicsData } = useGetCategoriesTopicsQuery();
+  const licenseType = profileResponse?.data?.license_type?.license_name?.trim() || "";
 
   const categories = useMemo(() => categoriesTopicsData?.data.categories ?? [], [categoriesTopicsData?.data.categories]);
   const topics = useMemo(() => categoriesTopicsData?.data.topics ?? [], [categoriesTopicsData?.data.topics]);
@@ -193,9 +200,14 @@ export default function UserPracticePage() {
       return;
     }
 
+    if (!licenseType) {
+      toast.error("Please update your license type first.");
+      return;
+    }
+
     if (selectedMode === "exam") {
       const params = new URLSearchParams({
-        licenseType: "RN",
+        licenseType,
         category: activeCategoryId,
         topic: activeTopicId,
       });
@@ -219,7 +231,7 @@ export default function UserPracticePage() {
         difficulty_id: activeDifficultyId,
         category_id: activeCategoryId,
         topic_id: activeTopicId,
-        license_type: "RN",
+        license_type: licenseType,
         question_count: resolvedQuestionCount,
         randomize: isRandomized,
       }).unwrap();

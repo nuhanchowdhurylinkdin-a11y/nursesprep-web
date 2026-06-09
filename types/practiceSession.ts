@@ -9,6 +9,15 @@ export interface PracticeSessionCreatePayload {
   randomize?: boolean;
 }
 
+export interface PracticeExamSessionCreatePayload {
+  mode: "exam";
+  exam_id: string;
+  license_type: string;
+  difficulty_id?: string;
+  question_count?: string;
+  randomize?: boolean;
+}
+
 export interface PracticeSessionOption {
   key: string;
   text: string;

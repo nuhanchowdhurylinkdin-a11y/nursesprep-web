@@ -6,7 +6,7 @@ import { Beaker, ChevronLeft, Heart, Pill, ShieldPlus, Stethoscope } from "lucid
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { useGetExamsQuery } from "@/redux/features/api/admin/adminExamApi";
-import { useCreatePracticeSessionMutation } from "@/redux/features/api/user/practiceSessionApi";
+import { useCreateExamPracticeSessionMutation } from "@/redux/features/api/user/practiceSessionApi";
 
 const examIcons = [Heart, Beaker, Pill, ShieldPlus, Stethoscope];
 
@@ -23,7 +23,7 @@ export default function PracticeExamListPage() {
 
   const shouldFetch = Boolean(licenseType && category && topic);
 
-  const [createPracticeSession] = useCreatePracticeSessionMutation();
+  const [createExamPracticeSession] = useCreateExamPracticeSessionMutation();
 
   const {
     data: examsResponse,
@@ -55,10 +55,8 @@ export default function PracticeExamListPage() {
 
     try {
       setStartingExamId(examId);
-      const response = await createPracticeSession({
+      const response = await createExamPracticeSession({
         mode: "exam",
-        category_id: category,
-        topic_id: topic,
         exam_id: examId,
         license_type: licenseType,
       }).unwrap();

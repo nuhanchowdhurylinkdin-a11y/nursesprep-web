@@ -1,5 +1,6 @@
 import { ApiResponse } from "@/types/response";
 import {
+  PracticeExamSessionCreatePayload,
   PracticeSessionCreatePayload,
   PracticeSessionResponseData,
   ResumeSessionResponse,
@@ -23,6 +24,18 @@ export const practiceSessionApi = baseApi.injectEndpoints({
     createPracticeSession: builder.mutation<
       ApiResponse<PracticeSessionResponseData>,
       PracticeSessionCreatePayload
+    >({
+      query: (body) => ({
+        url: "/practice/sessions",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["ResumeSession"],
+    }),
+
+    createExamPracticeSession: builder.mutation<
+      ApiResponse<PracticeSessionResponseData>,
+      PracticeExamSessionCreatePayload
     >({
       query: (body) => ({
         url: "/practice/sessions",
@@ -60,6 +73,7 @@ export const {
   useGetResumeSessionQuery,
   useLazyGetPracticeSessionQuery,
   useCreatePracticeSessionMutation,
+  useCreateExamPracticeSessionMutation,
   useSubmitAnswerMutation,
   useSubmitSessionMutation,
 } = practiceSessionApi;

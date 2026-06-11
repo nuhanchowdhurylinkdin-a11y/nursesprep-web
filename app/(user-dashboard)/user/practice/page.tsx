@@ -18,9 +18,6 @@ import { useCreatePracticeSessionMutation, useLazyGetPracticeSessionQuery, useSu
 import { PracticeSessionResponseData, SubmitSessionResponse } from "@/types/practiceSession";
 import { getCookie } from "@/utils/cookie";
 
-const categoryIcons = [Pill, Stethoscope, Heart, ShieldPlus];
-const topicIcons = [Heart, Beaker, Pill, ShieldPlus];
-
 const PENDING_SESSION_STORAGE_KEY = "hyzee.pendingPracticeSession";
 const RESUME_SESSION_STORAGE_KEY = "hyzee.resumePracticeSession";
 
@@ -1095,95 +1092,67 @@ export default function UserPracticePage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-0">
-            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-              <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-blue-700">Explore Categories</h2>
-              <span className="text-xs font-semibold text-slate-400">{categories.length} items</span>
-            </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-4">
+            
 
-            <div className="space-y-1.5 px-4 py-3">
-              {categories.length === 0 ? (
-                <p className="py-4 text-sm text-slate-500">No categories available.</p>
-              ) : (
-                categories.map((category, index) => {
-                  const Icon = categoryIcons[index % categoryIcons.length];
-                  const isSelected = category.id === activeCategoryId;
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
+              <div>
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-slate-700">Category</label>
+                  <span className="text-xs text-slate-400">{categories.length} total</span>
+                </div>
 
-                  return (
-                    <button
-                      key={category.id}
-                      type="button"
-                      onClick={() => setSelectedCategoryId(category.id)}
-                      className={`flex w-full items-center justify-between rounded-xl border px-3 py-3 text-left transition-colors ${
-                        isSelected
-                          ? "border-blue-200 bg-blue-50"
-                          : "border-slate-200 bg-white hover:bg-slate-50"
-                      }`}
+                {categories.length === 0 ? (
+                  <p className="py-3 text-sm text-slate-500">No categories available.</p>
+                ) : (
+                  <label className="block mt-2">
+                    <span className="sr-only">Select Category</span>
+                    <select
+                      value={activeCategoryId}
+                      onChange={(event) => setSelectedCategoryId(event.target.value)}
+                      className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-medium text-slate-700 outline-none transition-colors focus:border-blue-300 focus:bg-white"
                     >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span className={`inline-flex h-8 w-8 items-center justify-center rounded-lg ${isSelected ? "bg-blue-100 text-blue-600" : "bg-slate-100 text-slate-500"}`}>
-                          <Icon className="h-4 w-4" />
-                        </span>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-slate-800">{category.category_name}</p>
-                          <p className="text-xs text-slate-500">Tap to focus this category</p>
-                        </div>
-                      </div>
-                      <ChevronRight className={`h-4 w-4 ${isSelected ? "text-blue-600" : "text-slate-400"}`} />
-                    </button>
-                  );
-                })
-              )}
-            </div>
-
-            <div className="border-t border-slate-200 px-4 py-3">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Topics</p>
-                <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600">
-                  <Filter className="h-3 w-3" />
-                  Filter
-                </button>
+                      {categories.map((category) => (
+                        <option key={category.id} value={category.id}>
+                          {category.category_name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
               </div>
 
-              <div className="space-y-3">
-                {topics.length === 0 ? (
-                  <p className="py-2 text-sm text-slate-500">No topics available.</p>
-                ) : (
-                  topics.map((topic, index) => {
-                    const Icon = topicIcons[index % topicIcons.length];
-                    const isSelected = topic.id === activeTopicId;
+              <div>
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-slate-700">Topic</label>
+                  <span className="text-xs text-slate-400">{topics.length} available</span>
+                </div>
 
-                    return (
-                      <button
-                        key={topic.id}
-                        type="button"
-                        onClick={() => setSelectedTopicId(topic.id)}
-                        className={`flex w-full items-center justify-between rounded-xl border px-3 py-3 text-left transition-colors ${
-                          isSelected
-                            ? "border-blue-200 bg-blue-50"
-                            : "border-slate-200 bg-white hover:bg-slate-50"
-                        }`}
-                      >
-                        <div className="flex min-w-0 items-center gap-3">
-                          <span className={`inline-flex h-8 w-8 items-center justify-center rounded-lg ${isSelected ? "bg-blue-100 text-blue-600" : "bg-slate-100 text-slate-500"}`}>
-                            <Icon className="h-4 w-4" />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-slate-800">{topic.topic_name}</p>
-                            <p className="text-xs text-slate-500">Available for practice</p>
-                          </div>
-                        </div>
-                        <ChevronRight className={`h-4 w-4 ${isSelected ? "text-blue-600" : "text-slate-400"}`} />
-                      </button>
-                    );
-                  })
+                {topics.length === 0 ? (
+                  <p className="py-3 text-sm text-slate-500">No topics available.</p>
+                ) : (
+                  <label className="block mt-2">
+                    <span className="sr-only">Select Topic</span>
+                    <select
+                      value={activeTopicId}
+                      onChange={(event) => setSelectedTopicId(event.target.value)}
+                      className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-medium text-slate-700 outline-none transition-colors focus:border-blue-300 focus:bg-white"
+                    >
+                      {topics.map((topic) => (
+                        <option key={topic.id} value={topic.id}>
+                          {topic.topic_name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                 )}
+
               </div>
             </div>
           </div>
         </section>
 
-        <aside className="rounded-2xl border border-slate-200 bg-white p-4">
+        <aside className="rounded-2xl border border-slate-200 bg-white p-4 self-start sticky top-6">
           <h2 className="text-base font-bold text-slate-800">Quiz Settings</h2>
 
           <div className="mt-5">

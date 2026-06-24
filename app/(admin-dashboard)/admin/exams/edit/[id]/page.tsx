@@ -126,6 +126,9 @@ export default function EditMockExamPage() {
       if (e.topic) {
         setTopicName(e.topic.topic_name);
         setTopicId(e.topic.id);
+      } else {
+        setTopicName("");
+        setTopicId("");
       }
       
       if (e.questions) {
@@ -140,9 +143,9 @@ export default function EditMockExamPage() {
   // Fetch questions
   const { data: qData, isLoading: qLoading } = useGetQuestionsQuery({
     license: licenseType,
-    category: categoryName,
-    topic: topicName,
-    difficulty: difficultyId,
+    category: categoryName || undefined,
+    topic: topicName || undefined,
+    difficulty: difficultyId || undefined,
     limit: 100,
   });
 
@@ -177,7 +180,7 @@ export default function EditMockExamPage() {
   const selectedCount = selectedIds.size;
 
   const handleUpdateExam = async () => {
-    if (!title || selectedCount === 0 || !categoryId || !topicId) {
+    if (!title || selectedCount === 0 || !categoryId) {
       toast.error("Please fill all required fields and select questions.");
       return;
     }
@@ -191,10 +194,10 @@ export default function EditMockExamPage() {
           description,
           licenseType,
           categoryId,
-          topicId,
           totalQuestions: Number(totalQuestions),
           time_limit: Number(timeLimit),
           passingScore: Number(passingScore),
+          ...(topicId ? { topicId } : {}),
         }
       }).unwrap();
 

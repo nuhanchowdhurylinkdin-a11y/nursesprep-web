@@ -55,7 +55,7 @@ export interface Exam {
   license_type: string;
 
   category: Category;
-  topic: Topic;
+  topic: Topic | null;
 
   total_questions: number;
   time_limit: number;

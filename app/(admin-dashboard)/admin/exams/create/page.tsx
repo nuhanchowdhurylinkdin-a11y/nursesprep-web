@@ -150,7 +150,6 @@ export default function CreateMockExamPage() {
     canAutoPopulateExam &&
     Boolean(licenseType) &&
     Boolean(categoryId) &&
-    Boolean(topicId) &&
     selectedCount > 0;
 
   const buildExamPayload = (options: {
@@ -163,7 +162,7 @@ export default function CreateMockExamPage() {
     ...(options.includeCategoryTopic
       ? {
           categoryId,
-          topicId,
+          ...(topicId ? { topicId } : {}),
         }
       : {}),
     totalQuestions: options.includeQuestionIds ? selectedCount : Number(totalQuestions),
@@ -173,7 +172,7 @@ export default function CreateMockExamPage() {
   });
 
   const handleCreateExam = async () => {
-    if (!hasValidTitle || !licenseType || selectedCount === 0 || !categoryId || !topicId) {
+    if (!hasValidTitle || !licenseType || selectedCount === 0 || !categoryId) {
       toast.error("Please fill all required fields and select questions.");
       return;
     }

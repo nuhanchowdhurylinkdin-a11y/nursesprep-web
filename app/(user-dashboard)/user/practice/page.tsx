@@ -54,10 +54,6 @@ export default function UserPracticePage() {
   const topics = useMemo(() => categoriesTopicsData?.data.topics ?? [], [categoriesTopicsData?.data.topics]);
   const difficulties = useMemo(() => categoriesTopicsData?.data.difficulties ?? [], [categoriesTopicsData?.data.difficulties]);
 
-  const activeCategoryId = selectedCategoryId || categories[0]?.id || "";
-  const activeTopicId = selectedTopicId || topics[0]?.id || "";
-  const activeDifficultyId = selectedDifficultyId || difficulties[0]?.id || "";
-
   const resolvedQuestionCount = selectedQuestionCount === "custom"
     ? customQuestionCount.trim()
     : selectedQuestionCount;
@@ -192,28 +188,20 @@ export default function UserPracticePage() {
   }, [fetchPracticeSession, practiceSession]);
 
   const handleStartPractice = async () => {
-    if (!activeCategoryId || !activeTopicId) {
-      toast.error("Please select category and topic.");
-      return;
-    }
-
     if (!licenseType) {
       toast.error("Please update your license type first.");
       return;
     }
 
     if (selectedMode === "exam") {
-      const params = new URLSearchParams({
-        licenseType,
-        category: activeCategoryId,
-        topic: activeTopicId,
-      });
+      const params = new URLSearchParams({ licenseType });
+      if (selectedCategoryId) {
+        params.set("category", selectedCategoryId);
+      }
+      if (selectedTopicId) {
+        params.set("topic", selectedTopicId);
+      }
       router.push(`/user/practice/exams?${params.toString()}`);
-      return;
-    }
-
-    if (!activeDifficultyId) {
-      toast.error("Please select difficulty.");
       return;
     }
 
@@ -225,12 +213,12 @@ export default function UserPracticePage() {
     try {
       const response = await createPracticeSession({
         mode: selectedMode === "tutor" ? "practice" : "exam",
-        difficulty_id: activeDifficultyId,
-        category_id: activeCategoryId,
-        topic_id: activeTopicId,
         license_type: licenseType,
         question_count: resolvedQuestionCount,
         randomize: isRandomized,
+        ...(selectedCategoryId ? { category_id: selectedCategoryId } : {}),
+        ...(selectedTopicId ? { topic_id: selectedTopicId } : {}),
+        ...(selectedDifficultyId ? { difficulty_id: selectedDifficultyId } : {}),
       }).unwrap();
 
       if (!response.data.questions || response.data.questions.length === 0) {
@@ -369,7 +357,7 @@ export default function UserPracticePage() {
 
           <div className="rounded-2xl border border-slate-200 p-4 md:p-6">
             <span className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-              {currentQuestion.category.name}
+              {currentQuestion.category?.name || "General"}
             </span>
             <h2 className="mt-4 text-xl font-bold leading-relaxed text-slate-900">
               {currentQuestion.question_prompt}
@@ -770,7 +758,7 @@ export default function UserPracticePage() {
             <div>
               <h1 className="text-3xl font-bold text-slate-900">Practice Session Report</h1>
               <p className="mt-1 text-sm text-slate-500">
-                Session completed on {new Date(sessionResults.started_at).toLocaleDateString()} • {sessionResults.filters.category.name}
+                Session completed on {new Date(sessionResults.started_at).toLocaleDateString()} • {sessionResults.filters.category?.name || "All categories"}
               </p>
             </div>
             <div className="flex gap-3">
@@ -987,7 +975,7 @@ export default function UserPracticePage() {
           <label className="space-y-1.5">
             <span className="text-xs font-semibold text-slate-500">Category</span>
             <select
-              value={activeCategoryId}
+              value={selectedCategoryId}
               onChange={(event) => setSelectedCategoryId(event.target.value)}
               className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-700 outline-none"
             >
@@ -1002,7 +990,7 @@ export default function UserPracticePage() {
           <label className="space-y-1.5">
             <span className="text-xs font-semibold text-slate-500">Topic</span>
             <select
-              value={activeTopicId}
+              value={selectedTopicId}
               onChange={(event) => setSelectedTopicId(event.target.value)}
               className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-700 outline-none"
             >
@@ -1054,9 +1042,21 @@ export default function UserPracticePage() {
             <div className="grid gap-3 md:grid-cols-[1.2fr_1fr]">
               <article className="rounded-2xl border border-slate-200 p-4">
                 <p className="text-xs font-semibold text-slate-500">Difficulty Level</p>
-                <div className="mt-3 grid grid-cols-3 gap-2 text-xs font-semibold">
+                <div className="mt-3 grid grid-cols-2 gap-2 text-xs font-semibold sm:grid-cols-4">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDifficultyId("")}
+                    aria-pressed={selectedDifficultyId === ""}
+                    className={`rounded-lg px-3 py-2 transition-colors ${
+                      selectedDifficultyId === ""
+                        ? "bg-blue-100 text-blue-700"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    }`}
+                  >
+                    All
+                  </button>
                   {difficulties.map((difficulty) => {
-                    const isSelected = activeDifficultyId === difficulty.id;
+                    const isSelected = selectedDifficultyId === difficulty.id;
 
                     return (
                       <button
@@ -1108,10 +1108,11 @@ export default function UserPracticePage() {
                   <label className="block mt-2">
                     <span className="sr-only">Select Category</span>
                     <select
-                      value={activeCategoryId}
+                      value={selectedCategoryId}
                       onChange={(event) => setSelectedCategoryId(event.target.value)}
                       className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-medium text-slate-700 outline-none transition-colors focus:border-blue-300 focus:bg-white"
                     >
+                      <option value="">All categories</option>
                       {categories.map((category) => (
                         <option key={category.id} value={category.id}>
                           {category.category_name}
@@ -1134,10 +1135,11 @@ export default function UserPracticePage() {
                   <label className="block mt-2">
                     <span className="sr-only">Select Topic</span>
                     <select
-                      value={activeTopicId}
+                      value={selectedTopicId}
                       onChange={(event) => setSelectedTopicId(event.target.value)}
                       className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-medium text-slate-700 outline-none transition-colors focus:border-blue-300 focus:bg-white"
                     >
+                      <option value="">All topics</option>
                       {topics.map((topic) => (
                         <option key={topic.id} value={topic.id}>
                           {topic.topic_name}

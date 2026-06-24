@@ -1,7 +1,7 @@
 export interface PracticeSessionCreatePayload {
   mode: "practice" | "exam";
-  category_id: string;
-  topic_id: string;
+  category_id?: string;
+  topic_id?: string;
   exam_id?: string;
   license_type: string;
   difficulty_id?: string;
@@ -32,15 +32,15 @@ export interface PracticeSessionQuestion {
   category: {
     id: string;
     name: string;
-  };
+  } | null;
   topic: {
     id: string;
     name: string;
-  };
+  } | null;
   difficulty: {
     id: string;
     name: string;
-  };
+  } | null;
   options: PracticeSessionOption[];
   explanation_main?: string;
   rationales?: {
@@ -98,15 +98,15 @@ export interface SubmitSessionResponse {
     category: {
       id: string;
       name: string;
-    };
+    } | null;
     topic: {
       id: string;
       name: string;
-    };
+    } | null;
     difficulty: {
       id: string;
       name: string;
-    };
+    } | null;
   };
   questions: PracticeSessionQuestion[];
 }
@@ -115,11 +115,11 @@ export interface ResumeSessionFilters {
   category: {
     id: string;
     name: string;
-  };
+  } | null;
   topic: {
     id: string;
     name: string;
-  };
+  } | null;
   difficulty: {
     id: string;
     name: string;

@@ -21,7 +21,7 @@ export default function PracticeExamListPage() {
   const category = searchParams.get("category") || "";
   const topic = searchParams.get("topic") || "";
 
-  const shouldFetch = Boolean(licenseType && category && topic);
+  const shouldFetch = Boolean(licenseType);
 
   const [createExamPracticeSession] = useCreateExamPracticeSessionMutation();
 
@@ -32,8 +32,8 @@ export default function PracticeExamListPage() {
   } = useGetExamsQuery(
     {
       licenseType,
-      category,
-      topic,
+      category: category || undefined,
+      topic: topic || undefined,
     },
     {
       skip: !shouldFetch,
@@ -44,7 +44,7 @@ export default function PracticeExamListPage() {
 
   const handleStartExam = async (examId: string) => {
     if (!shouldFetch) {
-      toast.error("Missing required filters. Please go back and select category and topic.");
+      toast.error("Missing required filters. Please go back and try again.");
       return;
     }
 
@@ -96,7 +96,7 @@ export default function PracticeExamListPage() {
 
         <div className="rounded-3xl border border-slate-200 bg-white p-4 md:p-6">
           {!shouldFetch ? (
-            <p className="text-sm text-slate-600">Missing required filters. Please go back and select category and topic.</p>
+            <p className="text-sm text-slate-600">Missing required filters. Please go back and try again.</p>
           ) : isLoading ? (
             <p className="text-sm font-semibold text-slate-500">Loading exams…</p>
           ) : isError ? (

@@ -400,9 +400,11 @@ export default function AllPDFsPage() {
 											</span>
 										</td>
 										<td className="px-4 py-4 text-sm text-slate-600">
-											{item?.category?.category_name || "N/A"}
+											{item.category?.category_name || "N/A"}
 										</td>
-										<td className="px-4 py-4 text-sm text-slate-600">{item.topic.topic_name}</td>
+										<td className="px-4 py-4 text-sm text-slate-600">
+											{item.topic?.topic_name || "N/A"}
+										</td>
 										<td className="px-4 py-4 text-sm text-slate-600">
 											{formatFileSize(item.current_version.file_size_bytes)}
 										</td>

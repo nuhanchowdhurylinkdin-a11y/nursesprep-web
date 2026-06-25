@@ -95,7 +95,7 @@ export default function UploadNewPDFPage() {
 		setSubmitError(null);
 		setSubmitSuccess(null);
 
-		if (!title.trim() || !description.trim() || !licenseType || !categoryId || !topicId || !file) {
+		if (!title.trim() || !description.trim() || !licenseType || !categoryId || !file) {
 			setSubmitError("Please complete all fields and select a PDF file.");
 			return;
 		}
@@ -105,7 +105,9 @@ export default function UploadNewPDFPage() {
 		formData.append("description", description.trim());
 		formData.append("license_type", licenseType);
 		formData.append("category_id", categoryId);
-		formData.append("topic_id", topicId);
+		if (topicId) {
+			formData.append("topic_id", topicId);
+		}
 		formData.append("file", file);
 
 		try {
@@ -186,14 +188,14 @@ export default function UploadNewPDFPage() {
 						</div>
 
 						<div>
-							<label className="mb-2 block text-sm font-medium text-slate-700">Select Topic</label>
+							<label className="mb-2 block text-sm font-medium text-slate-700">Select Topic (Optional)</label>
 							<select
 								value={topicId}
 								onChange={(event) => setTopicId(event.target.value)}
 								disabled={isMetaLoading}
 								className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100"
 							>
-								<option value="">Choose a topic</option>
+								<option value="">Choose a topic (optional)</option>
 								{topicOptions.map((option) => (
 									<option key={option.id} value={option.id}>
 										{option.topic_name}

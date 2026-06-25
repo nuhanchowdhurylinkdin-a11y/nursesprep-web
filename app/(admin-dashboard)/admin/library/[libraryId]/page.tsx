@@ -150,11 +150,15 @@ export default function AdminLibraryMaterialDetailPage() {
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl bg-slate-50 px-4 py-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Category</p>
-              <p className="mt-1 text-sm font-semibold text-slate-800">{material.category.category_name}</p>
+              <p className="mt-1 text-sm font-semibold text-slate-800">
+                {material.category?.category_name || "N/A"}
+              </p>
             </div>
             <div className="rounded-xl bg-slate-50 px-4 py-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Topic</p>
-              <p className="mt-1 text-sm font-semibold text-slate-800">{material.topic.topic_name}</p>
+              <p className="mt-1 text-sm font-semibold text-slate-800">
+                {material.topic?.topic_name || "N/A"}
+              </p>
             </div>
           </div>
 

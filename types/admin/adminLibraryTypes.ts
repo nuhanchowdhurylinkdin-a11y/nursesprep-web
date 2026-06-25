@@ -49,8 +49,8 @@ export interface AdminLibraryMaterial {
   title: string;
   description: string;
   license_type: "RN" | "LPN";
-  category: AdminLibraryCategory;
-  topic: AdminLibraryTopic;
+  category: AdminLibraryCategory | null;
+  topic: AdminLibraryTopic | null;
   status: boolean;
   current_version: AdminLibraryCurrentVersion;
   created_by: AdminLibraryCreatedBy;

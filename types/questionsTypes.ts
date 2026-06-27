@@ -30,8 +30,8 @@ export interface Question {
 
   license: License;
   category: Category;
-  topic: Topic;
-  difficulty: Difficulty;
+  topic: Topic | null;
+  difficulty: Difficulty | null;
 
   question_text: string;
   question_type: string;

@@ -21,7 +21,7 @@ export interface QuestionPerformanceStats {
 export interface EngagementGraphPoint {
   question_id: string;
   topic: string;
-  difficulty: string;
+  difficulty: string | null;
 
   x_accuracy_percent: number;
   y_engagement_students: number;

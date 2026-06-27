@@ -99,9 +99,6 @@ export default function CreateMockExamPage() {
   const [qSearch, setQSearch] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [categoryName, setCategoryName] = useState("");
-  const [topicId, setTopicId] = useState("");
-  const [topicName, setTopicName] = useState("");
-  const difficultyId = "";
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   // Fetch filter data
@@ -111,8 +108,6 @@ export default function CreateMockExamPage() {
   const { data: qData, isLoading: qLoading } = useGetQuestionsQuery({
     license: licenseType,
     category: categoryName || undefined,
-    topic: topicName || undefined,
-    difficulty: difficultyId,
     limit: 100,
   });
 
@@ -162,7 +157,6 @@ export default function CreateMockExamPage() {
     ...(options.includeCategoryTopic
       ? {
           categoryId,
-          ...(topicId ? { topicId } : {}),
         }
       : {}),
     totalQuestions: options.includeQuestionIds ? selectedCount : Number(totalQuestions),
@@ -343,43 +337,23 @@ export default function CreateMockExamPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <p className="text-sm md:text-md font-bold text-slate-400 uppercase mb-2">Category</p>
-                <select 
-                  value={categoryName} 
-                  onChange={(e) => {
-                    const name = e.target.value;
-                    setCategoryName(name);
-                    const cat = filterData?.data?.categories.find(c => c.category_name === name);
-                    setCategoryId(cat ? cat.id : "");
-                  }}
-                  className="w-full text-sm border border-slate-200 rounded-lg p-1"
-                >
-                  <option value="">Select Category</option>
-                  {filterData?.data?.categories.map(c => (
-                    <option key={c.id} value={c.category_name}>{c.category_name}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <p className="text-sm md:text-md font-bold text-slate-400 uppercase mb-2">Topic</p>
-                <select 
-                  value={topicName} 
-                  onChange={(e) => {
-                    const name = e.target.value;
-                    setTopicName(name);
-                    const topic = filterData?.data?.topics.find(t => t.topic_name === name);
-                    setTopicId(topic ? topic.id : "");
-                  }}
-                  className="w-full text-xs border border-slate-200 rounded-lg p-1"
-                >
-                  <option value="">Select Topic</option>
-                  {filterData?.data?.topics.map(t => (
-                    <option key={t.id} value={t.topic_name}>{t.topic_name}</option>
-                  ))}
-                </select>
-              </div>
+            <div>
+              <p className="text-sm md:text-md font-bold text-slate-400 uppercase mb-2">Category</p>
+              <select 
+                value={categoryName} 
+                onChange={(e) => {
+                  const name = e.target.value;
+                  setCategoryName(name);
+                  const cat = filterData?.data?.categories.find(c => c.category_name === name);
+                  setCategoryId(cat ? cat.id : "");
+                }}
+                className="w-full text-sm border border-slate-200 rounded-lg p-1"
+              >
+                <option value="">Select Category</option>
+                {filterData?.data?.categories.map(c => (
+                  <option key={c.id} value={c.category_name}>{c.category_name}</option>
+                ))}
+              </select>
             </div>
           </div>
 

@@ -28,8 +28,6 @@ export const questionsApi = baseApi.injectEndpoints({
         limit?: number;
         license?: string;
         category?: string;
-        topic?: string;
-        difficulty?: string;
       }
     >({
       query: (params) => ({

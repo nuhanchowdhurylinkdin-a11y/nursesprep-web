@@ -112,8 +112,6 @@ export default function EditQuestionPage() {
   const [isActive, setIsActive] = useState(true);
   const [licenseId, setLicenseId] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  const [topicId, setTopicId] = useState("");
-  const [difficultyId, setDifficultyId] = useState("");
   const [scenario, setScenario] = useState("");
   const [options, setOptions] = useState(["", "", "", ""]);
   const [correctIdx, setCorrectIdx] = useState(0);
@@ -134,8 +132,6 @@ export default function EditQuestionPage() {
       setIsActive(q.status);
       setLicenseId(q.license?.id || "");
       setCategoryId(q.category?.id || "");
-      setTopicId(q.topic?.id || "");
-      setDifficultyId(q.difficulty?.id || "");
       setScenario(q.question_text);
       setOptions([q.option_a, q.option_b, q.option_c, q.option_d]);
       setCorrectIdx(["A", "B", "C", "D"].indexOf(q.correct_answers[0]));
@@ -157,8 +153,6 @@ export default function EditQuestionPage() {
 
   const qData = qResult?.data;
   const categories = filterResult?.data?.categories || [];
-  const topics = filterResult?.data?.topics || [];
-  const difficulties = filterResult?.data?.difficulties || [];
   const licenses = filterResult?.data?.licenses || [];
 
   function updateOption(i: number, val: string) {
@@ -174,8 +168,6 @@ export default function EditQuestionPage() {
         body: {
           licenseId,
           categoryId,
-          topicId,
-          difficultyId,
           question_text: scenario,
           option_a: options[0],
           option_b: options[1],
@@ -249,18 +241,6 @@ export default function EditQuestionPage() {
                 value={categoryId} 
                 options={categories.map(c => ({ label: c.category_name, value: c.id }))} 
                 onChange={setCategoryId}  
-              />
-              <SelectField 
-                label="Topic" 
-                value={topicId} 
-                options={topics.map(t => ({ label: t.topic_name, value: t.id }))} 
-                onChange={setTopicId} 
-              />
-              <SelectField 
-                label="Difficulty Level" 
-                value={difficultyId} 
-                options={difficulties.map(d => ({ label: d.level_name, value: d.id }))} 
-                onChange={setDifficultyId}  
               />
             </div>
           </div>

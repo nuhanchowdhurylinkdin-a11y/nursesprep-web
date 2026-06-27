@@ -26,7 +26,6 @@ export default function QuestionLibraryPage() {
   const [search, setSearch] = useState("");
   const [licenseFilter, setLicenseFilter] = useState("All Licenses");
   const [categoryFilter, setCategoryFilter] = useState("All Categories");
-  const [diffFilter, setDiffFilter] = useState("All Difficulties");
   const [page, setPage] = useState(1);
   const fileInputRef = useRef<HTMLInputElement>(null);
   
@@ -61,7 +60,6 @@ export default function QuestionLibraryPage() {
     limit: 10,
     license: licenseFilter === "All Licenses" ? undefined : licenseFilter,
     category: categoryFilter === "All Categories" ? undefined : categoryFilter,
-    difficulty: diffFilter === "All Difficulties" ? undefined : diffFilter,
   });
 
   const { data: filterData } = useGetCategoriesTopicsQuery();
@@ -352,13 +350,6 @@ export default function QuestionLibraryPage() {
             options={["All Categories", ...(filterData?.data?.categories.map(c => c.category_name) || [])]} 
             onChange={setCategoryFilter} 
           />
-          <Dropdown 
-            className="w-fit " 
-            label="Difficulty" 
-            value={diffFilter} 
-            options={["All Difficulties", ...(filterData?.data?.difficulties.map(d => d.level_name) || [])]} 
-            onChange={setDiffFilter} 
-          />
           {/* <Dropdown className="w-fit " label="Status" value={statusFilter} options={["All", "Active", "Disabled"]} onChange={setStatusFilter} /> */}
         </div>
       </div>
@@ -366,16 +357,16 @@ export default function QuestionLibraryPage() {
       {/* ── Table ── */}
       <div className="bg-white border border-slate-100 rounded-2xl shadow-sm overflow-hidden">
          <div className="overflow-x-auto"> 
-          <div className="min-w-[950px]">
+          <div className="min-w-[700px]">
           {/* Header */}
-        <div className="grid grid-cols-[auto_1fr_0.7fr_1.8fr_1.2fr_1.2fr_auto] gap-3 px-5 py-3 border-b border-slate-100 items-center">
+        <div className="grid grid-cols-[auto_1fr_0.7fr_1.2fr_auto] gap-3 px-5 py-3 border-b border-slate-100 items-center">
           <input
             type="checkbox"
             checked={questions.length > 0 && selectedIds.length === questions.length}
             onChange={handleSelectAll}
             className="rounded border-slate-300 w-3.5 h-3.5"
           />
-          {["Question ID", "License", "Category", "Topic", "Difficulty", "Actions"].map((h) => (
+          {["Question ID", "License", "Category", "Actions"].map((h) => (
             <p key={h} className="text-xs font-bold text-blue-500 uppercase tracking-wider ">{h}</p>
           ))}
         </div>
@@ -391,7 +382,7 @@ export default function QuestionLibraryPage() {
               return (
                 <div
                   key={q.id}
-                  className={`grid grid-cols-[auto_1fr_0.7fr_1.8fr_1.2fr_1.2fr_auto] gap-3 items-center px-5 py-3.5 hover:bg-slate-50/60 transition-colors ${!q.status ? "opacity-50" : ""}`}
+                  className={`grid grid-cols-[auto_1fr_0.7fr_1.2fr_auto] gap-3 items-center px-5 py-3.5 hover:bg-slate-50/60 transition-colors ${!q.status ? "opacity-50" : ""}`}
                 >
                   <input
                     type="checkbox"
@@ -402,8 +393,6 @@ export default function QuestionLibraryPage() {
                   <span className="text-xs font-bold text-slate-800">{q.question_id}</span>
                   {q.license ? <LicenseBadge type={q.license.license_name} /> : <span className="text-xs text-slate-400">N/A</span>}
                   <span className="text-xs text-slate-600 truncate ">{q.category?.category_name || "N/A"}</span>
-                  <span className="text-xs text-slate-600">{q.topic?.topic_name || "N/A"}</span>
-                  {q.difficulty ? <DiffBadge level={q.difficulty.level_name as any} /> : <span className="text-xs text-slate-400">N/A</span>}
                   {/* <AccuracyBar pct={75} /> Accuracy data not in API yet, fallback */}
                   <div className="flex items-center gap-1.5">
                     <Link

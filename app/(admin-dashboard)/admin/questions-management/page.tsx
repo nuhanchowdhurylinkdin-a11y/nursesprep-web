@@ -229,7 +229,7 @@ export default function QuestionsManagementPage() {
           <Loader2 className="animate-spin text-blue-500" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1  gap-6">
           <ManagementCard
             title="Categories"
             items={data?.data?.categories || []}
@@ -239,26 +239,6 @@ export default function QuestionsManagementPage() {
             onDeleteOne={handleDeleteCategory}
             onBulkDelete={handleBulkDeleteCategories}
             nameKey="category_name"
-          />
-          <ManagementCard
-            title="Topics"
-            items={data?.data?.topics || []}
-            selectedIds={selectedTopics}
-            onSelect={handleSelectTopic}
-            onSelectAll={(checked) => setSelectedTopics(checked ? (data?.data?.topics.map(t => t.id) || []) : [])}
-            onDeleteOne={handleDeleteTopic}
-            onBulkDelete={handleBulkDeleteTopics}
-            nameKey="topic_name"
-          />
-          <ManagementCard
-            title="Difficulties"
-            items={data?.data?.difficulties || []}
-            selectedIds={selectedDifficulties}
-            onSelect={handleSelectDifficulty}
-            onSelectAll={(checked) => setSelectedDifficulties(checked ? (data?.data?.difficulties.map(d => d.id) || []) : [])}
-            onDeleteOne={handleDeleteDifficulty}
-            onBulkDelete={handleBulkDeleteDifficulties}
-            nameKey="level_name"
           />
         </div>
       )}

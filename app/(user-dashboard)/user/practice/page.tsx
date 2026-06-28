@@ -954,13 +954,14 @@ export default function UserPracticePage() {
 
   return (
     <div className="min-h-screen bg-slate-50 px-2 py-5">
-      <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-3">
+      {/* Commented out filter section */}
+      {/* <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-3">
         <input
           type="search"
           placeholder="Search topics, symptoms, or medications..."
           className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-700 outline-none placeholder:text-slate-400"
         />
-      </div>
+      </div> */}
 
       {/* <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4">
         <div className="mb-3 flex items-center justify-between gap-3">
@@ -1040,7 +1041,8 @@ export default function UserPracticePage() {
             </div>
 
             <div className="grid gap-3 md:grid-cols-[1.2fr_1fr]">
-              <article className="rounded-2xl border border-slate-200 p-4">
+              {/* Comment Difficulty Level */}
+              {/* <article className="rounded-2xl border border-slate-200 p-4">
                 <p className="text-xs font-semibold text-slate-500">Difficulty Level</p>
                 <div className="mt-3 grid grid-cols-2 gap-2 text-xs font-semibold sm:grid-cols-4">
                   <button
@@ -1075,7 +1077,7 @@ export default function UserPracticePage() {
                     );
                   })}
                 </div>
-              </article>
+              </article> */}
 
               <article className="rounded-2xl border border-slate-200 p-4">
                 <div className="grid grid-cols-2 gap-4">
@@ -1095,7 +1097,7 @@ export default function UserPracticePage() {
           <div className="rounded-2xl border border-slate-200 bg-white p-4">
             
 
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div className="mt-4 grid gap-4 md:grid-cols-1">
               <div>
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-semibold text-slate-700">Category</label>
@@ -1123,7 +1125,7 @@ export default function UserPracticePage() {
                 )}
               </div>
 
-              <div>
+              {/* <div>
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-semibold text-slate-700">Topic</label>
                   <span className="text-xs text-slate-400">{topics.length} available</span>
@@ -1149,7 +1151,7 @@ export default function UserPracticePage() {
                   </label>
                 )}
 
-              </div>
+              </div> */}
             </div>
           </div>
         </section>

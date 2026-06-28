@@ -124,6 +124,7 @@ function getSearchMaterialLabel(material: LibrarySearchMaterial) {
 
 export default function LibraryPage() {
     const [searchTerm, setSearchTerm] = useState("");
+    const [showAllCategories, setShowAllCategories] = useState(false);
     const [showAllStudyGuides, setShowAllStudyGuides] = useState(false);
     const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
     const { data, isLoading, isError, refetch } = useGetUserLibraryHomeQuery();
@@ -181,6 +182,14 @@ export default function LibraryPage() {
                 guide.subtitle.toLowerCase().includes(term),
         );
     }, [dynamicStudyGuides, searchTerm]);
+
+    const visibleCategories = useMemo(() => {
+        if (showAllCategories) {
+            return filteredCategories;
+        }
+
+        return filteredCategories.slice(0, 3);
+    }, [filteredCategories, showAllCategories]);
 
     const visibleStudyGuides = useMemo(() => {
         if (showAllStudyGuides) {
@@ -391,16 +400,19 @@ export default function LibraryPage() {
                         </h2>
                     </div>
 
-                    <Link
-                        href="#categories"
-                        className="text-sm font-medium text-primary transition-colors hover:text-blue-700"
-                    >
-                        See All
-                    </Link>
+                    {filteredCategories.length > 3 && (
+                        <button
+                            type="button"
+                            onClick={() => setShowAllCategories((prev) => !prev)}
+                            className="text-sm font-medium text-primary transition-colors hover:text-blue-700"
+                        >
+                            {showAllCategories ? "Show Less" : "See All"}
+                        </button>
+                    )}
                 </div>
 
                 <div id="categories" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                    {filteredCategories.map((category) => {
+                    {visibleCategories.map((category) => {
                         const Icon = category.icon;
 
                         return (

@@ -187,7 +187,7 @@ export default function UploadNewPDFPage() {
 							</select>
 						</div>
 
-						<div>
+						{/* <div>
 							<label className="mb-2 block text-sm font-medium text-slate-700">Select Topic (Optional)</label>
 							<select
 								value={topicId}
@@ -202,7 +202,7 @@ export default function UploadNewPDFPage() {
 									</option>
 								))}
 							</select>
-						</div>
+						</div> */}
 					</div>
 
 					<div className="space-y-4">

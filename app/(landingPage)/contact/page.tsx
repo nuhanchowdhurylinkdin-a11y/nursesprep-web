@@ -46,7 +46,13 @@ export default function ContactPage() {
               </div>
               <h2 className="text-2xl font-semibold text-foreground mb-2">Email</h2>
               <p className="text-muted-foreground leading-relaxed">
-                Support email: <span className="font-semibold text-foreground">(to be added)</span>
+                Support email:{" "}
+                <a
+                  href="mailto:support@nursesprep.com"
+                  className="font-semibold text-foreground hover:underline"
+                >
+                  support@nursesprep.com
+                </a>
               </p>
               <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
                 Please include your device type (iOS/Android/Web) and any screenshots.

@@ -59,7 +59,13 @@ export default function HelpCenterPage() {
 				<section className="rounded-2xl border border-slate-100 bg-white shadow-sm p-6">
 					<h2 className="text-lg font-bold text-slate-900 mb-2">Contact</h2>
 					<p className="text-sm text-slate-600 leading-relaxed">
-						Support email: <span className="font-semibold text-slate-800">(to be added)</span>
+						Support email:{" "}
+						<a
+							href="mailto:support@nursesprep.com"
+							className="font-semibold text-slate-800 hover:underline"
+						>
+							support@nursesprep.com
+						</a>
 					</p>
 					<p className="text-xs text-slate-500 mt-2">
 						Include your device type (iOS/Android/Web) and a short description of the issue.

@@ -38,7 +38,7 @@ const Footer = () => {
             </li>
             <li>
               <Link
-                href="/question-bank"
+                href="/user/practice"
                 className="hover:text-foreground transition-colors"
               >
                 Question Bank
@@ -46,7 +46,7 @@ const Footer = () => {
             </li>
             <li>
               <Link
-                href="/adaptive-tests"
+                href="/user/practice"
                 className="hover:text-foreground transition-colors"
               >
                 Adaptive Tests
@@ -61,7 +61,7 @@ const Footer = () => {
           <ul className="space-y-3 text-sm  text-muted-foreground">
             <li>
               <Link
-                href="/cheat-sheets"
+                href="/"
                 className="hover:text-foreground transition-colors"
               >
                 Cheat Sheets
@@ -69,7 +69,7 @@ const Footer = () => {
             </li>
             <li>
               <Link
-                href="/video-lessons"
+                href="/"
                 className="hover:text-foreground transition-colors"
               >
                 Video Lessons
@@ -77,7 +77,7 @@ const Footer = () => {
             </li>
             <li>
               <Link
-                href="/study-guide"
+                href="/user/library"
                 className="hover:text-foreground transition-colors"
               >
                 Study Guide
@@ -85,7 +85,7 @@ const Footer = () => {
             </li>
             <li>
               <Link
-                href="/blog"
+                href="/"
                 className="hover:text-foreground transition-colors"
               >
                 Blog
@@ -116,7 +116,7 @@ const Footer = () => {
             </li>
             <li>
               <Link
-                href="/faqs"
+                href="#faqs"
                 className="hover:text-foreground transition-colors"
               >
                 FAQs
@@ -124,7 +124,7 @@ const Footer = () => {
             </li>
             <li>
               <Link
-                href="/group-discounts"
+                href="/"
                 className="hover:text-foreground transition-colors"
               >
                 Group Discounts

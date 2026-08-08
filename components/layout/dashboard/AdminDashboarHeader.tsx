@@ -20,6 +20,7 @@ const navLinks = [
   { label: "Library", href: "/admin/library" },
   { label: "Report", href: "/admin/reports" },
   { label: "Subscriptions", href: "/admin/billing" },
+  { label: "Blog", href: "/admin/blog" },
   { label: "Settings", href: "/admin/settings" },
 ];
 

@@ -50,11 +50,13 @@ const Navbar = () => {
         { href: "/", label: "Home" },
         { href: dashboardHref, label: "Dashboard" },
         { href: "/user/practice", label: "Practice" },
+        { href: "/blog", label: "Blog" },
         { href: "/user/library", label: "Library" },
         { href: "/pricing", label: "Pricing" },
       ]
     : [
         { href: "/", label: "Home" },
+        { href: "/blog", label: "Blog" },
         { href: "/user/practice", label: "Practice" },
         { href: "/user/library", label: "Library" },
         { href: "/pricing", label: "Pricing" },

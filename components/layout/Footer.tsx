@@ -85,7 +85,7 @@ const Footer = () => {
             </li>
             <li>
               <Link
-                href="/"
+                href="/blog"
                 className="hover:text-foreground transition-colors"
               >
                 Blog

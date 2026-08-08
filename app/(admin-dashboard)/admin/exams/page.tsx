@@ -197,7 +197,7 @@ export default function MockExamsPage() {
             <p className="text-[11px] text-slate-400">
               Showing {(page - 1) * 10 + 1} to {Math.min(page * 10, meta.total)} of {meta.total} exams
             </p>
-            <Pagination current={page} total={meta.last_page} />
+            <Pagination current={page} total={meta.last_page} onChange={setPage} />
           </div>
         )}
       </div>

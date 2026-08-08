@@ -1,12 +1,12 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-export function Pagination({ current, total, onChange }: { 
-  current: number; 
+export function Pagination({ current, total, onChange }: {
+  current: number;
   total: number;
-  onChange?: (page: number) => void;
+  onChange: (page: number) => void;
 }) {
   const pages = Array.from({ length: total }, (_, i) => i + 1);
-  
+
   // Simplified page array for demonstration
   let displayPages: (number | string)[] = pages;
   if (total > 7) {
@@ -21,9 +21,11 @@ export function Pagination({ current, total, onChange }: {
 
   return (
     <div className="flex items-center justify-center gap-2">
-      <button 
-        onClick={() => current > 1 && onChange?.(current - 1)}
+      <button
+        type="button"
+        onClick={() => current > 1 && onChange(current - 1)}
         disabled={current === 1}
+        aria-label="Go to previous page"
         className="w-8 h-8 rounded-xl border cursor-pointer border-slate-200 flex items-center justify-center text-slate-400 hover:border-blue-300 hover:text-primary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <ChevronLeft size={14} />
@@ -31,7 +33,11 @@ export function Pagination({ current, total, onChange }: {
       {displayPages.map((p, i) => (
         <button
           key={i}
-          onClick={() => typeof p === "number" && onChange?.(p)}
+          type="button"
+          onClick={() => typeof p === "number" && onChange(p)}
+          disabled={p === "..."}
+          aria-current={p === current ? "page" : undefined}
+          aria-label={typeof p === "number" ? `Go to page ${p}` : "More pages"}
           className={`w-8 h-8 rounded-lg cursor-pointer text-sm font-semibold transition-all
             ${p === current
               ? "bg-primary text-white shadow-sm"
@@ -43,9 +49,11 @@ export function Pagination({ current, total, onChange }: {
           {p}
         </button>
       ))}
-      <button 
-        onClick={() => current < total && onChange?.(current + 1)}
+      <button
+        type="button"
+        onClick={() => current < total && onChange(current + 1)}
         disabled={current === total}
+        aria-label="Go to next page"
         className="w-8 h-8 rounded-xl border border-slate-200 flex items-center justify-center text-slate-400 hover:border-blue-300 hover:text-primary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <ChevronRight size={14} />

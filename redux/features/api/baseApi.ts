@@ -152,6 +152,7 @@ export const baseApi = createApi({
     "Notifications",
     "ResumeSession",
     "AdminNotifications",
+    "Blogs",
   ],
   endpoints: () => ({}),
 });

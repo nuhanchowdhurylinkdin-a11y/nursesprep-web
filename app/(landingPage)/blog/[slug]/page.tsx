@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Mail } from "lucide-react";
 import {
-  BLOG_POSTS,
   CATEGORY_COLORS,
-  RELATED_ARTICLES,
   type BlogPost,
 } from "@/lib/Blogdata";
-import { getLocalBlogPosts } from "@/lib/blogClientStore";
 import Footer from "@/components/layout/Footer";
+import { extractBlogDetail, normalizeBlogPost, sanitizeBlogHtml } from "@/lib/blogApiMapper";
+import { useGetPublicBlogBySlugQuery, useSubscribeToBlogsMutation } from "@/redux/features/api/blog/blogApi";
+import toast from "react-hot-toast";
+import Image from "next/image";
 
 function initials(name: string) {
   return name
@@ -25,78 +26,25 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-function renderInlineFormatting(text: string) {
-  const parts = text.split(/(\*\*.*?\*\*)/g);
-  return parts.map((part, index) => {
-    if (part.startsWith("**") && part.endsWith("**")) {
-      return <strong key={index}>{part.slice(2, -2)}</strong>;
+function BlogArticle({ post, relatedPosts }: { post: BlogPost; relatedPosts: BlogPost[] }) {
+  const [email, setEmail] = useState("");
+  const [subscribe, { isLoading: isSubscribing }] = useSubscribeToBlogsMutation();
+  const handleSubscribe = async () => {
+    if (!email.trim()) return toast.error("Please enter your email address.");
+    try {
+      await subscribe({ email: email.trim() }).unwrap();
+      toast.success("You are subscribed to blog updates.");
+      setEmail("");
+    } catch (error) {
+      toast.error((error as { data?: { message?: string } })?.data?.message ?? "Subscription failed.");
     }
-    return <span key={index}>{part}</span>;
-  });
-}
-
-function BlogContent({ content }: { content: string }) {
-  const lines = content.split("\n");
-  const blocks: React.ReactNode[] = [];
-  let listItems: string[] = [];
-
-  const flushList = () => {
-    if (!listItems.length) return;
-    blocks.push(
-      <ul key={`list-${blocks.length}`} className="mb-7 list-disc space-y-2 pl-5 text-base leading-relaxed text-slate-700">
-        {listItems.map((item, index) => (
-          <li key={index}>{renderInlineFormatting(item)}</li>
-        ))}
-      </ul>
-    );
-    listItems = [];
   };
-
-  lines.forEach((rawLine, index) => {
-    const line = rawLine.trim();
-    if (!line) {
-      flushList();
-      return;
-    }
-    if (line.startsWith("- ")) {
-      listItems.push(line.slice(2));
-      return;
-    }
-    flushList();
-    if (line.startsWith("## ")) {
-      blocks.push(
-        <h2 key={`h2-${index}`} className="mb-3 mt-8 text-2xl font-bold leading-tight text-slate-950">
-          {line.slice(3)}
-        </h2>
-      );
-      return;
-    }
-    if (line.startsWith("> ")) {
-      blocks.push(
-        <blockquote key={`quote-${index}`} className="my-7 border-l-4 border-primary pl-5 text-base italic leading-relaxed text-slate-600">
-          {line.slice(2).replace(/^"|"$/g, "")}
-        </blockquote>
-      );
-      return;
-    }
-    blocks.push(
-      <p key={`p-${index}`} className="mb-5 text-base leading-relaxed text-slate-700">
-        {renderInlineFormatting(line)}
-      </p>
-    );
-  });
-
-  flushList();
-  return <>{blocks}</>;
-}
-
-function BlogArticle({ post }: { post: BlogPost }) {
   return (
     <main className="min-h-screen bg-zinc-50 pt-12 md:pt-16">
       <div className="mx-auto w-full max-w-7xl px-6 lg:max-w-[80vw]">
       <article className="mx-auto w-full max-w-5xl overflow-hidden rounded-3xl border border-border bg-white shadow-sm">
         <div className="relative h-[300px] overflow-hidden md:h-[440px]">
-          <img src={post.coverImage} alt={post.coverAlt} className="h-full w-full object-cover" />
+          {post.coverImage ? <Image src={post.coverImage} alt={post.coverAlt} fill unoptimized priority sizes="(min-width: 1024px) 1024px, 100vw" className="object-cover" /> : <div className="flex h-full items-center justify-center text-sm text-slate-400">No featured image</div>}
           <span className={`absolute left-5 top-5 rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wide ${CATEGORY_COLORS[post.category]}`}>
             {post.category}
           </span>
@@ -123,7 +71,7 @@ function BlogArticle({ post }: { post: BlogPost }) {
 
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_250px]">
             <section>
-              <BlogContent content={post.content} />
+              <div className="text-base leading-relaxed text-slate-700 [&_a]:text-primary [&_a]:underline [&_blockquote]:my-7 [&_blockquote]:border-l-4 [&_blockquote]:border-primary [&_blockquote]:pl-5 [&_h1]:mb-4 [&_h1]:mt-8 [&_h1]:text-3xl [&_h1]:font-bold [&_h2]:mb-3 [&_h2]:mt-8 [&_h2]:text-2xl [&_h2]:font-bold [&_h3]:mb-3 [&_h3]:mt-7 [&_h3]:text-xl [&_h3]:font-bold [&_img]:my-6 [&_img]:w-full [&_img]:rounded-2xl [&_li]:mb-2 [&_ol]:mb-7 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-5 [&_ul]:mb-7 [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: sanitizeBlogHtml(post.content) }} />
             </section>
 
             <aside className="space-y-5">
@@ -138,10 +86,12 @@ function BlogArticle({ post }: { post: BlogPost }) {
                 <input
                   type="email"
                   placeholder="Email address"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
                   className="mt-4 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-primary"
                 />
-                <button type="button" className="mt-2 h-10 w-full rounded-xl bg-primary text-sm font-semibold text-white hover:bg-primary/90">
-                  Subscribe
+                <button disabled={isSubscribing} onClick={handleSubscribe} type="button" className="mt-2 h-10 w-full rounded-xl bg-primary text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50">
+                  {isSubscribing ? "Subscribing..." : "Subscribe"}
                 </button>
               </div>
 
@@ -150,12 +100,12 @@ function BlogArticle({ post }: { post: BlogPost }) {
                   Related Articles
                 </h3>
                 <div className="divide-y divide-slate-200">
-                  {RELATED_ARTICLES.map((article) => (
-                    <div key={article.title} className="px-4 py-3">
+                  {relatedPosts.length > 0 ? relatedPosts.map((article) => (
+                    <Link href={`/blog/${article.slug}`} key={article.id} className="block px-4 py-3 transition hover:bg-slate-50">
                       <p className="text-sm font-semibold leading-5 text-slate-800">{article.title}</p>
-                      <p className="mt-1 text-xs text-slate-400">{article.date}</p>
-                    </div>
-                  ))}
+                      <p className="mt-1 text-xs text-slate-400">{article.publishedAt}</p>
+                    </Link>
+                  )) : <p className="px-4 py-4 text-xs text-slate-400">No related articles yet.</p>}
                 </div>
               </div>
             </aside>
@@ -171,23 +121,18 @@ function BlogArticle({ post }: { post: BlogPost }) {
 export default function BlogDetailsPage() {
   const params = useParams<{ slug: string }>();
   const slug = Array.isArray(params?.slug) ? params.slug[0] : params?.slug;
-  const [post, setPost] = useState<BlogPost | null>();
+  const { data, isLoading, isError } = useGetPublicBlogBySlugQuery(slug ?? "", { skip: !slug });
+  const apiPost = data?.data ? extractBlogDetail(data.data) : null;
+  const post = apiPost ? normalizeBlogPost(apiPost) : null;
+  const detailData = data?.data && !("title" in data.data) ? data.data : null;
+  const relatedApiPosts = detailData?.relatedPosts ?? detailData?.related_posts ?? [];
+  const relatedPosts = relatedApiPosts.map(normalizeBlogPost);
 
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const selectedPost = [...getLocalBlogPosts(), ...BLOG_POSTS].find(
-        (item) => item.slug === slug && item.status === "Published"
-      );
-      setPost(selectedPost ?? null);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [slug]);
-
-  if (post === undefined) {
+  if (isLoading) {
     return <main className="min-h-screen bg-[#f7f8fb] py-20 text-center text-sm text-slate-500">Loading article...</main>;
   }
 
-  if (!post) {
+  if (isError || !post) {
     return (
       <main className="min-h-screen bg-zinc-50 px-6 py-20">
         <div className="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm">
@@ -203,5 +148,5 @@ export default function BlogDetailsPage() {
     );
   }
 
-  return <BlogArticle post={post} />;
+  return <BlogArticle post={post} relatedPosts={relatedPosts} />;
 }

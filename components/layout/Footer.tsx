@@ -3,7 +3,7 @@ import Image from "next/image";
 
 const Footer = () => {
   return (
-    <footer className="bg-white border-t border-border pt-6 md:pt-16 pb-10 max-w-[80vw] md: mx-auto px-6">
+    <footer className="mx-auto max-w-[80vw] border-t border-border bg-white px-6 pb-10 pt-6 md:pt-16">
       <div className="grid grid-cols-2 md:grid-cols-5 gap-10">
         {/* Logo + Description */}
         <div className="col-span-2 md:col-span-1">
@@ -181,6 +181,7 @@ const Footer = () => {
               alt="X Icon"
               width={20}
               height={20}
+              className="h-5 w-5"
             />
           </a>
           <a
@@ -194,6 +195,7 @@ const Footer = () => {
               alt="LinkedIn Icon"
               width={20}
               height={20}
+              className="h-5 w-5"
             />
           </a>
         </div>

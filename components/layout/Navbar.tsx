@@ -14,9 +14,9 @@ import {
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useGetProfileQuery } from "@/redux/features/api/auth/authApi";
-import { useAppDispatch } from "@/redux/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/redux/store/hooks";
 import { clearAuth } from "@/redux/features/slice/authSlice";
-import { deleteCookie, getCookie } from "@/utils/cookie";
+import { deleteCookie } from "@/utils/cookie";
 import { baseApi } from "@/redux/features/api/baseApi";
 
 const Navbar = () => {
@@ -26,7 +26,7 @@ const Navbar = () => {
   const router = useRouter();
   const dispatch = useAppDispatch();
 
-  const token = getCookie("accessToken");
+  const token = useAppSelector((state) => state.auth.accessToken);
   const { data: profileResponse, isLoading } = useGetProfileQuery(undefined, {
     skip: !token,
   });
@@ -371,4 +371,3 @@ const Navbar = () => {
 };
 
 export default Navbar;
-

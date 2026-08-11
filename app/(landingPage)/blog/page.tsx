@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
-import { BLOG_CATEGORIES, BLOG_POSTS, type BlogCategory, type BlogPost } from "@/lib/Blogdata";
-import { getLocalBlogPosts } from "@/lib/blogClientStore";
+import { BLOG_CATEGORIES } from "@/lib/Blogdata";
 import Footer from "@/components/layout/Footer";
+import { useGetBlogCategoriesQuery, useGetPublicBlogsQuery } from "@/redux/features/api/blog/blogApi";
+import { normalizeBlogPost } from "@/lib/blogApiMapper";
+import Image from "next/image";
 
 const POSTS_PER_PAGE = 3;
 
-const categoryBadge: Record<BlogCategory, string> = {
+const categoryBadge: Record<string, string> = {
   "NCLEX Prep": "bg-emerald-100 text-emerald-700",
   "Study Tips": "bg-blue-100 text-blue-700",
   "Nursing Career": "bg-orange-100 text-orange-700",
@@ -29,37 +31,23 @@ function initials(name: string) {
 }
 
 export default function BlogLandingPage() {
-  const [activeCategory, setActiveCategory] = useState<"All Posts" | BlogCategory>("All Posts");
+  const [activeCategory, setActiveCategory] = useState("All Posts");
   const [page, setPage] = useState(1);
-  const [posts, setPosts] = useState<BlogPost[]>(BLOG_POSTS);
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const localPosts = getLocalBlogPosts();
-      const localIds = new Set(localPosts.map((post) => post.id));
-      setPosts([...localPosts, ...BLOG_POSTS.filter((post) => !localIds.has(post.id))]);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
-
-  const publishedPosts = useMemo(
-    () => posts.filter((post) => post.status === "Published"),
-    [posts]
-  );
-
-  const filteredPosts = useMemo(() => {
-    if (activeCategory === "All Posts") return publishedPosts;
-    return publishedPosts.filter((post) => post.category === activeCategory);
-  }, [activeCategory, publishedPosts]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredPosts.length / POSTS_PER_PAGE));
+  const { data: categoryData } = useGetBlogCategoriesQuery();
+  const { data, isLoading, isError } = useGetPublicBlogsQuery({
+    page,
+    limit: POSTS_PER_PAGE,
+    category: activeCategory === "All Posts" ? undefined : activeCategory,
+  });
+  const visiblePosts = useMemo(() => (data?.data ?? []).map(normalizeBlogPost), [data?.data]);
+  const categories = useMemo(() => {
+    const values = categoryData?.data?.map((item) => typeof item === "string" ? item : item.category ?? item.name).filter((item): item is string => Boolean(item));
+    return values?.length ? values : BLOG_CATEGORIES;
+  }, [categoryData?.data]);
+  const totalPages = Math.max(1, data?.meta?.last_page ?? 1);
   const safePage = Math.min(page, totalPages);
-  const visiblePosts = filteredPosts.slice(
-    (safePage - 1) * POSTS_PER_PAGE,
-    safePage * POSTS_PER_PAGE
-  );
 
-  const changeCategory = (category: "All Posts" | BlogCategory) => {
+  const changeCategory = (category: string) => {
     setActiveCategory(category);
     setPage(1);
   };
@@ -72,7 +60,7 @@ export default function BlogLandingPage() {
         <section className="overflow-hidden rounded-3xl border border-border bg-white shadow-sm">
           <div className="grid min-h-[320px] items-center gap-8 p-7 md:grid-cols-[1.35fr_.95fr] md:p-10">
             <div>
-              <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-normal text-foreground xl:text-6xl">
+              <h1 className="max-w-3xl text-4xl text-primary font-bold leading-tight tracking-normal text-foreground xl:text-5xl">
                 Nursing Education &amp; Insights
               </h1>
               <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
@@ -80,7 +68,7 @@ export default function BlogLandingPage() {
                 practices, and career advancement tips for modern nursing professionals.
                 Expert-curated content to support your journey.
               </p>
-              <button className="mt-8 rounded-xl bg-primary px-7 py-3 text-sm font-semibold text-white transition hover:bg-primary/90">
+              <button className="mt-8 cursor-pointer rounded-xl bg-primary px-7 py-3 text-sm font-semibold text-white transition hover:bg-primary/90">
                 Subscribe
               </button>
             </div>
@@ -91,11 +79,16 @@ export default function BlogLandingPage() {
                   NursePrep Pro<br />Blog List
                 </p>
               </div>
-              <img
-                src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=900&q=85"
-                alt="Nursing education and digital healthcare learning"
-                className="absolute right-0 h-full w-[63%] object-cover opacity-90"
-              />
+              <div className="absolute inset-y-0 right-0 w-[63%]">
+                <Image
+                  src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=900&q=85"
+                  alt="Nursing education and digital healthcare learning"
+                  fill
+                  unoptimized
+                  sizes="(min-width: 768px) 40vw, 70vw"
+                  className="object-cover opacity-90"
+                />
+              </div>
               <div className="absolute inset-y-0 left-[37%] w-28 bg-gradient-to-r from-[#edf5ff] to-transparent" />
             </div>
           </div>
@@ -105,7 +98,7 @@ export default function BlogLandingPage() {
           <span className="mr-2 text-xs font-bold uppercase tracking-wider text-slate-500">
             Categories:
           </span>
-          {(["All Posts", ...BLOG_CATEGORIES] as const).map((category) => {
+          {["All Posts", ...categories].map((category) => {
             const active = activeCategory === category;
             return (
               <button
@@ -125,6 +118,8 @@ export default function BlogLandingPage() {
         </section>
 
         <section className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {isLoading && <div className="col-span-full rounded-3xl border border-slate-200 bg-white py-16 text-center text-sm text-slate-500">Loading articles...</div>}
+          {isError && <div className="col-span-full rounded-3xl border border-red-100 bg-white py-16 text-center text-sm text-red-500">Unable to load articles.</div>}
           {visiblePosts.map((post) => (
             <article
               key={post.id}
@@ -132,13 +127,16 @@ export default function BlogLandingPage() {
             >
               <Link href={`/blog/${post.slug}`} className="block">
                 <div className="relative h-[205px] overflow-hidden bg-slate-100">
-                  <img
-                    src={post.coverImage}
-                    alt={post.coverAlt}
-                    className="h-full w-full object-cover transition duration-300 hover:scale-[1.02]"
-                  />
+                  {post.coverImage ? <Image
+                      src={post.coverImage}
+                      alt={post.coverAlt}
+                      fill
+                      unoptimized
+                      sizes="(min-width: 1280px) 26vw, (min-width: 768px) 50vw, 100vw"
+                      className="object-cover transition duration-300 hover:scale-[1.02]"
+                    /> : <div className="flex h-full items-center justify-center text-sm text-slate-400">No featured image</div>}
                   <span
-                    className={`absolute left-4 top-4 px-3 py-1 text-[11px] font-bold uppercase tracking-wide ${categoryBadge[post.category]}`}
+                    className={`absolute left-4 top-4 px-3 py-1 text-[11px] font-bold uppercase tracking-wide ${categoryBadge[post.category] ?? "bg-slate-100 text-slate-700"}`}
                   >
                     {post.category}
                   </span>
@@ -188,19 +186,19 @@ export default function BlogLandingPage() {
           ))}
         </section>
 
-        {visiblePosts.length === 0 && (
+        {!isLoading && !isError && visiblePosts.length === 0 && (
           <div className="mt-8 rounded-xl border border-slate-200 bg-white py-16 text-center text-sm text-slate-500">
             No published posts found in this category.
           </div>
         )}
 
-        {filteredPosts.length > 0 && (
+        {visiblePosts.length > 0 && (
           <nav className="mt-12 flex items-center justify-center gap-2 pb-16" aria-label="Blog pagination">
             <button
               type="button"
               disabled={safePage === 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-10 w-10 items-center cursor-pointer justify-center rounded-xl border border-slate-200 bg-white text-slate-500 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft size={16} />
             </button>
@@ -210,7 +208,7 @@ export default function BlogLandingPage() {
                 type="button"
                 key={number}
                 onClick={() => setPage(number)}
-                className={`h-10 min-w-10 rounded-xl px-3 text-sm font-semibold ${
+                className={`h-10 min-w-10 rounded-xl cursor-pointer px-3 text-sm font-semibold ${
                   safePage === number
                     ? "bg-[#063d8f] text-white"
                     : "border border-slate-200 bg-white text-slate-600"
@@ -226,7 +224,7 @@ export default function BlogLandingPage() {
               <button
                 type="button"
                 onClick={() => setPage(totalPages)}
-                className={`h-10 min-w-10 rounded-xl px-3 text-sm font-semibold ${
+                className={`h-10 min-w-10 rounded-xl px-3 text-sm font-semibold cursor-pointer ${
                   safePage === totalPages
                     ? "bg-[#063d8f] text-white"
                     : "border border-slate-200 bg-white text-slate-600"
@@ -240,7 +238,7 @@ export default function BlogLandingPage() {
               type="button"
               disabled={safePage === totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-10 w-10 items-center justify-center rounded-xl cursor-pointer border border-slate-200 bg-white text-slate-500 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronRight size={16} />
             </button>

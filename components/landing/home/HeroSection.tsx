@@ -22,7 +22,7 @@ const HeroSection = () => {
             <h1 className="text-4xl xl:text-6xl mt-1 max-w-2xs md:max-w-lg  lg:max-w-full mx-auto font-bold text-center lg:text-left tracking-normal text-foreground leading-tight ">
               Pass Your LPN or RN Exam{" "}
               <span className="text-primary">
-                With <br className="hidden lg:block" />
+                With 
                 Confidence
               </span>{" "}
             </h1>

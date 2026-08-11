@@ -1,17 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Plus, Search, Pencil, Trash2,
   Eye, Archive, MoreVertical,
   BookOpen, TrendingUp, FileText, Globe,
 } from "lucide-react";
-import { BLOG_POSTS, type BlogPost, type BlogStatus } from "@/lib/Blogdata";
-import { deleteLocalBlogPost, getLocalBlogPosts } from "@/lib/blogClientStore";
+import { type BlogPost, type BlogStatus } from "@/lib/Blogdata";
 import { Pagination } from "@/components/ui/Pagination";
+import { useDeleteBlogMutation, useGetAdminBlogsQuery, useUpdateBlogMutation } from "@/redux/features/api/blog/blogApi";
+import { normalizeBlogPost, toBlogFormData } from "@/lib/blogApiMapper";
+import toast from "react-hot-toast";
 
-const POSTS_PER_PAGE = 4;
+const POSTS_PER_PAGE = 10;
 
 
 // ─── Status badge ─────────────────────────────────────────────────────────────
@@ -44,7 +46,7 @@ function CategoryBadge({ cat }: { cat: string }) {
 }
 
 // ─── Row action menu ──────────────────────────────────────────────────────────
-function RowActions({ post, onDelete }: { post: BlogPost; onDelete: (id: string) => void }) {
+function RowActions({ post, onDelete, onArchive }: { post: BlogPost; onDelete: (id: string) => void; onArchive: (post: BlogPost) => void }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="relative">
@@ -61,12 +63,12 @@ function RowActions({ post, onDelete }: { post: BlogPost; onDelete: (id: string)
               onClick={() => setOpen(false)}>
               <Pencil size={12} className="text-slate-400" /> Edit Post
             </Link>
-            <Link href={`/admin/blog/preview/${post.slug}`}
+            <Link href={`/admin/blog/preview/${post.id}`}
               className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
               onClick={() => setOpen(false)}>
               <Eye size={12} className="text-slate-400" /> Preview
             </Link>
-            <button className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors">
+            <button onClick={() => { onArchive(post); setOpen(false); }} className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors">
               <Archive size={12} className="text-slate-400" /> Archive
             </button>
             <div className="border-t border-slate-100 my-1" />
@@ -83,33 +85,51 @@ function RowActions({ post, onDelete }: { post: BlogPost; onDelete: (id: string)
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function AdminBlogListPage() {
-  const [posts, setPosts] = useState(BLOG_POSTS);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"All" | BlogStatus>("All");
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [page, setPage] = useState(1);
-
-  const filtered = posts.filter((p) => {
-    const matchSearch = p.title.toLowerCase().includes(search.toLowerCase()) ||
-      p.author.toLowerCase().includes(search.toLowerCase());
-    const matchStatus = statusFilter === "All" || p.status === statusFilter;
-    const matchCat = categoryFilter === "All" || p.category === categoryFilter;
-    return matchSearch && matchStatus && matchCat;
+  const { data, isLoading, isError } = useGetAdminBlogsQuery({
+    page,
+    limit: POSTS_PER_PAGE,
+    search: search.trim() || undefined,
+    status: statusFilter === "All" ? undefined : statusFilter.toLowerCase(),
+    category: categoryFilter === "All" ? undefined : categoryFilter,
   });
-  const totalPages = Math.max(1, Math.ceil(filtered.length / POSTS_PER_PAGE));
-  const currentPage = Math.min(page, totalPages);
-  const pageStart = (currentPage - 1) * POSTS_PER_PAGE;
-  const visiblePosts = filtered.slice(pageStart, pageStart + POSTS_PER_PAGE);
+  const [deleteBlog] = useDeleteBlogMutation();
+  const [updateBlog] = useUpdateBlogMutation();
+  const posts = useMemo(() => (data?.data ?? []).map(normalizeBlogPost), [data?.data]);
+  const totalPages = Math.max(1, data?.meta?.last_page ?? 1);
+  const totalPosts = data?.meta?.total ?? posts.length;
+  const pageStart = (page - 1) * POSTS_PER_PAGE;
 
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setPosts([...getLocalBlogPosts(), ...BLOG_POSTS]));
-    return () => cancelAnimationFrame(frame);
-  }, []);
+  async function handleDelete(id: string) {
+    try {
+      await deleteBlog(id).unwrap();
+      toast.success("Blog deleted successfully.");
+      if (posts.length === 1 && page > 1) setPage((current) => current - 1);
+    } catch (error) {
+      toast.error((error as { data?: { message?: string } })?.data?.message ?? "Failed to delete blog.");
+    }
+  }
 
-  function handleDelete(id: string) {
-    deleteLocalBlogPost(id);
-    setPosts((prev) => prev.filter((p) => p.id !== id));
-    setPage((current) => Math.min(current, Math.max(1, Math.ceil((filtered.length - 1) / POSTS_PER_PAGE))));
+  async function handleArchive(post: BlogPost) {
+    try {
+      const body = toBlogFormData({
+        title: post.title,
+        content: post.content,
+        category: post.category,
+        excerpt: post.excerpt,
+        tags: post.tags.join(","),
+        featuredImageAlt: post.coverAlt,
+        isFeatured: Boolean((post as BlogPost & { isFeatured?: boolean }).isFeatured),
+        status: "archived",
+      });
+      await updateBlog({ id: post.id, body }).unwrap();
+      toast.success("Blog archived successfully.");
+    } catch (error) {
+      toast.error((error as { data?: { message?: string } })?.data?.message ?? "Failed to archive blog.");
+    }
   }
 
   const published = posts.filter((p) => p.status === "Published").length;
@@ -135,7 +155,7 @@ export default function AdminBlogListPage() {
         {[
           { icon: Globe, label: "Published", value: published, iconBg: "bg-emerald-50", iconColor: "text-emerald-600" },
           { icon: FileText, label: "Drafts", value: drafts, iconBg: "bg-amber-50", iconColor: "text-amber-500" },
-          { icon: BookOpen, label: "Total Posts", value: posts.length, iconBg: "bg-blue-50", iconColor: "text-blue-600" },
+          { icon: BookOpen, label: "Total Posts", value: totalPosts, iconBg: "bg-blue-50", iconColor: "text-blue-600" },
           { icon: TrendingUp, label: "Total Views", value: totalViews.toLocaleString(), iconBg: "bg-purple-50", iconColor: "text-purple-600" },
         ].map(({ icon: Icon, label, value, iconBg, iconColor }) => (
           <div key={label} className="bg-white border border-slate-100 rounded-2xl shadow-sm px-4 py-3.5 flex items-center gap-3">
@@ -196,10 +216,14 @@ export default function AdminBlogListPage() {
 
         {/* Rows */}
         <div className="divide-y divide-slate-50">
-          {visiblePosts.length === 0 ? (
+          {isLoading ? (
+            <div className="px-5 py-10 text-center text-sm text-slate-400">Loading blogs...</div>
+          ) : isError ? (
+            <div className="px-5 py-10 text-center text-sm text-red-500">Failed to load blogs.</div>
+          ) : posts.length === 0 ? (
             <div className="px-5 py-10 text-center text-sm text-slate-400">No posts match your filters.</div>
           ) : (
-            visiblePosts.map((post) => (
+            posts.map((post) => (
               <div key={post.id} className="grid grid-cols-[2.5fr_1.2fr_1fr_1fr_1fr_1fr_auto] gap-3 items-center px-5 py-4 hover:bg-slate-50/60 transition-colors">
                 {/* Title + excerpt */}
                 <div className="min-w-0">
@@ -219,7 +243,7 @@ export default function AdminBlogListPage() {
                     className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-blue-50 flex items-center justify-center text-slate-500 hover:text-blue-600 transition-all">
                     <Pencil size={12} />
                   </Link>
-                  <RowActions post={post} onDelete={handleDelete} />
+                  <RowActions post={post} onDelete={handleDelete} onArchive={handleArchive} />
                 </div>
               </div>
             ))
@@ -231,9 +255,9 @@ export default function AdminBlogListPage() {
         {/* Footer */}
         <div className="flex items-center justify-between px-5 py-3 border-t border-slate-100 flex-wrap gap-3">
           <p className="text-xs text-slate-400">
-            {filtered.length === 0 ? "Showing 0 posts" : `Showing ${pageStart + 1} to ${Math.min(pageStart + POSTS_PER_PAGE, filtered.length)} of ${filtered.length} posts`}
+            {totalPosts === 0 ? "Showing 0 posts" : `Showing ${pageStart + 1} to ${Math.min(pageStart + posts.length, totalPosts)} of ${totalPosts} posts`}
           </p>
-          <Pagination current={currentPage} total={totalPages} onChange={setPage} />
+          <Pagination current={page} total={totalPages} onChange={setPage} />
         </div>
       </div>
     </div>

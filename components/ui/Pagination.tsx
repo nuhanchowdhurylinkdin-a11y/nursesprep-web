@@ -46,7 +46,7 @@ export function Pagination({ current, total, onChange }: {
       <button 
         onClick={() => current < total && onChange?.(current + 1)}
         disabled={current === total}
-        className="w-8 h-8 rounded-xl border border-slate-200 flex items-center justify-center text-slate-400 hover:border-blue-300 hover:text-primary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-8 h-8 rounded-xl border cursor-pointer border-slate-200 flex items-center justify-center text-slate-400 hover:border-blue-300 hover:text-primary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <ChevronRight size={14} />
       </button>

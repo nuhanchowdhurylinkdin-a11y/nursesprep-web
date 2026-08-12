@@ -7,9 +7,9 @@ import Footer from "@/components/layout/Footer";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Home - Nurse Prep ",
+  title: "NCLEX Practice Exams & Study Resources",
   description:
-    "Welcome to our Next.js 16 template with TypeScript and Tailwind CSS",
+    "Prepare for the NCLEX with realistic practice exams, focused study resources, and performance insights that help you study with confidence.",
 };
 
 export default function Home() {

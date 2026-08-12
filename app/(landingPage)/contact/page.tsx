@@ -5,8 +5,8 @@ import Button from "@/components/ui/Button";
 import { BadgeCheck, Mail, MessageCircleWarning, Clock } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Contact Us - NursePrep Pro",
-  description: "Contact NursePrep Pro support for account, subscription, and technical help.",
+  title: "Contact Us",
+  description: "Contact Nurse Prep support for help with your account, subscription, study resources, or technical questions.",
 };
 
 export default function ContactPage() {

@@ -7,9 +7,9 @@ import Footer from "@/components/layout/Footer";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "NCLEX Practice Exams & Study Resources",
+  title: { absolute: "NCLEX Prep for RN & LPN Practice Questions | NursesPrep" },
   description:
-    "Prepare for the NCLEX with realistic practice exams, focused study resources, and performance insights that help you study with confidence.",
+    "Get ready for the NCLEX with RN and LPN prep, practice questions, detailed rationales, adaptive tests, and NGN-focused study tools from Nurse Prep.",
 };
 
 export default function Home() {

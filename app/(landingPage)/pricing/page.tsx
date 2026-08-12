@@ -4,9 +4,9 @@ import Pricing from "@/components/pricing/Pricing";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Pricing",
+  title: { absolute: "NCLEX Prep Pricing Plans & Practice Access | NursesPrep" },
   description:
-    "Compare Nurse Prep plans and choose the NCLEX practice and study features that fit your preparation goals.",
+    "Compare NursesPrep NCLEX prep plans with practice questions, adaptive learning, expert rationales, case studies, and NCLEX-RN exam simulation feature.",
 };
 export default function PricingPage() {
   return (

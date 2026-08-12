@@ -3,7 +3,7 @@ import Link from "next/link";
 import Footer from "@/components/layout/Footer";
 
 export const metadata: Metadata = {
-	title: "Help Center - Nurse Prep",
+	title: "Help Center",
 	description: "Support, troubleshooting, and FAQs for Nurse Prep.",
 };
 
@@ -79,4 +79,3 @@ export default function HelpCenterPage() {
 		</main>
 	);
 }
-

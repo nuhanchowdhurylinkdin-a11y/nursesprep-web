@@ -5,7 +5,7 @@ import Button from "@/components/ui/Button";
 import { BadgeCheck, HeartPulse, Target, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "About Us - Nurse Prep",
+  title: "About Us",
   description: "Learn about Nurse Prep and our mission to help you prepare with confidence.",
 };
 

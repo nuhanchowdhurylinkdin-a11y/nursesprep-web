@@ -396,7 +396,7 @@ export default function EditMockExamPage() {
           </div>
           <Button
             onClick={handleUpdateExam}
-            disabled={isUpdating || selectedCount === 0 || !title || selectedCount != totalQuestions}
+            disabled={isUpdating || selectedCount === 0 || !title }
           >
             {isUpdating ? "Updating..." : "Update Exam"}
           </Button>

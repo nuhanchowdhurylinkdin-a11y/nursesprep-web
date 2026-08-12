@@ -3,8 +3,8 @@ import Link from "next/link";
 import Footer from "@/components/layout/Footer";
 
 export const metadata: Metadata = {
-	title: "Help Center",
-	description: "Support, troubleshooting, and FAQs for Nurse Prep.",
+	title: { absolute: "NCLEX Prep Help Center & Student Support | NursesPrep" },
+	description: "Find quick answers about your NursesPrep account, password resets, practice sessions, troubleshooting, and NCLEX prep support for RN and LPN students.",
 };
 
 export default function HelpCenterPage() {

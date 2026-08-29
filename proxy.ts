@@ -17,10 +17,14 @@ const PUBLIC_ROUTES = [
   "/faqs",
   "/pricing",
   "/help-center",
+  "/blog",
 ];
 
 const isPublicRoute = (pathname: string) => {
-  return PUBLIC_ROUTES.includes(pathname);
+  if (PUBLIC_ROUTES.includes(pathname)) return true;
+  // Landing blog list + individual posts are public.
+  if (pathname === "/blog" || pathname.startsWith("/blog/")) return true;
+  return false;
 };
 
 const isAdminRoute = (pathname: string) => {
